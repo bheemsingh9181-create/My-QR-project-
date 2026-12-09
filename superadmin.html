@@ -115,27 +115,10 @@ const googleProvider = new firebase.auth.GoogleAuthProvider();
 let allUsers = {};
 let paymentRequests = {};
 
-function escapeHTML(str) {
-  return String(str || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-function getTodayISO() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offset).toISOString().split('T')[0];
-}
-function getExpiryFromMonths(months) {
-  const d = new Date();
-  d.setMonth(d.getMonth() + months);
-  const offset = d.getTimezoneOffset() * 60000;
-  return new Date(d.getTime() - offset).toISOString().split('T')[0];
-}
-function getMonthsFromPlan(planName) {
-  const p = String(planName || "").toLowerCase();
-  if (p.includes("1 year") || p.includes("12")) return 12;
-  if (p.includes("6 month")) return 6;
-  if (p.includes("3 month")) return 3;
-  return 1;
-}
+function escapeHTML(str) { return String(str || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function getTodayISO() { const now = new Date(); const offset = now.getTimezoneOffset() * 60000; return new Date(now.getTime() - offset).toISOString().split('T')[0]; }
+function getExpiryFromMonths(months) { const d = new Date(); d.setMonth(d.getMonth() + months); const offset = d.getTimezoneOffset() * 60000; return new Date(d.getTime() - offset).toISOString().split('T')[0]; }
+function getMonthsFromPlan(planName) { const p = String(planName || "").toLowerCase(); if (p.includes("1 year") || p.includes("12")) return 12; if (p.includes("6 month")) return 6; if (p.includes("3 month")) return 3; return 1; }
 
 function loginAdmin() { auth.signInWithPopup(googleProvider).catch(e => alert("Login Failed: " + e.message)); }
 function logoutAdmin() { auth.signOut(); }
@@ -163,33 +146,22 @@ auth.onAuthStateChanged((user) => {
 });
 
 function loadAllUsers() {
-  db.ref('users').on('value', (snapshot) => {
-    allUsers = snapshot.val() || {};
-    calculateStats();
-    renderUsers();
-  });
+  db.ref('users').on('value', (snapshot) => { allUsers = snapshot.val() || {}; calculateStats(); renderUsers(); });
 }
 
 function loadPaymentRequests() {
-  db.ref('payment_requests').on('value', (snapshot) => {
-    paymentRequests = snapshot.val() || {};
-    calculateStats();
-    renderPaymentRequests();
-  });
+  db.ref('payment_requests').on('value', (snapshot) => { paymentRequests = snapshot.val() || {}; calculateStats(); renderPaymentRequests(); });
 }
-  function calculateStats() {
-  let total = 0, active = 0, expired = 0, revenue = 0;
-  const today = getTodayISO();
+
+function calculateStats() {
+  let total = 0, active = 0, expired = 0, revenue = 0; const today = getTodayISO();
   for (let uid in allUsers) {
-    const u = allUsers[uid];
-    if (!u || u.role === 'admin') continue;
+    const u = allUsers[uid]; if (!u || u.role === 'admin') continue;
     total++;
-    if (u.status === 'active' && u.expiry && u.expiry >= today) active++;
-    else expired++;
+    if (u.status === 'active' && u.expiry && u.expiry >= today) active++; else expired++;
   }
   for (let uid in paymentRequests) {
-    const req = paymentRequests[uid];
-    if (req && req.status === 'approved') revenue += Number(req.amount) || 0;
+    const req = paymentRequests[uid]; if (req && req.status === 'approved') revenue += Number(req.amount) || 0;
   }
   document.getElementById("statTotal").innerText = total;
   document.getElementById("statActive").innerText = active;
@@ -217,8 +189,7 @@ function renderPaymentRequests() {
 }
 
 function approvePayment(uid) {
-  const req = paymentRequests[uid];
-  if (!req) return;
+  const req = paymentRequests[uid]; if (!req) return;
   const months = getMonthsFromPlan(req.plan);
   const expiryStr = getExpiryFromMonths(months);
   Promise.all([
@@ -228,22 +199,23 @@ function approvePayment(uid) {
 }
 
 function rejectPayment(uid) {
-  if (!confirm("Reject this payment request?")) return;
-  db.ref('payment_requests/' + uid).update({ status: 'rejected' }).then(() => alert("❌ Payment request rejected."));
+  if (!confirm("Reject this payment request? This will also lock the user's dashboard.")) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  const expiryStr = yesterday.toISOString().split('T')[0];
+
+  Promise.all([
+    db.ref('payment_requests/' + uid).update({ status: 'rejected' }),
+    db.ref('users/' + uid).update({ status: 'inactive', expiry: expiryStr })
+  ]).then(() => alert("❌ Payment request rejected and user account locked."));
 }
 
 function renderUsers() {
-  const search = (document.getElementById("searchInput").value || "").toLowerCase();
-  let html = "";
-  const today = getTodayISO();
+  const search = (document.getElementById("searchInput").value || "").toLowerCase(); let html = ""; const today = getTodayISO();
   for (let uid in allUsers) {
-    const u = allUsers[uid];
-    if (!u || u.role === 'admin') continue;
+    const u = allUsers[uid]; if (!u || u.role === 'admin') continue;
     if (search && !(u.name || "").toLowerCase().includes(search) && !(u.email || "").toLowerCase().includes(search)) continue;
-    const isExpired = !u.expiry || u.expiry < today;
-    const isActive = u.status === 'active' && !isExpired;
-    const badgeClass = isActive ? 'badge-active' : 'badge-inactive';
-    const badgeText = isActive ? 'ACTIVE' : 'EXPIRED/INACTIVE';
+    const isExpired = !u.expiry || u.expiry < today; const isActive = u.status === 'active' && !isExpired;
+    const badgeClass = isActive ? 'badge-active' : 'badge-inactive'; const badgeText = isActive ? 'ACTIVE' : 'EXPIRED/INACTIVE';
     html += `
       <div class="user-card">
         <div class="user-info">
@@ -263,18 +235,9 @@ function renderUsers() {
   document.getElementById("userList").innerHTML = html || '<p style="text-align:center;color:#94a3b8;">No users found.</p>';
 }
 
-function updateExpiry(uid, date) {
-  if (!date) return;
-  db.ref('users/' + uid).update({ expiry: date, status: 'active' }).then(() => alert("✅ Expiry Updated to " + date));
-}
-function renewUser(uid, months) {
-  const expiryStr = getExpiryFromMonths(months);
-  db.ref('users/' + uid).update({ status: 'active', expiry: expiryStr }).then(() => alert(`✅ Renewed till ${expiryStr}`));
-}
-function stopUser(uid) {
-  if (!confirm("Stop this user's access?")) return;
-  db.ref('users/' + uid).update({ status: 'inactive' }).then(() => alert("❌ Access Stopped."));
-}
+function updateExpiry(uid, date) { if (!date) return; db.ref('users/' + uid).update({ expiry: date, status: 'active' }).then(() => alert("✅ Expiry Updated to " + date)); }
+function renewUser(uid, months) { const expiryStr = getExpiryFromMonths(months); db.ref('users/' + uid).update({ status: 'active', expiry: expiryStr }).then(() => alert(`✅ Renewed till ${expiryStr}`)); }
+function stopUser(uid) { if (!confirm("Stop this user's access?")) return; db.ref('users/' + uid).update({ status: 'inactive' }).then(() => alert("❌ Access Stopped.")); }
 </script>
 </body>
 </html>
