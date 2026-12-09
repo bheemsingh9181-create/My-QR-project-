@@ -727,7 +727,7 @@ function selectPlan(name, amount) {
   document.getElementById("paymentSection").classList.remove("hidden");
   const qrDiv = document.getElementById("subQrDiv");
   qrDiv.innerHTML = "";
-  const upiId = "YOUR_UPI_ID_HERE"; // <--- अपनी UPI ID यहाँ डालें
+  const upiId = "bheemsingh9181@indianbank"; // <--- अपनी UPI ID यहाँ डालें
   document.getElementById("ownerUpiIdText").innerText = upiId;
   new QRCode(qrDiv, { text: `upi://pay?pa=${encodeURIComponent(upiId)}&pn=MySaaS&am=${Number(amount).toFixed(2)}&cu=INR`, width: 150, height: 150 });
 }
@@ -756,7 +756,11 @@ function startOwnerDashboard(uid) {
   document.getElementById("subscriptionView").classList.add("hidden");
   document.getElementById("ownerView").classList.remove("hidden");
   currentRestaurantId = uid;
-
+firebase.database().ref("restaurants/" + restaurantId + "/status").on("value", (snap) => {
+  if (snap.val() !== "active") {
+    document.body.innerHTML = "<h2>Subscription Inactive</h2><p>कृपया एडमिन से संपर्क करें।</p>";
+  }
+});
   if (dbListener) db.ref('restaurants/' + uid).off('value', dbListener);
   dbListener = db.ref('restaurants/' + uid).on('value', (snap) => {
     const data = snap.val();
