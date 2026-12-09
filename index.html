@@ -54,7 +54,6 @@ textarea{min-height:70px;resize:vertical}
 #floatingOrderBtn {position: fixed; bottom: 20px; left: 15px; right: 15px; background: #4caf50; color: white; padding: 15px; border-radius: 12px; display: none; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(76,175,80,0.4); z-index: 90; cursor: pointer; border: 2px solid #388e3c; animation: slideUp 0.3s ease-out;}
 @keyframes slideUp { from { bottom: -100px; } to { bottom: 20px; } }
 
-/* STANDARD LIST MENU */
 .menu { display: flex; flex-direction: column; gap: 12px; padding: 0 10px 20px 10px; }
 .food{background:#fff;border-radius:12px;display:flex;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);position:relative;align-items:center}
 .food.out{opacity:0.6;filter:grayscale(1)}
@@ -67,18 +66,16 @@ textarea{min-height:70px;resize:vertical}
 .qty-ctrl button{background:var(--theme-header);color:#fff;border-radius:0;padding:8px 16px;font-size:18px;flex:1}
 .qty-ctrl b{flex:1;text-align:center;font-size:16px;color:var(--theme-header)}
 
-/* MODERN 2-COLUMN MENU (From Screenshot) */
 .menu.modern-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 10px; }
 .modern-menu .food { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; border-radius: 12px; }
 .modern-menu .food img { width: 100%; height: 120px; border-radius: 12px 12px 0 0; }
 .modern-menu .food-info { padding: 10px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
 .modern-menu .food-info h3 { font-size: 14px; margin: 0 0 4px 0; }
+.modern-menu .badge { font-size: 9px; position: absolute; top: 8px; left: 8px; margin-left: 0; }
 .modern-menu .add-btn { background: #fff; color: #2e7d32; border: 1px solid #2e7d32; margin-top: auto; }
 .modern-menu .qty-ctrl { background: #fff; border: 1px solid #e91e63; margin-top: auto; }
 .modern-menu .qty-ctrl button { background: #fff; color: #e91e63; font-weight: bold; }
 .modern-menu .qty-ctrl b { color: #e91e63; }
-.modern-menu .badge { position: absolute; top: 8px; left: 8px; background: #ff9800; color: #fff; font-size: 10px; padding: 3px 6px; border-radius: 4px; }
-.modern-menu .price { color: #d32f2f; background: #ffebee; display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
 
 #ownerView{background:#e0e0e0;padding-bottom:60px}
 .owner-head{background:#263238;color:white;padding:0 15px;height:56px;display:flex;justify-content:center;align-items:center;position:sticky;top:0;z-index:20;cursor:pointer;}
@@ -152,7 +149,7 @@ textarea{min-height:70px;resize:vertical}
 </style>
 </head>
 <body>
-  
+
 <div class="lang-btn" onclick="toggleLangMenu()">🌐</div>
 <div class="lang-menu" id="langMenu">
   <button onclick="setLanguage('hi')">हिंदी (Hindi)</button>
@@ -185,7 +182,7 @@ textarea{min-height:70px;resize:vertical}
   </div>
 </div>
 
-<!-- SETUP VIEW -->
+  <!-- SETUP VIEW -->
 <div id="setupView" class="panel hidden">
   <h2 style="color:var(--theme-header); text-align:center;" data-lang="setup_title">अपनी दुकान/होटल की जानकारी भरें</h2>
   <p class="small-txt" style="text-align:center;" data-lang="setup_sub">कृपया आगे बढ़ने के लिए ये डिटेल्स दें</p>
@@ -198,6 +195,7 @@ textarea{min-height:70px;resize:vertical}
     <button class="sec" style="width:100%; margin-top:10px; padding:12px;" onclick="logoutOwner()" data-lang="cancel_logout">Cancel & Logout</button>
   </div>
 </div>
+
 <!-- TERMS VIEW -->
 <div id="termsView" class="panel hidden">
   <h2 style="color:var(--theme-header); text-align:center;" data-lang="terms_title">Terms & Conditions</h2>
@@ -205,12 +203,12 @@ textarea{min-height:70px;resize:vertical}
   <div class="terms-box" id="termsBox">
     <h3>1. Subscription Policy</h3>
     <p>यह एक SaaS (Software as a Service) प्लेटफ़ॉर्म है। आपको हर महीने/साल के हिसाब से इसके इस्तेमाल का शुल्क देना होगा। अगर आपका सब्सक्रिप्शन खत्म हो जाता है, तो आपका डैशबोर्ड अपने आप लॉक हो जाएगा।</p>
-    <h3>2. Data Privacy</h3>
-    <p>आपके रेस्टोरेंट/होटल का डेटा (मेन्यू, ऑर्डर) हमारे सुरक्षित क्लाउड (Firebase) पर सेव रहेगा। हम आपका डेटा किसी तीसरे पक्ष को नहीं बेचते हैं।</p>
+    <h3>2. Data Privacy & Contact</h3>
+    <p>आपके रेस्टोरेंट/होटल का डेटा (मेन्यू, ऑर्डर) हमारे सुरक्षित क्लाउड (Firebase) पर सेव रहेगा। किसी भी सहायता के लिए संपर्क करें: support@qrrestro.com</p>
     <h3>3. User Responsibility</h3>
     <p>आपके यहाँ बनने वाले खाने की क्वालिटी, टैक्स और कानूनी नियमों का पालन करना पूरी तरह से आपकी जिम्मेदारी है।</p>
     <h3>4. Refund Policy</h3>
-    <p>सब्सक्रिप्शन के लिए दिए गए पैसे किसी भी हालत में वापस नहीं होंगे।</p>
+    <p>सब्सक्रिप्शन शुरू होने के बाद कोई भी रिफंड नहीं दिया जाएगा।</p>
   </div>
   <label class="terms-check">
     <input type="checkbox" id="termsCheckbox" onchange="toggleTermsBtn()">
@@ -263,8 +261,9 @@ textarea{min-height:70px;resize:vertical}
       <button class="sec" style="width:100%; margin-top:12px; padding:12px; background:#f5f5f5; color:#333;" onclick="logoutOwner()" data-lang="cancel_logout">Cancel & Logout</button>
     </div>
   </div>
-</div>
- <!-- CUSTOMER VIEW -->
+</div> 
+
+  <!-- CUSTOMER VIEW -->
 <div id="customerView" class="panel hidden">
   <div class="header">
     <div class="header-left">
@@ -340,7 +339,6 @@ textarea{min-height:70px;resize:vertical}
     <h3 style="color:#555;margin-top:20px" data-lang="past_orders">📜 Past Orders</h3>
     <div id="ownerPastOrders"></div>
   </div>
-
   <!-- TAB: TABLES / ROOMS -->
   <div id="ownerTabTables" class="owner-content hidden">
     <div id="tablesAlert"></div>
@@ -415,7 +413,8 @@ textarea{min-height:70px;resize:vertical}
         <button class="green" style="width:100%" onclick="saveRestaurantSettings()" data-lang="save_settings">💾 Save All Settings</button>
       </div>
     </div>
-     <div class="section-box">
+
+    <div class="section-box">
       <h3 data-lang="review_discount">⭐ Review Discount</h3>
       <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold;">
         <input type="checkbox" id="settingReviewOn" style="width:auto; margin:0;"> <span data-lang="review_on">Review Discount चालू</span>
@@ -434,7 +433,7 @@ textarea{min-height:70px;resize:vertical}
       </div>
     </div>
 
-    <div class="section-box hidden" id="editPanel" style="border:2px solid var(--theme-header)">
+      <div class="section-box hidden" id="editPanel" style="border:2px solid var(--theme-header)">
       <h3 data-lang="edit_food">✏️ Edit Food</h3>
       <input id="editName" placeholder="Food Name">
       <div style="display:flex;gap:8px">
@@ -496,11 +495,13 @@ textarea{min-height:70px;resize:vertical}
   <div class="panel-head"><h2 data-lang="your_cart">🛒 Your Cart</h2><button onclick="closePanel('cartPanel')">✕</button></div>
   <div class="panel-body">
     <div id="cartItems"></div>
+
     <div style="border-top:1px dashed #ccc; padding-top:10px; margin-bottom:10px;">
       <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px;"><span>Subtotal:</span> <span id="cartSubtotal">₹0</span></div>
       <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px; color:#666;" id="gstRow"><span>GST:</span> <span id="cartGst">₹0</span></div>
       <p class="total-price" style="margin-top:5px;">Total: ₹<span id="cartTotal">0</span></p>
     </div>
+
     <div id="cartSave" class="save-line"></div>
     <div class="section-box">
       <h3 data-lang="cust_details">Customer Details</h3>
@@ -663,12 +664,16 @@ function getTrialEndISO(months = 1) {
   return new Date(d.getTime() - offset).toISOString().split('T')[0];
 }
 
-/* ================== FIREBASE SYNC & AUTH ================== */
+  /* ================== FIREBASE SYNC & AUTH ================== */
 function signInWithGoogle() { auth.signInWithPopup(googleProvider).catch(e => alert("Login Failed: " + e.message)); }
 function logoutOwner() { if (!confirm("Logout?")) return; auth.signOut().then(() => location.reload()); }
 function saveCloud(path, data) { if (!currentRestaurantId) return; db.ref('restaurants/' + currentRestaurantId + '/' + path).set(data).catch(e => alert("Error: " + e.message)); }
 
 auth.onAuthStateChanged((user) => {
+  // If this is a customer page (URL has ?restaurant=), do NOT run owner auth logic!
+  const isCustomerPage = new URLSearchParams(location.search).has('restaurant');
+  if (isCustomerPage) return;
+
   if (user) {
     currentUserSession = user;
     db.ref('users/' + user.uid).once('value').then(snap => {
@@ -704,7 +709,6 @@ auth.onAuthStateChanged((user) => {
     document.getElementById("setupView").classList.add("hidden");
     document.getElementById("subscriptionView").classList.add("hidden");
     document.getElementById("ownerView").classList.add("hidden");
-    document.getElementById("customerView").classList.add("hidden");
   }
 });
 
@@ -736,7 +740,7 @@ function acceptTerms() {
   });
 }
 
-  let selectedPlan = null;
+let selectedPlan = null;
 function selectPlan(name, amount) {
   selectedPlan = { name: name, amount: amount };
   document.getElementById("selectedPlanName").innerText = name;
@@ -801,7 +805,7 @@ function startOwnerDashboard(uid) {
   initOwnerApp();
 }
 
-function applyTheme() {
+  function applyTheme() {
   document.documentElement.style.setProperty('--theme-header', settings.headerColor || "#e91e63");
   document.documentElement.style.setProperty('--theme-bg', settings.bgColor || "#fff5f8");
 }
@@ -817,14 +821,24 @@ function saveBusinessType() {
   showToast("✅ Business type changed!");
 }
 
-  /* ================== ROUTING ================== */
+/* ================== ROUTING ================== */
 window.onload = () => {
   applyLanguage();
   const urlParams = new URLSearchParams(location.search);
   const restParam = urlParams.get('restaurant');
+  
   if (restParam) {
     tableNo = (urlParams.get('table') || "").trim();
     currentRestaurantId = restParam;
+    
+    // STRICT CUSTOMER MODE: Hide all owner auth screens
+    document.getElementById("hubView").classList.add("hidden");
+    document.getElementById("setupView").classList.add("hidden");
+    document.getElementById("termsView").classList.add("hidden");
+    document.getElementById("subscriptionView").classList.add("hidden");
+    document.getElementById("ownerView").classList.add("hidden");
+    document.getElementById("customerView").classList.remove("hidden");
+
     db.ref('restaurants/' + currentRestaurantId + '/settings').on('value', snap => {
       settings = Object.assign({ name: "Restaurant", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false }, snap.val() || {});
       applyTheme();
@@ -851,7 +865,6 @@ window.onload = () => {
       });
     }
 
-    document.getElementById("customerView").classList.remove("hidden");
     initCustomerApp();
   }
 };
@@ -865,9 +878,8 @@ function showPopup(type) {
   else { icon.className = "popup-icon reject"; icon.innerText = "❌"; text.innerText = dict.reject_msg; text.style.color = "#f44336"; }
   popup.classList.add("show");
   setTimeout(() => { popup.classList.remove("show"); }, 3500);
-}
-
-/* ================== CUSTOMER APP ================== */
+  } 
+  /* ================== CUSTOMER APP ================== */
 function initCustomerApp() { updateHeader(); renderMenu(); }
 function updateHeader() {
   document.getElementById("displayName").innerText = settings.name || "Restaurant";
@@ -988,6 +1000,7 @@ function toggleUpi() {
     } else { qrDiv.innerHTML = '<p class="small-txt" style="color:#f44336">UPI ID not set by owner.</p>'; }
   }
 }
+
   function placeOrder() {
   const name = document.getElementById("customerName").value.trim();
   if (!name) return alert("Enter Name");
@@ -1126,8 +1139,7 @@ function updateTrackingUI(order) {
     } else { pBar.style.width = "35%"; tText.innerText = `${prepMins}:00`; }
   } else { pBar.style.width = "100%"; pBar.style.background = "#4caf50"; tText.innerText = "Done!"; sText.innerText = `✅ ${order.status}`; sText.style.color = "#4caf50"; }
 }
-
-  /* ================== OWNER APP ================== */
+/* ================== OWNER APP ================== */
 let audioCtx = null; let alarmTimer = null; let waiterAlarmTimer = null;
 function unlockAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} const h = document.getElementById("soundHint"); if (h) h.classList.add("hidden"); }
 ["click", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
@@ -1252,9 +1264,8 @@ function approveReview(id) {
   const base = o.subtotal != null ? Number(o.subtotal) : Number(o.total); const d = round2(base * pct / 100); const newTaxableValue = round2(base - d); const gstRate = Number(o.gstRate) || 0; const newGstAmount = round2((newTaxableValue * gstRate) / 100); const newTotal = round2(newTaxableValue + newGstAmount);
   db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ subtotal: base, discount: d, gstAmount: newGstAmount, total: newTotal, reviewApproved: true, reviewPct: pct });
   showToast("✅ Review discount applied");
-}
-
-function renderSettingsForm() {
+  } 
+  function renderSettingsForm() {
   document.getElementById("settingName").value = settings.name || "";
   document.getElementById("settingBusinessType").value = settings.businessType || "restaurant";
   document.getElementById("tableQty").value = settings.tableCount || 10;
@@ -1280,8 +1291,9 @@ function renderSettingsForm() {
     const hasOff = f.pct > 0 && f.mrp > f.price;
     return `<div style="padding:10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${escapeHTML(f.name)}</b> <span class="badge ${f.veg === 'nonveg' ? 'b-non' : 'b-veg'}">${f.veg === 'nonveg' ? 'NV' : 'V'}</span><br><small style="color:#666">${hasOff ? `<s>₹${fmt(f.mrp)}</s> ` : ""}₹${fmt(f.price)}${hasOff ? ` (${fmt(f.pct)}% OFF)` : ""} • ${escapeHTML(f.category)}</small></div><div style="display:flex;gap:5px"><button class="small blue" onclick="openEdit(${f.id})">Edit</button><button class="small ${f.available === false ? 'green' : 'sec'}" onclick="toggleAvail(${f.id})">${f.available === false ? 'On' : 'Off'}</button><button class="small red" onclick="deleteFoodItem(${f.id})">Del</button></div></div>`;
   }).join("");
-  }
-  function saveRestaurantSettings() {
+}
+
+function saveRestaurantSettings() {
   settings.name = document.getElementById("settingName").value.trim() || settings.name;
   settings.upi = document.getElementById("settingUpi").value.trim();
   settings.gstin = document.getElementById("settingGstin").value.trim();
@@ -1404,4 +1416,5 @@ function renderSalesData() {
 }
 </script>
 </body>
-</html>
+</html> 
+  
