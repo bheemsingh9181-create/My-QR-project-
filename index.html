@@ -123,12 +123,14 @@ textarea{min-height:70px;resize:vertical}
 }
 
 .table-circles-container{display:flex;flex-wrap:wrap;gap:20px 14px;margin-top:28px}
-.table-circle{min-width:56px;height:56px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:18px;font-weight:bold;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);cursor:pointer;position:relative;user-select:none}
-.table-circle.free{background:#4caf50}
+.table-circle{min-width:60px;height:70px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;font-weight:bold;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);cursor:pointer;position:relative;user-select:none;padding:5px;}
+.table-circle.free{background:#4caf50; height:60px;}
 .table-circle.busy{background:#f44336}
 .table-circle.alert{background:#f44336;animation:tjump .5s infinite alternate}
-@keyframes tjump{from{transform:translateY(0)}to{transform:translateY(-14px);box-shadow:0 14px 12px rgba(244,67,54,.45)}}
+.table-circle.warning{background:#b71c1c !important; animation:tjump .5s infinite alternate;} /* 30 Mins Dark Red */
+@keyframes tjump{from{transform:translateY(0)}to{transform:translateY(-10px);box-shadow:0 14px 12px rgba(244,67,54,.45)}}
 .table-circle .bell{position:absolute;top:-8px;right:-8px;font-size:15px;background:#fff;border-radius:50%;line-height:1;padding:2px}
+.table-circle .timer{font-size:10px;font-weight:normal;margin-top:2px;background:rgba(0,0,0,0.2);padding:2px 4px;border-radius:4px;}
 .booked-badge{background:#f44336;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .legend{display:flex;gap:14px;font-size:12px;color:#555;margin-top:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}
@@ -148,11 +150,29 @@ textarea{min-height:70px;resize:vertical}
 .popup-icon.reject { color: #f44336; animation: popIn 0.5s ease-out; }
 .popup-text { font-size: 24px; font-weight: bold; margin: 0; }
 @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+/* SPLASH ANIMATIONS */
+#splashScreen { position: fixed; inset: 0; background: var(--theme-header); color: white; z-index: 99999; display: none; justify-content: center; align-items: center; flex-direction: column; text-align: center; padding: 20px; }
+#splashScreen h1 { font-size: 32px; font-weight: bold; margin: 0 0 10px 0; }
+#splashScreen p { font-size: 16px; opacity: 0.9; }
+.anim-fade-zoom { animation: fadeZoom 2.5s forwards; }
+@keyframes fadeZoom { 0% { opacity: 0; transform: scale(0.8); } 30% { opacity: 1; transform: scale(1.05); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+.anim-typewriter { overflow: hidden; white-space: nowrap; border-right: .15em solid white; animation: typing 2s steps(40, end), blink-caret .75s step-end infinite; margin: 0 auto; }
+@keyframes typing { from { width: 0 } to { width: 100% } }
+@keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: white; } }
+.anim-bounce { animation: bounceIn 2.5s forwards; }
+@keyframes bounceIn { 0%, 20%, 40%, 60%, 80%, 100% { transition-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000); } 0% { opacity: 0; transform: scale3d(.3, .3, .3); } 20% { transform: scale3d(1.1, 1.1, 1.1); } 40% { transform: scale3d(.9, .9, .9); } 60% { opacity: 1; transform: scale3d(1.03, 1.03, 1.03); } 80% { transform: scale3d(.97, .97, .97); } 100% { opacity: 1; transform: scale3d(1, 1, 1); } }
+.anim-slide { animation: slideIn 2.5s forwards; }
+@keyframes slideIn { 0% { transform: translateX(-100%); } 30% { transform: translateX(0); } 70% { transform: translateX(0); } 100% { transform: translateX(100%); opacity: 0; } }
 </style>
 </head>
 <body>
+  <!-- SPLASH SCREEN -->
+<div id="splashScreen">
+  <h1 id="splashText"></h1>
+  <p>Scan • Order • Enjoy</p>
+</div>
 
-  
 <!-- LANGUAGE BUTTON -->
 <div class="lang-btn" onclick="toggleLangMenu()">🌐</div>
 <div class="lang-menu" id="langMenu">
@@ -266,8 +286,9 @@ textarea{min-height:70px;resize:vertical}
       <button class="sec" style="width:100%; margin-top:12px; padding:12px; background:#f5f5f5; color:#333;" onclick="logoutOwner()" data-lang="cancel_logout">Cancel & Logout</button>
     </div>
   </div>
-</div> 
-  <!-- CUSTOMER VIEW -->
+</div>
+
+<!-- CUSTOMER VIEW -->
 <div id="customerView" class="panel hidden">
   <div class="header">
     <div class="header-left">
@@ -336,7 +357,7 @@ textarea{min-height:70px;resize:vertical}
     <div id="soundHint" class="sound-hint hidden" style="background:#fff3cd;color:#333;padding:10px;text-align:center;border-radius:8px;margin-bottom:10px;" data-lang="sound_hint">🔊 आवाज़ चालू करने के लिए स्क्रीन पर टैप करें</div>
     <div class="alarm-box" id="alarmBox">
       <h3 id="alarmText" data-lang="no_pending">✅ कोई Pending Order नहीं</h3>
-      <div style="margin-top:10px"><button class="sec" onclick="stopAlarm()" data-lang="stop_alarm">🔕 Stop Alarm</button></div>
+      <div style="margin-top:10px"><button class="sec" onclick="stopAlarm(); stopVoiceLoop();" data-lang="stop_alarm">🔕 Stop Alarm</button></div>
     </div>
     <div class="waiter-box hidden" id="waiterBox"><h3 data-lang="waiter_calls">🔔 Waiter Calls</h3><div id="waiterList"></div></div>
     <div id="ownerPendingOrders"></div>
@@ -352,11 +373,10 @@ textarea{min-height:70px;resize:vertical}
         <h3 style="margin:0"><span class="lbl-business">🪑 Tables</span> Status</h3>
         <span class="booked-badge" id="bookedBadge">Booked: 0 / 0</span>
       </div>
-      <div class="legend"><span><i style="background:#4caf50"></i><span data-lang="free">Free</span></span><span><i style="background:#f44336"></i><span data-lang="occupied">Occupied</span></span><span><i style="background:#f44336"></i><span data-lang="jumping">New Order</span></span></div>
+      <div class="legend"><span><i style="background:#4caf50"></i><span data-lang="free">Free</span></span><span><i style="background:#f44336"></i><span data-lang="occupied">Occupied</span></span><span><i style="background:#b71c1c"></i><span data-lang="jumping">Over 30 Mins</span></span></div>
       <div class="table-circles-container" id="tableCircles"></div>
     </div>
   </div>
-
   <!-- TAB: SETTINGS -->
   <div id="ownerTabSettings" class="owner-content hidden">
     <div class="section-box">
@@ -387,11 +407,24 @@ textarea{min-height:70px;resize:vertical}
         </label>
       </div>
 
-      <!-- NEW: VOICE ALERTS SETTING -->
+      <!-- NEW: VOICE ALERTS & ANIMATION SETTINGS -->
       <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
-        <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-bottom:10px; color:#e91e63;">
-          <input type="checkbox" id="settingVoiceAlerts" style="width:auto; margin:0;"> 🔊 <span data-lang="voice_alerts">Enable Voice Alerts (आवाज़ में सुनें)</span>
-        </label>
+        <label class="small-txt" data-lang="alert_mode">Alert Mode</label>
+        <select id="settingAlertMode">
+          <option value="both">Alarm + Voice (Once)</option>
+          <option value="alarm">Only Alarm (Beep)</option>
+          <option value="voice">Only Voice (Loop)</option>
+        </select>
+      </div>
+      
+      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+        <label class="small-txt" data-lang="welcome_anim">Welcome Animation</label>
+        <select id="settingWelcomeAnim">
+          <option value="fade-zoom">Fade & Zoom</option>
+          <option value="typewriter">Typewriter Effect</option>
+          <option value="bounce">Bounce Effect</option>
+          <option value="slide">Slide In</option>
+        </select>
       </div>
 
       <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
@@ -434,7 +467,8 @@ textarea{min-height:70px;resize:vertical}
       <input id="settingReviewPct" type="number" min="1" max="90" step="any" placeholder="Discount %" style="margin-top:10px">
       <button class="green" style="width:100%" onclick="saveReviewSettings()" data-lang="save_review">💾 Save Review Discount</button>
     </div>
-   <div class="section-box">
+
+    <div class="section-box">
       <h3 data-lang="bulk_discount">🏷️ सब पर एक साथ छूट</h3>
       <select id="bulkScope"></select>
       <input id="bulkPct" type="number" min="1" max="90" step="any" placeholder="Discount %">
@@ -519,12 +553,9 @@ textarea{min-height:70px;resize:vertical}
       <input id="customerName" placeholder="Your Name *" data-lang="your_name">
       <textarea id="customerInstructions" placeholder="Special instructions (optional)" data-lang="instructions"></textarea>
       <label style="font-weight:bold;font-size:14px;color:#333" data-lang="pay_method">Payment Method</label>
-      <select id="paymentMethod" onchange="toggleUpi()"><option value="Cash" data-lang="cash">Cash</option><option value="UPI" data-lang="upi">UPI</option></select>
-      <div id="upiSection" class="hidden" style="text-align:center;margin-bottom:15px">
-        <p class="small-txt">Scan QR to pay ₹<b id="upiAmount">0</b></p>
-        <div id="upiQrDiv" style="display:flex;justify-content:center"></div>
-      </div>
-      <button style="width:100%;padding:16px;font-size:16px;background:#4caf50;color:#fff;font-weight:bold" onclick="placeOrder()" data-lang="place_order">Place Order Now</button>
+      <select id="paymentMethod"><option value="Cash" data-lang="cash">Cash</option><option value="Online" data-lang="upi">Online</option></select>
+      
+      <button style="width:100%;padding:16px;font-size:16px;background:#4caf50;color:#fff;font-weight:bold;margin-top:20px;" onclick="placeOrder()" data-lang="place_order">Place Order Now</button>
     </div>
   </div>
 </div>
@@ -574,8 +605,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
-
-  /* ================== TRANSLATIONS ================== */
+/* ================== TRANSLATIONS ================== */
 const translations = {
   hi: {
     subtitle: "मल्टी-रेस्टोरेंट सिस्टम", owner_q: "रेस्टोरेंट / होटल मालिक?", owner_sub: "अपना मेन्यू, ऑर्डर और टेबल्स मैनेज करें।",
@@ -590,14 +620,14 @@ const translations = {
     search_food: "🔍 खाना खोजें...", all: "सभी", veg: "🟢 वेज", nonveg: "🔴 नॉन-वेज", need_something: "🔔 कुछ चाहिए?", water: "💧 पानी", bill: "🧾 बिल", waiter: "🙋 वेटर",
     orders_tab: "📋 ऑर्डर्स", customer_view: "👁️ कस्टमर व्यू", settings_tab: "⚙️ सेटिंग्स", qr_tab: "📱 QR कोड", sales_tab: "📊 सेल्स", logout: "🚪 लॉगआउट",
     sound_hint: "🔊 आवाज़ चालू करने के लिए स्क्रीन पर टैप करें", no_pending: "✅ कोई पेंडिंग ऑर्डर नहीं", stop_alarm: "🔕 अलार्म बंद करें", waiter_calls: "🔔 वेटर कॉल्स", past_orders: "📜 पुराने ऑर्डर्स",
-    free: "खाली", occupied: "भरा हुआ", jumping: "नया ऑर्डर", biz_profile: "🏪 बिज़नेस प्रोफाइल", biz_type: "बिज़नेस टाइप", opt_restaurant: "रेस्टोरेंट (टेबल्स)", opt_hotel: "होटल (रूम्स)",
+    free: "खाली", occupied: "भरा हुआ", jumping: "30 मिनट से ज्यादा", biz_profile: "🏪 बिज़नेस प्रोफाइल", biz_type: "बिज़नेस टाइप", opt_restaurant: "रेस्टोरेंट (टेबल्स)", opt_hotel: "होटल (रूम्स)",
     biz_name_label: "बिज़नेस का नाम", logo_label: "लोगो", prep_time: "तैयारी का समय (मिनट)", theme_header: "थीम हेडर", theme_bg: "थीम बैकग्राउंड", whatsapp_num: "WhatsApp नंबर", auto_wa: "WhatsApp पर ऑर्डर भेजें",
-    modern_menu: "2-कॉलम मॉडर्न मेन्यू (नया डिज़ाइन)", voice_alerts: "आवाज़ में सुनें (Voice Alerts)",
+    modern_menu: "2-कॉलम मॉडर्न मेन्यू (नया डिज़ाइन)", alert_mode: "अलर्ट मोड (Alert Mode)", welcome_anim: "वेलकम एनिमेशन (Welcome Animation)",
     gstin_label: "GSTIN (वैकल्पिक)", gst_rate_label: "GST दर (%)", review_link: "गूगल रिव्यू लिंक", upi_id_label: "आपकी UPI ID", save_settings: "💾 सेव करें",
     review_discount: "⭐ रिव्यू डिस्काउंट", review_on: "रिव्यू डिस्काउंट चालू करें", save_review: "💾 सेव करें", bulk_discount: "🏷️ सब पर छूट", apply: "लागू करें", remove: "हटाएँ",
     edit_food: "✏️ खाना एडिट करें", discount_pct: "छूट %", save: "सेव", cancel: "रद्द", add_food: "➕ नया खाना", add_food_btn: "जोड़ें", manage_menu: "📝 मेन्यू मैनेज करें",
     gen_qr: "QR जनरेट करें", print: "🖨️ प्रिंट", today_sales: "📊 आज की सेल्स", paid_orders: "💵 पेड ऑर्डर्स",
-    your_cart: "🛒 आपका कार्ट", cust_details: "कस्टमर डिटेल्स", your_name: "आपका नाम *", instructions: "विशेष निर्देश", pay_method: "पेमेंट तरीका", cash: "कैश", upi: "UPI", place_order: "ऑर्डर करें",
+    your_cart: "🛒 आपका कार्ट", cust_details: "कस्टमर डिटेल्स", your_name: "आपका नाम *", instructions: "विशेष निर्देश", pay_method: "पेमेंट तरीका", cash: "कैश (Cash)", upi: "ऑनलाइन (Online)", place_order: "ऑर्डर करें",
     order_status: "🍳 ऑर्डर स्टेटस", preparing: "तैयार हो रहा है...", give_review: "⭐ Google रिव्यू दें", close: "बंद करें", review_title: "खाना कैसा लगा?", leave_review: "⭐ Google पर रिव्यू दें", maybe_later: "बाद में",
     accept_msg: "ऑर्डर स्वीकार कर लिया गया है!", reject_msg: "क्षमा करें, ऑर्डर रद्द कर दिया गया है।"
   },
@@ -614,14 +644,14 @@ const translations = {
     search_food: "🔍 Search food...", all: "All", veg: "🟢 Veg", nonveg: "🔴 Non-Veg", need_something: "🔔 Need Something?", water: "💧 Water", bill: "🧾 Bill", waiter: "🙋 Waiter",
     orders_tab: "📋 Orders", customer_view: "👁️ Customer View", settings_tab: "⚙️ Settings", qr_tab: "📱 QR Codes", sales_tab: "📊 Sales", logout: "🚪 Logout",
     sound_hint: "🔊 Tap screen to enable sound", no_pending: "✅ No Pending Orders", stop_alarm: "🔕 Stop Alarm", waiter_calls: "🔔 Waiter Calls", past_orders: "📜 Past Orders",
-    free: "Free", occupied: "Occupied", jumping: "New Order", biz_profile: "🏪 Business Profile", biz_type: "Business Type", opt_restaurant: "Restaurant (Tables)", opt_hotel: "Hotel (Rooms)",
+    free: "Free", occupied: "Occupied", jumping: "Over 30 Mins", biz_profile: "🏪 Business Profile", biz_type: "Business Type", opt_restaurant: "Restaurant (Tables)", opt_hotel: "Hotel (Rooms)",
     biz_name_label: "Business Name", logo_label: "Logo", prep_time: "Prep Time (Mins)", theme_header: "Theme Header", theme_bg: "Theme Bg", whatsapp_num: "WhatsApp Number", auto_wa: "Auto-send order to WhatsApp",
-    modern_menu: "Enable 2-Column Modern Menu", voice_alerts: "Enable Voice Alerts",
+    modern_menu: "Enable 2-Column Modern Menu", alert_mode: "Alert Mode", welcome_anim: "Welcome Animation",
     gstin_label: "GSTIN (Optional)", gst_rate_label: "GST Rate (%)", review_link: "Google Review Link", upi_id_label: "Your UPI ID", save_settings: "💾 Save All Settings",
     review_discount: "⭐ Review Discount", review_on: "Enable Review Discount", save_review: "💾 Save Review Discount", bulk_discount: "🏷️ Bulk Discount", apply: "Apply", remove: "Remove Discount",
     edit_food: "✏️ Edit Food", discount_pct: "Discount %", save: "Save", cancel: "Cancel", add_food: "➕ Add New Food", add_food_btn: "Add Food", manage_menu: "📝 Manage Menu",
     gen_qr: "Generate QR", print: "🖨️ Print", today_sales: "📊 Today's Sales", paid_orders: "💵 Paid Orders",
-    your_cart: "🛒 Your Cart", cust_details: "Customer Details", your_name: "Your Name *", instructions: "Special instructions", pay_method: "Payment Method", cash: "Cash", upi: "UPI", place_order: "Place Order Now",
+    your_cart: "🛒 Your Cart", cust_details: "Customer Details", your_name: "Your Name *", instructions: "Special instructions", pay_method: "Payment Method", cash: "Cash", upi: "Online (UPI)", place_order: "Place Order Now",
     order_status: "🍳 Order Status", preparing: "Preparing...", give_review: "⭐ Leave a Google Review", close: "Close", review_title: "How was your food?", leave_review: "⭐ Leave a Google Review", maybe_later: "Maybe Later",
     accept_msg: "Your order has been ACCEPTED!", reject_msg: "Sorry, your order has been REJECTED."
   }
@@ -653,6 +683,7 @@ let currentCategory = "All"; let currentVegFilter = "all";
 let uploadedFoodImgBase64 = ""; let editingId = null; let editImgBase64 = "";
 let trackInterval = null; let trackOrderRef = null; let trackOrderCb = null;
 let dbListener = null; let lastOrderStatus = null;
+let tableTimerInterval = null;
 
 const GITHUB_BASE_URL = "https://bheemsingh9181-create.github.io/My-QR-project-/";
 
@@ -678,8 +709,7 @@ function getTrialEndISO(months = 1) {
   const offset = d.getTimezoneOffset() * 60000;
   return new Date(d.getTime() - offset).toISOString().split('T')[0];
 }
-
-  /* ================== FIREBASE SYNC & AUTH ================== */
+/* ================== FIREBASE SYNC & AUTH ================== */
 function signInWithGoogle() { auth.signInWithPopup(googleProvider).catch(e => alert("Login Failed: " + e.message)); }
 function logoutOwner() { if (!confirm("Logout?")) return; auth.signOut().then(() => location.reload()); }
 function saveCloud(path, data) { if (!currentRestaurantId) return; db.ref('restaurants/' + currentRestaurantId + '/' + path).set(data).catch(e => alert("Error: " + e.message)); }
@@ -786,7 +816,7 @@ function startOwnerDashboard(uid) {
   dbListener = db.ref('restaurants/' + uid).on('value', (snap) => {
     const data = snap.val();
     if (data) {
-      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", headerColor: "#e91e63", bgColor: "#fff5f8", tableCount: 10, businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, voiceAlerts: false }, data.settings || {});
+      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", headerColor: "#e91e63", bgColor: "#fff5f8", tableCount: 10, businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, alertMode: 'both', welcomeAnimation: 'fade-zoom' }, data.settings || {});
       
       if (Array.isArray(data.foods)) { foods = data.foods.filter(Boolean).map(normFood); } 
       else if (data.foods && typeof data.foods === 'object') { foods = Object.values(data.foods).filter(Boolean).map(normFood); } 
@@ -795,20 +825,18 @@ function startOwnerDashboard(uid) {
       const newOrders = data.orders ? Object.values(data.orders).filter(Boolean).reverse() : [];
       const newWaiterCalls = data.waiterCalls ? Object.values(data.waiterCalls).filter(Boolean) : [];
       
-      // Voice Alerts Logic
-      if (settings.voiceAlerts) {
-        if (newOrders.length > orders.length && orders.length >= 0) {
+      // Alert Logic
+      if (orders.length > 0) { // Skip alert on very first load
+        if (newOrders.length > orders.length) {
           const latestOrder = newOrders[0];
           if (latestOrder && latestOrder.status === "Pending") {
-             const text = currentLang === 'hi' ? `नया ऑर्डर आया है टेबल नंबर ${latestOrder.table} से` : `New order received from table number ${latestOrder.table}`;
-             speakText(text);
+             triggerAlert('order', latestOrder);
           }
         }
-        if (newWaiterCalls.length > waiterCalls.length && waiterCalls.length >= 0) {
-          const latestCall = newWaiterCalls[newWaiterCalls.length - 1]; // Get latest
+        if (newWaiterCalls.length > waiterCalls.length) {
+          const latestCall = newWaiterCalls[newWaiterCalls.length - 1];
           if (latestCall) {
-             const text = currentLang === 'hi' ? `टेबल नंबर ${latestCall.table} से ${latestCall.type} मंगाया गया है` : `Table number ${latestCall.table} requested ${latestCall.type}`;
-             speakText(text);
+             triggerAlert('call', latestCall);
           }
         }
       }
@@ -823,12 +851,27 @@ function startOwnerDashboard(uid) {
         if (!document.getElementById("ownerTabSales").classList.contains("hidden")) renderSalesData();
       }
     } else {
-      settings = { name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", upi: "", whatsapp: "", prepTime: 15, businessType: "restaurant", gstRate: 0, modernMenu: false, voiceAlerts: false };
+      settings = { name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", upi: "", whatsapp: "", prepTime: 15, businessType: "restaurant", gstRate: 0, modernMenu: false, alertMode: 'both', welcomeAnimation: 'fade-zoom' };
       foods = DEFAULT_FOODS;
       db.ref('restaurants/' + uid).set({ settings, foods, orders: {}, waiterCalls: {} });
     }
   });
   initOwnerApp();
+}
+
+function triggerAlert(type, data) {
+  if (settings.alertMode === 'alarm' || settings.alertMode === 'both') {
+    playBeep(1000, 0.15, 0.5);
+  }
+  if (settings.alertMode === 'voice' || settings.alertMode === 'both') {
+    let text = "";
+    if (type === 'order') {
+      text = currentLang === 'hi' ? `टेबल नंबर ${data.table} से नया ऑर्डर आया है` : `New order received from table number ${data.table}`;
+    } else {
+      text = currentLang === 'hi' ? `टेबल नंबर ${data.table} से ${data.type} मंगाया गया है` : `Table number ${data.table} requested ${data.type}`;
+    }
+    speakText(text, settings.alertMode === 'voice'); // loop if only voice
+  }
 }
 
 function applyTheme() {
@@ -845,7 +888,7 @@ function saveBusinessType() {
   showToast("✅ Business type changed!");
 }
 
-/* ================== ROUTING (AUTO OPEN MENU) ================== */
+/* ================== ROUTING & SPLASH ================== */
 window.onload = () => {
   applyLanguage();
   const urlParams = new URLSearchParams(location.search);
@@ -855,25 +898,63 @@ window.onload = () => {
     tableNo = (urlParams.get('table') || "").trim();
     currentRestaurantId = restParam;
     
-    // Automatically hide all owner auth screens and show customer menu
     document.getElementById("hubView").classList.add("hidden");
     document.getElementById("setupView").classList.add("hidden");
     document.getElementById("termsView").classList.add("hidden");
     document.getElementById("subscriptionView").classList.add("hidden");
     document.getElementById("ownerView").classList.add("hidden");
-    document.getElementById("customerView").classList.remove("hidden");
+    
+    // Splash Screen Logic
+    const splash = document.getElementById("splashScreen");
+    const splashText = document.getElementById("splashText");
+    splash.style.display = "flex";
 
-    db.ref('restaurants/' + currentRestaurantId + '/settings').on('value', snap => {
-      settings = Object.assign({ name: "Restaurant", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false }, snap.val() || {});
-      applyTheme(); updateBusinessLabels(); updateHeader(); renderMenu();
+    let settingsLoaded = false;
+    let foodsLoaded = false;
+
+    const hideSplashAndShowMenu = () => {
+      if (settingsLoaded && foodsLoaded) {
+        setTimeout(() => {
+          splash.style.display = "none";
+          document.getElementById("customerView").classList.remove("hidden");
+        }, 2000); // 2 seconds for animation
+      }
+    };
+
+    db.ref('restaurants/' + currentRestaurantId + '/settings').once('value').then(snap => {
+      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, welcomeAnimation: 'fade-zoom' }, snap.val() || {});
+      applyTheme(); updateBusinessLabels(); updateHeader(); 
+      
+      // Setup Splash Text & Anim
+      splashText.innerText = settings.name;
+      const animClass = `anim-${settings.welcomeAnimation || 'fade-zoom'}`;
+      splashText.className = animClass;
+      
+      settingsLoaded = true;
+      hideSplashAndShowMenu();
+      
+      db.ref('restaurants/' + currentRestaurantId + '/settings').on('value', snap => {
+         settings = Object.assign(settings, snap.val() || {});
+         applyTheme(); updateHeader(); renderMenu();
+      });
     });
     
-    db.ref('restaurants/' + currentRestaurantId + '/foods').on('value', snap => {
+    db.ref('restaurants/' + currentRestaurantId + '/foods').once('value').then(snap => {
       const val = snap.val();
       if (Array.isArray(val)) { foods = val.filter(Boolean).map(normFood); } 
       else if (val && typeof val === 'object') { foods = Object.values(val).filter(Boolean).map(normFood); } 
       else { foods = DEFAULT_FOODS; }
+      
+      foodsLoaded = true;
+      hideSplashAndShowMenu();
       renderMenu();
+
+      db.ref('restaurants/' + currentRestaurantId + '/foods').on('value', snap => {
+        const v = snap.val();
+        if (Array.isArray(v)) { foods = v.filter(Boolean).map(normFood); } 
+        else if (v && typeof v === 'object') { foods = Object.values(v).filter(Boolean).map(normFood); } 
+        renderMenu();
+      });
     });
 
     const activeId = localStorage.getItem(`activeOrder_${currentRestaurantId}`);
@@ -881,14 +962,13 @@ window.onload = () => {
       db.ref('restaurants/' + currentRestaurantId + '/orders/' + activeId).on('value', snap => {
         const o = snap.val();
         if (o) {
-          // New: Voice/Text Popup for Customer on Accept
           if (lastOrderStatus === 'Pending' && o.status === 'Accepted') {
             showPopup('accept');
-            if(settings.voiceAlerts) speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed");
+            if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false);
           }
           if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') {
             showPopup('reject');
-            if(settings.voiceAlerts) speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected");
+            if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false);
           }
           lastOrderStatus = o.status;
           checkActiveOrder(o);
@@ -909,7 +989,8 @@ function showPopup(type) {
   else { icon.className = "popup-icon reject"; icon.innerText = "❌"; text.innerText = dict.reject_msg; text.style.color = "#f44336"; }
   popup.classList.add("show");
   setTimeout(() => { popup.classList.remove("show"); }, 3500);
-  } 
+}
+
   /* ================== CUSTOMER APP ================== */
 function initCustomerApp() { updateHeader(); renderMenu(); }
 function updateHeader() {
@@ -1012,23 +1093,10 @@ function openCart() {
   document.getElementById("cartGst").innerText = "₹" + fmt(gst);
   document.getElementById("gstRow").style.display = gst > 0 ? "flex" : "none";
   document.getElementById("cartTotal").innerText = fmt(calculateTotal());
-  document.getElementById("upiAmount").innerText = fmt(calculateTotal());
 
   const saved = calculateSaved();
   document.getElementById("cartSave").innerText = saved > 0 ? `🎉 आपने ₹${fmt(saved)} बचाए` : "";
   document.getElementById("cartPanel").classList.remove("hidden");
-  if (document.getElementById("paymentMethod").value === "UPI") toggleUpi();
-}
-
-function toggleUpi() {
-  const isUpi = document.getElementById("paymentMethod").value === "UPI";
-  document.getElementById("upiSection").classList.toggle("hidden", !isUpi);
-  if (isUpi) {
-    const qrDiv = document.getElementById("upiQrDiv"); qrDiv.innerHTML = "";
-    if (settings.upi) {
-      new QRCode(qrDiv, { text: `upi://pay?pa=${encodeURIComponent(settings.upi)}&pn=${encodeURIComponent(settings.name)}&am=${calculateTotal().toFixed(2)}&cu=INR`, width: 150, height: 150 });
-    } else { qrDiv.innerHTML = '<p class="small-txt" style="color:#f44336">UPI ID not set by owner.</p>'; }
-  }
 }
 
 function placeOrder() {
@@ -1046,7 +1114,7 @@ function placeOrder() {
     instruction: document.getElementById("customerInstructions").value.trim(), items,
     subtotal: calculateSubtotal(), gstRate: Number(settings.gstRate) || 0, gstAmount: calculateGst(),
     total: calculateTotal(), saved: calculateSaved(), discount: 0, status: "Pending",
-    date: new Date().toLocaleString("en-IN"), acceptedAt: null, reviewClaimed: false, reviewApproved: false
+    date: new Date().toLocaleString("en-IN"), timestamp: Date.now(), acceptedAt: null, reviewClaimed: false, reviewApproved: false
   };
 
   db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).set(order).then(() => {
@@ -1059,11 +1127,11 @@ function placeOrder() {
       if (o) {
         if (lastOrderStatus === 'Pending' && o.status === 'Accepted') {
           showPopup('accept');
-          if(settings.voiceAlerts) speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed");
+          if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false);
         }
         if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') {
           showPopup('reject');
-          if(settings.voiceAlerts) speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected");
+          if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false);
         }
         lastOrderStatus = o.status;
         checkActiveOrder(o);
@@ -1093,7 +1161,7 @@ function callWaiter(type) {
   const last = Number(localStorage.getItem(key) || 0);
   if (Date.now() - last < 60000) return alert("Please wait a minute.");
   const callId = "W" + Date.now();
-  db.ref('restaurants/' + currentRestaurantId + '/waiterCalls/' + callId).set({ id: callId, table: tableNo, type: type, time: new Date().toLocaleTimeString("en-IN") }).then(() => {
+  db.ref('restaurants/' + currentRestaurantId + '/waiterCalls/' + callId).set({ id: callId, table: tableNo, type: type, time: new Date().toLocaleTimeString("en-IN"), timestamp: Date.now() }).then(() => {
     localStorage.setItem(key, String(Date.now()));
     alert(`✅ Request (${type}) sent!`);
   });
@@ -1173,8 +1241,8 @@ function updateTrackingUI(order) {
   } else { pBar.style.width = "100%"; pBar.style.background = "#4caf50"; tText.innerText = "Done!"; sText.innerText = `✅ ${order.status}`; sText.style.color = "#4caf50"; }
 }
 
-  /* ================== OWNER APP & AUDIO LOGIC ================== */
-let audioCtx = null; let alarmTimer = null; let waiterAlarmTimer = null;
+/* ================== OWNER APP & AUDIO LOGIC ================== */
+let audioCtx = null; let alarmTimer = null; let waiterAlarmTimer = null; let voiceLoopTimer = null;
 function unlockAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} const h = document.getElementById("soundHint"); if (h) h.classList.add("hidden"); }
 ["click", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
 
@@ -1184,16 +1252,26 @@ function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = n
 function startWaiterAlarm() { if (waiterAlarmTimer) return; const ring = () => { playBeep(600, 0.15, 0.5); setTimeout(() => playBeep(800, 0.15, 0.5), 200); }; ring(); waiterAlarmTimer = setInterval(ring, 3000); }
 function stopWaiterAlarm() { if (waiterAlarmTimer) clearInterval(waiterAlarmTimer); waiterAlarmTimer = null; }
 
-// NEW: Text-to-Speech Function
-function speakText(text) {
+function speakText(text, loop = false) {
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel(); // Stop any ongoing speech
+    window.speechSynthesis.cancel(); 
+    if (voiceLoopTimer) clearInterval(voiceLoopTimer);
+
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = currentLang === 'hi' ? 'hi-IN' : 'en-US';
     utterance.rate = 1;
     window.speechSynthesis.speak(utterance);
+
+    if (loop) {
+      voiceLoopTimer = setInterval(() => {
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = currentLang === 'hi' ? 'hi-IN' : 'en-US';
+        window.speechSynthesis.speak(utt);
+      }, 6000); // Repeat every 6 seconds
+    }
   }
 }
+function stopVoiceLoop() { if (voiceLoopTimer) clearInterval(voiceLoopTimer); voiceLoopTimer = null; window.speechSynthesis.cancel(); }
 
 let wakeLock = null;
 async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -1201,6 +1279,9 @@ async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock =
 function initOwnerApp() {
   requestWakeLock(); switchOwnerTab('orders'); renderSettingsForm();
   setTimeout(() => { if (!audioCtx || audioCtx.state !== "running") document.getElementById("soundHint").classList.remove("hidden"); }, 400);
+  // Start Table Timer loop
+  if(tableTimerInterval) clearInterval(tableTimerInterval);
+  tableTimerInterval = setInterval(updateTableTimers, 60000); // Update every minute
 }
 
 function switchOwnerTab(tab) {
@@ -1209,7 +1290,7 @@ function switchOwnerTab(tab) {
   document.getElementById("ownerTab" + cap).classList.remove("hidden");
   document.getElementById("tab" + cap).classList.add("active");
   if (tab === "orders") { renderOwnerOrders(); renderWaiterCalls(); }
-  if (tab === "tables") renderTables();
+  if (tab === "tables") { renderTables(); updateTableTimers(); }
   if (tab === "sales") renderSalesData();
 }
 
@@ -1241,10 +1322,34 @@ function tableState(key) { const act = tableActiveOrders(key); if (!act.length) 
 function tableHasCall(key) { return waiterCalls.some(c => String(c.table).trim() === key); }
 function saveTableCount() { const n = Number(document.getElementById("tableQty").value); if (!(n >= 1 && n <= 100)) return; settings.tableCount = Math.floor(n); saveCloud("settings", settings); renderTables(); }
 
+function getTableMinutes(key) {
+  const act = tableActiveOrders(key);
+  if (!act.length) return 0;
+  let earliest = Date.now();
+  act.forEach(o => {
+    const t = o.timestamp || new Date(o.date).getTime() || Date.now();
+    if(t < earliest) earliest = t;
+  });
+  return Math.floor((Date.now() - earliest) / 60000);
+}
+
+function getTableTime(key) {
+  const mins = getTableMinutes(key);
+  if (mins < 1) return "Just Now";
+  if (mins < 60) return mins + " Mins";
+  return Math.floor(mins/60) + "h " + (mins%60) + "m";
+}
+
 function renderTables() {
   const circles = document.getElementById("tableCircles"); if (!circles) return;
   const n = Number(settings.tableCount) || 10;
-  const mk = (key, label) => { const st = tableState(key); return `<div class="table-circle ${st}" data-k="${escapeHTML(key)}" onclick="openTable(this.dataset.k)">${escapeHTML(label)}${tableHasCall(key) ? '<span class="bell">🔔</span>' : ""}</div>`; };
+  const mk = (key, label) => { 
+    const st = tableState(key); 
+    const mins = getTableMinutes(key);
+    const isWarning = mins >= 30 ? 'warning' : '';
+    const timerStr = st !== "free" ? `<div class="timer">${getTableTime(key)}</div>` : "";
+    return `<div class="table-circle ${st} ${isWarning}" data-k="${escapeHTML(key)}" onclick="openTable(this.dataset.k)">${escapeHTML(label)}${tableHasCall(key) ? '<span class="bell">🔔</span>' : ""}${timerStr}</div>`; 
+  };
   let html = "", booked = 0;
   for (let i = 1; i <= n; i++) { const key = String(i); if (tableState(key) !== "free") booked++; html += mk(key, key); }
   circles.innerHTML = html;
@@ -1252,6 +1357,29 @@ function renderTables() {
   const pending = orders.filter(o => o.status === "Pending");
   document.getElementById("tablesAlert").innerHTML = pending.map(o => `<div class="tbl-alert"><div>🔔 <b>${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))}</b> — ${escapeHTML(o.name)} — ₹${fmt(o.total)}</div><button class="green small" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button></div>`).join("");
   if (openTableKey !== null) renderTableModal();
+  }
+  function updateTableTimers() {
+  document.querySelectorAll(".table-circle").forEach(el => {
+    const key = el.dataset.k;
+    const timerDiv = el.querySelector(".timer");
+    const mins = getTableMinutes(key);
+    
+    // Handle warning class
+    if (mins >= 30 && tableState(key) !== "free") {
+      el.classList.add("warning");
+    } else {
+      el.classList.remove("warning");
+    }
+
+    if (timerDiv) {
+      timerDiv.innerText = getTableTime(key);
+    } else if (tableState(key) !== "free") {
+      const newDiv = document.createElement("div");
+      newDiv.className = "timer";
+      newDiv.innerText = getTableTime(key);
+      el.appendChild(newDiv);
+    }
+  });
 }
 
 function openTable(k) { openTableKey = k; document.getElementById("tableModal").classList.remove("hidden"); renderTableModal(); }
@@ -1264,7 +1392,10 @@ function renderTableModal() {
   if (!act.length) html += '<p style="color:#4caf50;font-weight:bold;font-size:16px">✅ खाली है</p>';
   act.forEach(o => {
     const isPending = o.status === "Pending";
-    html += `<div class="item" style="border-left:5px solid ${isPending ? "#f44336" : "#ff9800"}"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:${isPending ? "#f44336" : "#ff9800"}">${escapeHTML(o.status)}</span></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${escapeHTML(o.date || "")}</div><div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div><div style="margin-top:8px"><b>Total: ₹${fmt(o.total)}</b> (${escapeHTML(o.payment)})</div>${reviewBtnHtml(o)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${isPending ? `<button class="green" style="flex:1" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1" onclick="rejectOrder('${o.id}')">❌ REJECT</button>` : `<select style="flex:1;margin:0;padding:8px" onchange="changeOrderStatus('${o.id}',this.value)">${["Accepted", "Preparing", "Ready", "Served"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Paid')">💵 Paid</button>`}<button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill</button></div></div>`;
+    // Colored Payment Mode
+    let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
+    
+    html += `<div class="item" style="border-left:5px solid ${isPending ? "#f44336" : "#ff9800"}"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:${isPending ? "#f44336" : "#ff9800"}">${escapeHTML(o.status)}</span></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${escapeHTML(o.date || "")}</div><div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div><div style="margin-top:8px"><b>Total: ₹${fmt(o.total)}</b> (${paymentText})</div>${reviewBtnHtml(o)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${isPending ? `<button class="green" style="flex:1" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1" onclick="rejectOrder('${o.id}')">❌ REJECT</button>` : `<select style="flex:1;margin:0;padding:8px" onchange="changeOrderStatus('${o.id}',this.value)">${["Accepted", "Preparing", "Ready", "Served"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Paid')">💵 Paid</button>`}<button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill</button></div></div>`;
   });
   calls.forEach(c => { html += `<div class="waiter-item"><div><b>🔔 ${escapeHTML(c.type)}</b> requested<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`; });
   document.getElementById("tableModalBody").innerHTML = html;
@@ -1281,27 +1412,35 @@ function reviewBtnHtml(o) {
 function renderOwnerOrders() {
   const pending = orders.filter(o => o.status === "Pending"); const past = orders.filter(o => o.status !== "Pending" && o.status !== "Paid");
   document.getElementById("ownerPendingOrders").innerHTML = pending.length
-    ? pending.map(o => `<div class="item" style="border-left:6px solid #f44336;background:#fff"><div class="title" style="background:#f44336;color:#fff;padding:4px 10px;border-radius:6px;display:inline-block;font-size:12px;font-weight:bold;margin-bottom:10px">🔔 NEW ORDER</div><div style="font-size:14px;line-height:1.6;margin-bottom:12px"><b>ID: ${escapeHTML(o.id)}</b><br>🪑 ${settings.businessType === 'hotel' ? 'Room' : 'Table'}: <b>${escapeHTML(String(o.table))}</b><br>👤 Name: ${escapeHTML(o.name)}<br>💰 Amount: <b>₹${fmt(o.total)}</b> (${escapeHTML(o.payment)})<div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px">${itemsText(o)}</div>${o.instruction ? `<div style="margin-top:6px"><small>📝 ${escapeHTML(o.instruction)}</small></div>` : ""}${reviewBtnHtml(o)}</div><div style="display:flex;gap:10px"><button class="green" style="flex:1;padding:14px" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1;padding:14px" onclick="rejectOrder('${o.id}')">❌ REJECT</button></div></div>`).join("")
+    ? pending.map(o => {
+      // Colored Payment Mode
+      let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
+      
+      return `<div class="item" style="border-left:6px solid #f44336;background:#fff"><div class="title" style="background:#f44336;color:#fff;padding:4px 10px;border-radius:6px;display:inline-block;font-size:12px;font-weight:bold;margin-bottom:10px">🔔 NEW ORDER</div><div style="font-size:14px;line-height:1.6;margin-bottom:12px"><b>ID: ${escapeHTML(o.id)}</b><br>🪑 ${settings.businessType === 'hotel' ? 'Room' : 'Table'}: <b>${escapeHTML(String(o.table))}</b><br>👤 Name: ${escapeHTML(o.name)}<br>💰 Amount: <b>₹${fmt(o.total)}</b> (${paymentText})<div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px">${itemsText(o)}</div>${o.instruction ? `<div style="margin-top:6px"><small>📝 ${escapeHTML(o.instruction)}</small></div>` : ""}${reviewBtnHtml(o)}</div><div style="display:flex;gap:10px"><button class="green" style="flex:1;padding:14px" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1;padding:14px" onclick="rejectOrder('${o.id}')">❌ REJECT</button></div></div>`;
+    }).join("")
     : '<p style="text-align:center;padding:20px;color:#4caf50;font-weight:bold;background:#fff;border-radius:10px">✅ No pending orders.</p>';
 
   document.getElementById("ownerPastOrders").innerHTML = past.length
-    ? past.slice(0, 30).map(o => `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)}</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending", "Accepted", "Preparing", "Ready", "Served", "Paid", "Cancelled"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button></div>`).join("")
+    ? past.slice(0, 30).map(o => {
+      let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
+      return `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)} (${paymentText})</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending", "Accepted", "Preparing", "Ready", "Served", "Paid", "Cancelled"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button></div>`;
+    }).join("")
     : '<p style="text-align:center;color:#777;font-size:14px">No past orders.</p>';
 
-  const pendingCount = pending.length; if (pendingCount > 0) startAlarm(); else stopAlarm();
+  const pendingCount = pending.length; if (pendingCount > 0) { if(settings.alertMode !== 'voice') startAlarm(); } else { stopAlarm(); stopVoiceLoop(); }
   document.getElementById("alarmText").innerHTML = pendingCount > 0 ? `🔔 <b>${pendingCount} Pending Order</b>` : "✅ No Pending Orders";
   renderTables();
-}
-
-function renderWaiterCalls() {
-  const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); renderTables(); return; }
+  }
+  function renderWaiterCalls() {
+  const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); stopVoiceLoop(); renderTables(); return; }
   box.classList.remove("hidden");
   document.getElementById("waiterList").innerHTML = waiterCalls.map(c => `<div class="waiter-item"><div><b style="color:#d84315">${settings.businessType === 'hotel' ? 'Room' : 'Table'}: ${escapeHTML(String(c.table))}</b><br><b>${escapeHTML(c.type)}</b> requested.<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`).join("");
-  startWaiterAlarm(); renderTables();
+  if(settings.alertMode !== 'voice') startWaiterAlarm(); 
+  renderTables();
 }
 function clearWaiterCall(id) { db.ref('restaurants/' + currentRestaurantId + '/waiterCalls/' + id).remove(); }
-function acceptOrder(id) { db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ status: "Accepted", acceptedAt: Date.now() }); playBeep(1000, 0.15, 0.4); }
-function rejectOrder(id) { if (!confirm("Cancel order?")) return; db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ status: "Cancelled" }); }
+function acceptOrder(id) { db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ status: "Accepted", acceptedAt: Date.now() }); stopVoiceLoop(); }
+function rejectOrder(id) { if (!confirm("Cancel order?")) return; db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ status: "Cancelled" }); stopVoiceLoop(); }
 function changeOrderStatus(id, status) { const updates = { status }; if (status === "Accepted") updates.acceptedAt = Date.now(); db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update(updates); if (status === "Paid") showToast("✅ Paid — Added to Sales"); }
 function approveReview(id) {
   const pct = Number(settings.reviewPct) || 0; if (pct <= 0) return alert("Set Review Discount % in Settings first.");
@@ -1327,7 +1466,8 @@ function renderSettingsForm() {
   document.getElementById("settingReviewOn").checked = !!settings.reviewOn;
   document.getElementById("settingReviewPct").value = settings.reviewPct || "";
   document.getElementById("settingModernMenu").checked = !!settings.modernMenu;
-  document.getElementById("settingVoiceAlerts").checked = !!settings.voiceAlerts;
+  document.getElementById("settingAlertMode").value = settings.alertMode || "both";
+  document.getElementById("settingWelcomeAnim").value = settings.welcomeAnimation || "fade-zoom";
 
   const cats = [...new Set(foods.map(f => f.category || "Other"))];
   const sel = document.getElementById("bulkScope"); const prev = sel.value;
@@ -1352,12 +1492,15 @@ function saveRestaurantSettings() {
   settings.autoWhatsApp = document.getElementById("settingAutoWhatsApp").checked;
   settings.googleReviewUrl = document.getElementById("settingGoogleReview").value.trim();
   settings.modernMenu = document.getElementById("settingModernMenu").checked;
-  settings.voiceAlerts = document.getElementById("settingVoiceAlerts").checked; // NEW
+  settings.alertMode = document.getElementById("settingAlertMode").value;
+  settings.welcomeAnimation = document.getElementById("settingWelcomeAnim").value;
+  
   saveCloud("settings", settings);
   applyTheme();
   document.getElementById("ownerRestName").innerText = settings.name;
   alert("✅ Settings Saved!");
 }
+
 function saveReviewSettings() {
   const on = document.getElementById("settingReviewOn").checked; const pct = Number(document.getElementById("settingReviewPct").value); const link = document.getElementById("settingGoogleReview").value.trim();
   if (on && (!(pct >= 1 && pct <= 90) || !link)) return alert("Provide Review Link and % between 1-90.");
@@ -1403,7 +1546,6 @@ function addNewFood() {
   ["addFoodName", "addFoodMrp", "addFoodPct", "addFoodPrice", "addFoodCategory", "addFoodImg"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("foodImgPreview").classList.add("hidden"); uploadedFoodImgBase64 = ""; alert("✅ Food Added!");
 }
-
 function openEdit(id) {
   const f = foods.find(x => x.id === id); if (!f) return; editingId = id; editImgBase64 = "";
   document.getElementById("editName").value = f.name; document.getElementById("editMrp").value = f.mrp; document.getElementById("editPct").value = f.pct; document.getElementById("editPrice").value = f.price; document.getElementById("editCategory").value = f.category || ""; document.getElementById("editVeg").value = f.veg || "veg"; document.getElementById("editFile").value = "";
@@ -1435,7 +1577,6 @@ function generateQR() {
   const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
   for (let i = 1; i <= count; i++) {
     const div = document.createElement("div"); div.style.background = "#fff"; div.style.padding = "10px"; div.style.borderRadius = "8px"; div.style.marginBottom = "10px"; div.style.textAlign = "center"; div.className = "qr-card";
-    // Using provided GitHub URL
     const link = `${GITHUB_BASE_URL}?restaurant=${encodeURIComponent(currentRestaurantId)}&table=${i}`;
     div.innerHTML = `<b style="font-size:16px">${label} ${i}</b><div id="qr_${i}" style="display:flex;justify-content:center;margin:10px 0"></div><div style="font-size:11px;word-break:break-all;color:#555;background:#f5f5f5;padding:8px;border-radius:5px;user-select:all;border:1px dashed #ccc">${escapeHTML(link)}</div>`;
     container.appendChild(div); new QRCode(document.getElementById("qr_" + i), { text: link, width: 130, height: 130 });
@@ -1446,7 +1587,33 @@ function doPrint(node) {
   const pa = document.getElementById("printArea"); pa.innerHTML = ""; pa.appendChild(node);
   document.body.classList.add("print-mode"); const cleanup = () => { document.body.classList.remove("print-mode"); pa.innerHTML = ""; window.removeEventListener("afterprint", cleanup); }; window.addEventListener("afterprint", cleanup); setTimeout(() => window.print(), 100);
 }
-function printQR() { const src = document.getElementById("qrResult"); if (!src.children.length) return alert("Generate QR first."); const grid = document.createElement("div"); grid.className = "qr-print"; Array.from(src.children).forEach(n => grid.appendChild(n.cloneNode(true))); doPrint(grid); }
+
+function printQR() { 
+  const src = document.getElementById("qrResult"); 
+  if (!src.children.length) return alert("Generate QR first."); 
+  
+  const grid = document.createElement("div"); 
+  grid.className = "qr-print"; 
+  
+  Array.from(src.children).forEach(n => {
+    const clone = n.cloneNode(true);
+    const qrContainer = clone.querySelector('[id^="qr_"]');
+    const originalContainer = n.querySelector('[id^="qr_"]');
+    
+    if (qrContainer && originalContainer) {
+      const canvas = originalContainer.querySelector('canvas');
+      const img = originalContainer.querySelector('img');
+      if (canvas) {
+        qrContainer.innerHTML = `<img src="${canvas.toDataURL()}" style="width:130px;height:130px; display:block; margin:0 auto;">`;
+      } else if (img) {
+        qrContainer.innerHTML = `<img src="${img.src}" style="width:130px;height:130px; display:block; margin:0 auto;">`;
+      }
+    }
+    grid.appendChild(clone); 
+  }); 
+  
+  doPrint(grid); 
+}
 
 function receiptNode(o) {
   const rows = (o.items || []).map(x => `<div class="rl"><span>${escapeHTML(x.name)} x${x.qty}</span><span>₹${fmt(x.total)}</span></div>`).join("");
