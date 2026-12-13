@@ -1,102 +1,112 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Super Admin Dashboard</title>
+<!-- Firebase Libraries -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-  * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-  body { background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
-  .container { max-width: 1000px; margin: 0 auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid #1e293b; padding-bottom: 20px; }
-  .header h1 { font-size: 24px; font-weight: 700; color: #f8fafc; margin: 0; }
-  .header button { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
-  .header button:hover { background: #dc2626; }
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
-  .stat-card { background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-left: 4px solid #3b82f6; }
-  .stat-card h3 { margin: 0 0 10px 0; font-size: 14px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  .stat-card .value { font-size: 28px; font-weight: 700; color: #f8fafc; }
-  .stat-card.green { border-left-color: #10b981; }
-  .stat-card.red { border-left-color: #ef4444; }
-  .stat-card.purple { border-left-color: #8b5cf6; }
-  .section-title { font-size: 18px; font-weight: 700; color: #f8fafc; margin: 25px 0 15px 0; }
-  .controls { display: flex; gap: 10px; margin-bottom: 20px; }
-  .controls input { flex: 1; padding: 12px 15px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; color: white; font-size: 15px; outline: none; }
-  .controls input:focus { border-color: #3b82f6; }
-  .user-list { display: flex; flex-direction: column; gap: 15px; }
-  .user-card { background: #1e293b; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #334155; transition: transform 0.2s; }
-  .user-card:hover { transform: translateY(-2px); border-color: #475569; }
-  .user-info h3 { margin: 0 0 5px 0; font-size: 18px; color: #f8fafc; }
-  .user-info p { margin: 0; font-size: 13px; color: #94a3b8; line-height: 1.5; }
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-top: 5px; }
-  .badge-active { background: #10b981; color: white; }
-  .badge-inactive { background: #ef4444; color: white; }
-  .badge-pending { background: #f59e0b; color: #0f172a; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .actions input[type="date"] { padding: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: white; }
-  .btn { padding: 8px 12px; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.2s; }
-  .btn:hover { opacity: 0.9; }
-  .btn-green { background: #10b981; color: white; }
-  .btn-blue { background: #3b82f6; color: white; }
-  .btn-red { background: #ef4444; color: white; }
-  .login-box { text-align: center; margin-top: 100px; }
-  .login-box h2 { color: #f8fafc; margin-bottom: 20px; }
-  .login-box button { background: #fff; color: #333; padding: 12px 24px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-  .hidden { display: none !important; }
+    :root { --primary: #1976d2; --bg: #f4f7f6; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #333; }
+    
+    /* Login Screen */
+    #loginView { display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; padding: 20px; text-align: center; }
+    .login-box { background: #fff; padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 400px; width: 100%; }
+    .login-box h2 { color: var(--primary); margin-bottom: 10px; }
+    .login-box p { font-size: 14px; color: #666; margin-bottom: 20px; }
+    .btn { padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; width: 100%; }
+    .btn-google { background: #fff; color: #444; border: 1px solid #ddd; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .btn-google:hover { background: #f5f5f5; }
+
+    /* Dashboard */
+    #dashboardView { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #263238; color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+    .stat-card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: center; border-left: 5px solid var(--primary); }
+    .stat-card h3 { margin: 0 0 10px 0; font-size: 14px; color: #777; text-transform: uppercase; }
+    .stat-card .num { font-size: 32px; font-weight: bold; color: #333; }
+    
+    .section { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .section h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px; color: var(--primary); }
+    
+    .request-card { border: 1px solid #eee; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fafafa; }
+    .req-info h4 { margin: 0 0 5px 0; color: #333; font-size: 16px; }
+    .req-info p { margin: 0; font-size: 13px; color: #666; }
+    .badge { background: #ff9800; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .plan-badge { background: #4caf50; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    
+    .actions { display: flex; gap: 10px; }
+    .btn-approve { background: #4caf50; color: white; padding: 8px 15px; border-radius: 6px; font-size: 14px; border: none; cursor: pointer; }
+    .btn-reject { background: #f44336; color: white; padding: 8px 15px; border-radius: 6px; font-size: 14px; border: none; cursor: pointer; }
+    
+    .rest-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    .rest-table th, .rest-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    .rest-table th { background: #f5f5f5; color: #333; }
+    .status-active { color: #4caf50; font-weight: bold; }
+    .status-expired { color: #f44336; font-weight: bold; }
 </style>
 </head>
 <body>
-  <div class="container">
-  <div class="header">
-    <h1>👑 Super Admin Dashboard</h1>
-    <button onclick="logoutAdmin()" class="hidden" id="logoutBtn">Logout</button>
-  </div>
 
-  <div id="loginBox" class="login-box">
-    <h2>Admin Login</h2>
-    <p style="color:#94a3b8; margin-bottom:20px;">Sign in with the Google account that has 'admin' role.</p>
-    <button onclick="loginAdmin()">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="20px" height="20px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
-      Sign in with Google
-    </button>
-  </div>
-
-  <div id="dashboardBox" class="hidden">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <h3>Total Users</h3>
-        <div class="value" id="statTotal">0</div>
-      </div>
-      <div class="stat-card green">
-        <h3>Active Subscriptions</h3>
-        <div class="value" id="statActive">0</div>
-      </div>
-      <div class="stat-card red">
-        <h3>Expired / Inactive</h3>
-        <div class="value" id="statExpired">0</div>
-      </div>
-      <div class="stat-card purple">
-        <h3>Approved Revenue</h3>
-        <div class="value" id="statRevenue">₹0</div>
-      </div>
+<!-- LOGIN VIEW -->
+<div id="loginView">
+    <div class="login-box">
+        <h2>👑 Super Admin Login</h2>
+        <p>Only authorized personnel can access this panel.</p>
+        <button class="btn btn-google" onclick="signInWithGoogle()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="20px" height="20px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+            Sign in with Google
+        </button>
     </div>
-
-    <div class="section-title">💳 Payment Requests</div>
-    <div class="user-list" id="paymentRequestList" style="margin-bottom:30px;"></div>
-
-    <div class="section-title">👥 All Users</div>
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="🔍 Search by name or email..." oninput="renderUsers()">
-    </div>
-
-    <div class="user-list" id="userList"></div>
-  </div>
 </div>
 
+<!-- DASHBOARD VIEW -->
+<div id="dashboardView">
+    <div class="header">
+        <h1>Super Admin Control Panel</h1>
+        <button class="btn" style="width:auto; background:#d32f2f; color:white;" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><h3>Total Restaurants</h3><div class="num" id="statTotal">0</div></div>
+        <div class="stat-card" style="border-left-color:#4caf50;"><h3>Active</h3><div class="num" id="statActive">0</div></div>
+        <div class="stat-card" style="border-left-color:#f44336;"><h3>Expired Plans</h3><div class="num" id="statExpired">0</div></div>
+        <div class="stat-card" style="border-left-color:#ff9800;"><h3>Pending Payments</h3><div class="num" id="statPending">0</div></div>
+    </div>
+
+    <div class="section">
+        <h2>💳 Pending Payment Requests</h2>
+        <div id="paymentRequestsList">
+            <p style="text-align:center; color:#777;">Loading requests...</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🏪 All Registered Restaurants</h2>
+        <div style="overflow-x:auto;">
+            <table class="rest-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Expiry Date</th>
+                    </tr>
+                </thead>
+                <tbody id="restaurantsList">
+                    <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAM8M2xiITBm7YqRj5e_je6MwgLdOVphjs",
@@ -112,132 +122,146 @@ const auth = firebase.auth();
 const db = firebase.database();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
 
-let allUsers = {};
-let paymentRequests = {};
+const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2"; // Your Admin UID
 
-function escapeHTML(str) { return String(str || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function getTodayISO() { const now = new Date(); const offset = now.getTimezoneOffset() * 60000; return new Date(now.getTime() - offset).toISOString().split('T')[0]; }
-function getExpiryFromMonths(months) { const d = new Date(); d.setMonth(d.getMonth() + months); const offset = d.getTimezoneOffset() * 60000; return new Date(d.getTime() - offset).toISOString().split('T')[0]; }
-function getMonthsFromPlan(planName) { const p = String(planName || "").toLowerCase(); if (p.includes("1 year") || p.includes("12")) return 12; if (p.includes("6 month")) return 6; if (p.includes("3 month")) return 3; return 1; }
+function signInWithGoogle() {
+    auth.signInWithPopup(googleProvider).catch(e => alert(e.message));
+}
 
-function loginAdmin() { auth.signInWithPopup(googleProvider).catch(e => alert("Login Failed: " + e.message)); }
-function logoutAdmin() { auth.signOut(); }
+function logout() {
+    auth.signOut().then(() => location.reload());
+}
 
-auth.onAuthStateChanged((user) => {
-  if (user) {
-    db.ref('users/' + user.uid).once('value').then(snap => {
-      const data = snap.val();
-      if (data && data.role === 'admin') {
-        document.getElementById("loginBox").classList.add("hidden");
-        document.getElementById("dashboardBox").classList.remove("hidden");
-        document.getElementById("logoutBtn").classList.remove("hidden");
-        loadAllUsers();
-        loadPaymentRequests();
-      } else {
-        alert("You are not an Admin!");
-        auth.signOut();
-      }
-    });
-  } else {
-    document.getElementById("loginBox").classList.remove("hidden");
-    document.getElementById("dashboardBox").classList.add("hidden");
-    document.getElementById("logoutBtn").classList.add("hidden");
-  }
+auth.onAuthStateChanged(user => {
+    if (user) {
+        if (user.uid === SUPER_ADMIN_UID) {
+            document.getElementById("loginView").style.display = "none";
+            document.getElementById("dashboardView").style.display = "block";
+            loadAdminData();
+        } else {
+            alert("Access Denied! You are not the Super Admin.");
+            auth.signOut();
+        }
+    } else {
+        document.getElementById("loginView").style.display = "block";
+        document.getElementById("dashboardView").style.display = "none";
+    }
 });
 
-function loadAllUsers() {
-  db.ref('users').on('value', (snapshot) => { allUsers = snapshot.val() || {}; calculateStats(); renderUsers(); });
+function loadAdminData() {
+    // 1. Load Payment Requests
+    db.ref('payment_requests').on('value', snap => {
+        const reqList = document.getElementById("paymentRequestsList");
+        const data = snap.val();
+        let html = "";
+        let pendingCount = 0;
+
+        if (data) {
+            Object.keys(data).forEach(uid => {
+                const req = data[uid];
+                if (req.status === "pending") {
+                    pendingCount++;
+                    html += `
+                    <div class="request-card">
+                        <div class="req-info">
+                            <h4>${req.name} <span class="badge">Pending</span></h4>
+                            <p>📧 ${req.email}</p>
+                            <p style="margin-top:5px; font-size:14px;"><b>Plan:</b> <span class="plan-badge">${req.plan}</span> | <b>Amount:</b> ₹${req.amount} | <b>Date:</b> ${req.date}</p>
+                        </div>
+                        <div class="actions">
+                            <button class="btn-approve" onclick="approvePayment('${uid}', '${req.plan}')">✅ Approve</button>
+                            <button class="btn-reject" onclick="rejectPayment('${uid}')">❌ Reject</button>
+                        </div>
+                    </div>`;
+                }
+            });
+        }
+        reqList.innerHTML = html || "<p style='text-align:center; color:#4caf50;'>✅ No pending requests.</p>";
+        document.getElementById("statPending").innerText = pendingCount;
+    });
+
+    // 2. Load All Restaurants (Users)
+    db.ref('users').on('value', snap => {
+        const data = snap.val();
+        const tableBody = document.getElementById("restaurantsList");
+        let html = "";
+        let total = 0, active = 0, expired = 0;
+        const today = new Date().toISOString().split('T')[0];
+
+        if (data) {
+            Object.keys(data).forEach(uid => {
+                const u = data[uid];
+                if (u.role === 'owner' || u.phone) { // Only owners
+                    total++;
+                    let statusText = "Active";
+                    let statusClass = "status-active";
+                    
+                    if (u.status !== 'active' || !u.expiry || u.expiry < today) {
+                        statusText = "Expired";
+                        statusClass = "status-expired";
+                        expired++;
+                    } else {
+                        active++;
+                    }
+
+                    html += `
+                    <tr>
+                        <td><b>${u.name || 'N/A'}</b></td>
+                        <td>${u.email || 'N/A'}</td>
+                        <td>${u.phone || 'N/A'}</td>
+                        <td class="${statusClass}">${statusText}</td>
+                        <td>${u.expiry || 'N/A'}</td>
+                    </tr>`;
+                }
+            });
+        }
+        tableBody.innerHTML = html || "<tr><td colspan='5' style='text-align:center;'>No restaurants found.</td></tr>";
+        document.getElementById("statTotal").innerText = total;
+        document.getElementById("statActive").innerText = active;
+        document.getElementById("statExpired").innerText = expired;
+    });
 }
 
-function loadPaymentRequests() {
-  db.ref('payment_requests').on('value', (snapshot) => { paymentRequests = snapshot.val() || {}; calculateStats(); renderPaymentRequests(); });
-}
+function approvePayment(uid, planName) {
+    if (!confirm(`Approve payment for this user? Plan: ${planName}`)) return;
 
-function calculateStats() {
-  let total = 0, active = 0, expired = 0, revenue = 0; const today = getTodayISO();
-  for (let uid in allUsers) {
-    const u = allUsers[uid]; if (!u || u.role === 'admin') continue;
-    total++;
-    if (u.status === 'active' && u.expiry && u.expiry >= today) active++; else expired++;
-  }
-  for (let uid in paymentRequests) {
-    const req = paymentRequests[uid]; if (req && req.status === 'approved') revenue += Number(req.amount) || 0;
-  }
-  document.getElementById("statTotal").innerText = total;
-  document.getElementById("statActive").innerText = active;
-  document.getElementById("statExpired").innerText = expired;
-  document.getElementById("statRevenue").innerText = "₹" + revenue.toLocaleString("en-IN");
-}
+    // Calculate new expiry date based on plan
+    const today = new Date();
+    let monthsToAdd = 1; // default
 
-function renderPaymentRequests() {
-  const pendingEntries = Object.entries(paymentRequests).filter(([, r]) => r && r.status === "pending");
-  document.getElementById("paymentRequestList").innerHTML = pendingEntries.length
-    ? pendingEntries.map(([uid, req]) => `
-      <div class="user-card">
-        <div class="user-info">
-          <h3>${escapeHTML(req.name || "Unknown")} <span class="badge badge-pending">PENDING</span></h3>
-          <p>📧 ${escapeHTML(req.email || "N/A")} &nbsp;|&nbsp; 📅 ${escapeHTML(req.date || "")}</p>
-          <p style="margin-top:5px">Plan: <b>${escapeHTML(req.plan || "")}</b> &nbsp;|&nbsp; Amount: <b>₹${escapeHTML(req.amount || 0)}</b></p>
-        </div>
-        <div class="actions">
-          <button class="btn btn-green" onclick="approvePayment('${uid}')">Approve & Activate</button>
-          <button class="btn btn-red" onclick="rejectPayment('${uid}')">Reject</button>
-        </div>
-      </div>
-    `).join("")
-    : '<p style="color:#94a3b8;font-size:14px;">No pending payment requests.</p>';
-}
+    if (planName.includes("6")) monthsToAdd = 6;
+    else if (planName.includes("Year") || planName.includes("12")) monthsToAdd = 12;
+    
+    // Get current expiry to add from there if active, else from today
+    db.ref('users/' + uid).once('value').then(snap => {
+        const user = snap.val();
+        let baseDate = new Date();
+        
+        if (user && user.expiry && user.expiry >= today.toISOString().split('T')[0]) {
+            baseDate = new Date(user.expiry); // If not expired, extend from current expiry
+        }
+        
+        baseDate.setMonth(baseDate.getMonth() + monthsToAdd);
+        const newExpiry = baseDate.toISOString().split('T')[0];
 
-function approvePayment(uid) {
-  const req = paymentRequests[uid]; if (!req) return;
-  const months = getMonthsFromPlan(req.plan);
-  const expiryStr = getExpiryFromMonths(months);
-  Promise.all([
-    db.ref('users/' + uid).update({ status: 'active', expiry: expiryStr }),
-    db.ref('payment_requests/' + uid).update({ status: 'approved', approvedAt: new Date().toLocaleString("en-IN") })
-  ]).then(() => alert(`✅ Approved! Active till ${expiryStr}`));
+        // Update user status
+        db.ref('users/' + uid).update({
+            status: 'active',
+            expiry: newExpiry
+        }).then(() => {
+            // Mark request as approved
+            db.ref('payment_requests/' + uid).update({ status: 'approved' });
+            alert(`✅ Approved! New Expiry: ${newExpiry}`);
+        });
+    });
 }
 
 function rejectPayment(uid) {
-  if (!confirm("Reject this payment request? This will also lock the user's dashboard.")) return;
-  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-  const expiryStr = yesterday.toISOString().split('T')[0];
-
-  Promise.all([
-    db.ref('payment_requests/' + uid).update({ status: 'rejected' }),
-    db.ref('users/' + uid).update({ status: 'inactive', expiry: expiryStr })
-  ]).then(() => alert("❌ Payment request rejected and user account locked."));
+    if (!confirm("Reject this payment request?")) return;
+    db.ref('payment_requests/' + uid).update({ status: 'rejected' }).then(() => {
+        alert("❌ Payment Rejected.");
+    });
 }
-
-function renderUsers() {
-  const search = (document.getElementById("searchInput").value || "").toLowerCase(); let html = ""; const today = getTodayISO();
-  for (let uid in allUsers) {
-    const u = allUsers[uid]; if (!u || u.role === 'admin') continue;
-    if (search && !(u.name || "").toLowerCase().includes(search) && !(u.email || "").toLowerCase().includes(search)) continue;
-    const isExpired = !u.expiry || u.expiry < today; const isActive = u.status === 'active' && !isExpired;
-    const badgeClass = isActive ? 'badge-active' : 'badge-inactive'; const badgeText = isActive ? 'ACTIVE' : 'EXPIRED/INACTIVE';
-    html += `
-      <div class="user-card">
-        <div class="user-info">
-          <h3>${escapeHTML(u.name || 'Unknown Business')}</h3>
-          <p>📧 ${escapeHTML(u.email || 'N/A')} &nbsp;|&nbsp; 📱 ${escapeHTML(u.phone || 'N/A')}</p>
-          <p style="margin-top:5px">Expiry: <b>${escapeHTML(u.expiry || 'N/A')}</b> <span class="badge ${badgeClass}">${badgeText}</span></p>
-        </div>
-        <div class="actions">
-          <input type="date" value="${escapeHTML(u.expiry || '')}" onchange="updateExpiry('${uid}', this.value)">
-          <button class="btn btn-green" onclick="renewUser('${uid}', 1)">+1 Month</button>
-          <button class="btn btn-blue" onclick="renewUser('${uid}', 6)">+6 Months</button>
-          <button class="btn btn-red" onclick="stopUser('${uid}')">Stop</button>
-        </div>
-      </div>
-    `;
-  }
-  document.getElementById("userList").innerHTML = html || '<p style="text-align:center;color:#94a3b8;">No users found.</p>';
-}
-
-function updateExpiry(uid, date) { if (!date) return; db.ref('users/' + uid).update({ expiry: date, status: 'active' }).then(() => alert("✅ Expiry Updated to " + date)); }
-function renewUser(uid, months) { const expiryStr = getExpiryFromMonths(months); db.ref('users/' + uid).update({ status: 'active', expiry: expiryStr }).then(() => alert(`✅ Renewed till ${expiryStr}`)); }
-function stopUser(uid) { if (!confirm("Stop this user's access?")) return; db.ref('users/' + uid).update({ status: 'inactive' }).then(() => alert("❌ Access Stopped.")); }
 </script>
 </body>
 </html>
