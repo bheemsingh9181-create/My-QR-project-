@@ -9,58 +9,87 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <style>
-    :root { --primary: #1976d2; --bg: #f4f7f6; }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #333; }
+    :root { 
+        --primary: #1976d2; 
+        --bg: #f4f7f6; 
+        --text: #333;
+        --card-bg: #fff;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); }
     
     /* Login Screen */
     #loginView { display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; padding: 20px; text-align: center; }
-    .login-box { background: #fff; padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 400px; width: 100%; }
-    .login-box h2 { color: var(--primary); margin-bottom: 10px; }
-    .login-box p { font-size: 14px; color: #666; margin-bottom: 20px; }
-    .btn { padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; width: 100%; }
-    .btn-google { background: #fff; color: #444; border: 1px solid #ddd; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .login-box { background: var(--card-bg); padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 400px; width: 100%; }
+    .login-box h2 { color: var(--primary); margin-bottom: 10px; font-size: 24px; }
+    .login-box p { font-size: 14px; color: #666; margin-bottom: 25px; }
+    .btn-google { background: #fff; color: #444; border: 1px solid #ddd; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
     .btn-google:hover { background: #f5f5f5; }
 
-    /* Dashboard */
-    #dashboardView { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; background: #263238; color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; }
-    .header h1 { margin: 0; font-size: 20px; }
+    /* Dashboard Layout */
+    #dashboardView { display: none; padding: 20px; max-width: 1000px; margin: 0 auto; }
     
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
-    .stat-card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: center; border-left: 5px solid var(--primary); }
-    .stat-card h3 { margin: 0 0 10px 0; font-size: 14px; color: #777; text-transform: uppercase; }
-    .stat-card .num { font-size: 32px; font-weight: bold; color: #333; }
+    /* Header */
+    .header { display: flex; justify-content: space-between; align-items: center; background: #263238; color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; }
+    .header h1 { font-size: 20px; margin: 0; font-weight: 600; }
+    .btn-logout { background: #d32f2f; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+
+    /* Stats Cards Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
+    @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
     
-    .section { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    .section h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px; color: var(--primary); }
+    .stat-card { padding: 20px 15px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .stat-card h3 { font-size: 12px; text-transform: uppercase; font-weight: 700; margin-bottom: 10px; color: #555; }
+    .stat-card .num { font-size: 32px; font-weight: bold; }
     
-    .request-card { border: 1px solid #eee; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fafafa; }
-    .req-info h4 { margin: 0 0 5px 0; color: #333; font-size: 16px; }
+    /* Card Colors */
+    .c-green { background: #e8f5e9; border: 1px solid #c8e6c9; color: #2e7d32; }
+    .c-blue { background: #e3f2fd; border: 1px solid #bbdefb; color: #1565c0; }
+    .c-red { background: #ffebee; border: 1px solid #ffcdd2; color: #c62828; }
+    .c-orange { background: #fff3e0; border: 1px solid #ffe0b2; color: #e65100; }
+
+    /* Main Menu Grid */
+    .menu-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #333; }
+    .main-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 30px; }
+    @media (min-width: 600px) { .main-menu { grid-template-columns: repeat(4, 1fr); } }
+    
+    .menu-item { background: var(--card-bg); border: 1px solid #e0e0e0; padding: 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; font-weight: 600; font-size: 14px; color: #444; }
+    .menu-item:hover, .menu-item.active { background: #e3f2fd; border-color: #90caf9; color: #1565c0; }
+    .menu-item span { font-size: 20px; }
+
+    /* Content Sections */
+    .content-section { display: none; background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .content-section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .section-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px; color: var(--primary); }
+
+    /* Tables & Lists */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    .data-table th { background: #f9f9f9; color: #555; font-weight: 600; }
+    
+    /* Payment Request Card */
+    .req-card { border: 1px solid #eee; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fafafa; }
+    .req-info h4 { margin: 0 0 5px 0; font-size: 16px; }
     .req-info p { margin: 0; font-size: 13px; color: #666; }
-    .badge { background: #ff9800; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
-    .plan-badge { background: #4caf50; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .plan-badge { background: #1976d2; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 5px; }
     
-    .actions { display: flex; gap: 10px; }
-    .btn-approve { background: #4caf50; color: white; padding: 8px 15px; border-radius: 6px; font-size: 14px; border: none; cursor: pointer; }
-    .btn-reject { background: #f44336; color: white; padding: 8px 15px; border-radius: 6px; font-size: 14px; border: none; cursor: pointer; }
+    .btn-approve { background: #4caf50; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-reject { background: #f44336; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     
-    .rest-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    .rest-table th, .rest-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-    .rest-table th { background: #f5f5f5; color: #333; }
     .status-active { color: #4caf50; font-weight: bold; }
     .status-expired { color: #f44336; font-weight: bold; }
 </style>
 </head>
 <body>
-
-<!-- LOGIN VIEW -->
+  <!-- LOGIN VIEW -->
 <div id="loginView">
     <div class="login-box">
-        <h2>👑 Super Admin Login</h2>
-        <p>Only authorized personnel can access this panel.</p>
-        <button class="btn btn-google" onclick="signInWithGoogle()">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="20px" height="20px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+        <h2>👑 Super Admin</h2>
+        <p>Only authorized access is allowed.</p>
+        <button class="btn-google" onclick="signInWithGoogle()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
             Sign in with Google
         </button>
     </div>
@@ -68,36 +97,52 @@
 
 <!-- DASHBOARD VIEW -->
 <div id="dashboardView">
+    
     <div class="header">
-        <h1>Super Admin Control Panel</h1>
-        <button class="btn" style="width:auto; background:#d32f2f; color:white;" onclick="logout()">Logout</button>
+        <h1>Super Admin Dashboard</h1>
+        <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
 
+    <!-- Stats Grid -->
     <div class="stats-grid">
-        <div class="stat-card"><h3>Total Restaurants</h3><div class="num" id="statTotal">0</div></div>
-        <div class="stat-card" style="border-left-color:#4caf50;"><h3>Active</h3><div class="num" id="statActive">0</div></div>
-        <div class="stat-card" style="border-left-color:#f44336;"><h3>Expired Plans</h3><div class="num" id="statExpired">0</div></div>
-        <div class="stat-card" style="border-left-color:#ff9800;"><h3>Pending Payments</h3><div class="num" id="statPending">0</div></div>
+        <div class="stat-card c-green"><h3>Total Restaurants</h3><div class="num" id="statTotal">0</div></div>
+        <div class="stat-card c-blue"><h3>Active Restaurants</h3><div class="num" id="statActive">0</div></div>
+        <div class="stat-card c-red"><h3>Expired Plans</h3><div class="num" id="statExpired">0</div></div>
+        <div class="stat-card c-orange"><h3>Pending Payments</h3><div class="num" id="statPending">0</div></div>
     </div>
 
-    <div class="section">
-        <h2>💳 Pending Payment Requests</h2>
+    <!-- Main Menu -->
+    <div class="menu-title">मुख्य मेन्यू</div>
+    <div class="main-menu">
+        <div class="menu-item" onclick="switchTab('payments', this)"><span>💵</span> Payments</div>
+        <div class="menu-item" onclick="switchTab('restaurants', this)"><span>🏪</span> Restaurants</div>
+        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>📊</span> Sales Reports</div>
+        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>📱</span> QR Management</div>
+        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>🔔</span> Notifications</div>
+        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>⚙️</span> System Settings</div>
+        <div class="menu-item" onclick="showToast('Contact: bheemsingh9181@gmail.com')"><span>🎧</span> Support</div>
+    </div>
+
+    <!-- Content: Payments -->
+    <div id="tab-payments" class="content-section active">
+        <div class="section-header">💳 Pending Payment Requests</div>
         <div id="paymentRequestsList">
-            <p style="text-align:center; color:#777;">Loading requests...</p>
+            <p style="text-align:center; color:#777;">Loading...</p>
         </div>
     </div>
 
-    <div class="section">
-        <h2>🏪 All Registered Restaurants</h2>
+    <!-- Content: Restaurants -->
+    <div id="tab-restaurants" class="content-section">
+        <div class="section-header">🏪 All Registered Restaurants</div>
         <div style="overflow-x:auto;">
-            <table class="rest-table">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Name</th>
                         <th>Email</th>
                         <th>Phone</th>
                         <th>Status</th>
-                        <th>Expiry Date</th>
+                        <th>Expiry</th>
                     </tr>
                 </thead>
                 <tbody id="restaurantsList">
@@ -106,8 +151,11 @@
             </table>
         </div>
     </div>
+
 </div>
+
 <script>
+/* ================== FIREBASE CONFIG ================== */
 const firebaseConfig = {
   apiKey: "AIzaSyAM8M2xiITBm7YqRj5e_je6MwgLdOVphjs",
   authDomain: "my-qr-project-a6987.firebaseapp.com",
@@ -124,12 +172,15 @@ const googleProvider = new firebase.auth.GoogleAuthProvider();
 
 const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2"; // Your Admin UID
 
+/* ================== AUTHENTICATION ================== */
 function signInWithGoogle() {
     auth.signInWithPopup(googleProvider).catch(e => alert(e.message));
 }
 
 function logout() {
-    auth.signOut().then(() => location.reload());
+    if(confirm("Logout from Admin Panel?")) {
+        auth.signOut().then(() => location.reload());
+    }
 }
 
 auth.onAuthStateChanged(user => {
@@ -147,7 +198,24 @@ auth.onAuthStateChanged(user => {
         document.getElementById("dashboardView").style.display = "none";
     }
 });
+/* ================== TAB SWITCHING LOGIC ================== */
+function switchTab(tabId, element) {
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+    // Remove active class from all menu items
+    document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+    
+    // Show selected section
+    document.getElementById('tab-' + tabId).classList.add('active');
+    // Add active class to clicked menu item
+    if(element) element.classList.add('active');
+}
 
+function showToast(msg) {
+    alert(msg);
+}
+
+/* ================== LOAD DATA ================== */
 function loadAdminData() {
     // 1. Load Payment Requests
     db.ref('payment_requests').on('value', snap => {
@@ -162,13 +230,17 @@ function loadAdminData() {
                 if (req.status === "pending") {
                     pendingCount++;
                     html += `
-                    <div class="request-card">
+                    <div class="req-card">
                         <div class="req-info">
-                            <h4>${req.name} <span class="badge">Pending</span></h4>
+                            <h4>${req.name}</h4>
                             <p>📧 ${req.email}</p>
-                            <p style="margin-top:5px; font-size:14px;"><b>Plan:</b> <span class="plan-badge">${req.plan}</span> | <b>Amount:</b> ₹${req.amount} | <b>Date:</b> ${req.date}</p>
+                            <p style="margin-top:8px; font-size:14px; background:#fff; padding:8px; border-radius:6px; border:1px solid #eee;">
+                                <b>Plan:</b> <span class="plan-badge">${req.plan}</span> <br>
+                                <b>Amount:</b> <span style="color:#4caf50; font-weight:bold;">₹${req.amount}</span> <br>
+                                <b>Date:</b> ${req.date}
+                            </p>
                         </div>
-                        <div class="actions">
+                        <div class="actions" style="display:flex; gap:8px;">
                             <button class="btn-approve" onclick="approvePayment('${uid}', '${req.plan}')">✅ Approve</button>
                             <button class="btn-reject" onclick="rejectPayment('${uid}')">❌ Reject</button>
                         </div>
@@ -176,7 +248,7 @@ function loadAdminData() {
                 }
             });
         }
-        reqList.innerHTML = html || "<p style='text-align:center; color:#4caf50;'>✅ No pending requests.</p>";
+        reqList.innerHTML = html || "<p style='text-align:center; color:#4caf50; font-weight:bold;'>✅ No pending payment requests.</p>";
         document.getElementById("statPending").innerText = pendingCount;
     });
 
@@ -186,17 +258,24 @@ function loadAdminData() {
         const tableBody = document.getElementById("restaurantsList");
         let html = "";
         let total = 0, active = 0, expired = 0;
-        const today = new Date().toISOString().split('T')[0];
+        
+        // Get today's date in YYYY-MM-DD
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
 
         if (data) {
             Object.keys(data).forEach(uid => {
                 const u = data[uid];
-                if (u.role === 'owner' || u.phone) { // Only owners
+                // Filter to only show actual restaurant owners (those with phone numbers)
+                if (u.role === 'owner' || u.phone) {
                     total++;
                     let statusText = "Active";
                     let statusClass = "status-active";
                     
-                    if (u.status !== 'active' || !u.expiry || u.expiry < today) {
+                    if (u.status !== 'active' || !u.expiry || u.expiry < todayStr) {
                         statusText = "Expired";
                         statusClass = "status-expired";
                         expired++;
@@ -216,51 +295,63 @@ function loadAdminData() {
             });
         }
         tableBody.innerHTML = html || "<tr><td colspan='5' style='text-align:center;'>No restaurants found.</td></tr>";
+        
         document.getElementById("statTotal").innerText = total;
         document.getElementById("statActive").innerText = active;
         document.getElementById("statExpired").innerText = expired;
     });
-}
-
+  }
+  /* ================== ACTIONS ================== */
 function approvePayment(uid, planName) {
-    if (!confirm(`Approve payment for this user? Plan: ${planName}`)) return;
+    if (!confirm(`Are you sure you want to APPROVE this payment?\nPlan: ${planName}`)) return;
 
-    // Calculate new expiry date based on plan
     const today = new Date();
     let monthsToAdd = 1; // default
 
+    // Calculate months based on the string sent from the main app
     if (planName.includes("6")) monthsToAdd = 6;
     else if (planName.includes("Year") || planName.includes("12")) monthsToAdd = 12;
     
-    // Get current expiry to add from there if active, else from today
     db.ref('users/' + uid).once('value').then(snap => {
         const user = snap.val();
         let baseDate = new Date();
         
-        if (user && user.expiry && user.expiry >= today.toISOString().split('T')[0]) {
-            baseDate = new Date(user.expiry); // If not expired, extend from current expiry
+        // Formatting helper
+        const formatDate = (dateObj) => {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+        
+        const todayStr = formatDate(today);
+
+        // If user is currently active and not expired, extend from current expiry. Else, start from today.
+        if (user && user.expiry && user.expiry >= todayStr) {
+            baseDate = new Date(user.expiry + "T00:00:00"); 
         }
         
+        // Add months
         baseDate.setMonth(baseDate.getMonth() + monthsToAdd);
-        const newExpiry = baseDate.toISOString().split('T')[0];
+        const newExpiry = formatDate(baseDate);
 
-        // Update user status
+        // Update user status and expiry
         db.ref('users/' + uid).update({
             status: 'active',
             expiry: newExpiry
         }).then(() => {
             // Mark request as approved
             db.ref('payment_requests/' + uid).update({ status: 'approved' });
-            alert(`✅ Approved! New Expiry: ${newExpiry}`);
-        });
+            alert(`✅ Payment Approved!\nNew Expiry Date: ${newExpiry}`);
+        }).catch(e => alert("Error: " + e.message));
     });
 }
 
 function rejectPayment(uid) {
-    if (!confirm("Reject this payment request?")) return;
+    if (!confirm("Are you sure you want to REJECT this payment?")) return;
     db.ref('payment_requests/' + uid).update({ status: 'rejected' }).then(() => {
         alert("❌ Payment Rejected.");
-    });
+    }).catch(e => alert("Error: " + e.message));
 }
 </script>
 </body>
