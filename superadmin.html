@@ -9,12 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <style>
-    :root { 
-        --primary: #1976d2; 
-        --bg: #f4f7f6; 
-        --text: #333;
-        --card-bg: #fff;
-    }
+    :root { --primary: #1976d2; --bg: #f4f7f6; --text: #333; --card-bg: #fff; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); }
     
@@ -27,7 +22,7 @@
     .btn-google:hover { background: #f5f5f5; }
 
     /* Dashboard Layout */
-    #dashboardView { display: none; padding: 20px; max-width: 1000px; margin: 0 auto; }
+    #dashboardView { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
     
     /* Header */
     .header { display: flex; justify-content: space-between; align-items: center; background: #263238; color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; }
@@ -78,12 +73,21 @@
     .btn-approve { background: #4caf50; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .btn-reject { background: #f44336; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     
+    /* Small Action Buttons */
+    .btn-small { padding: 5px 10px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer; color: white; font-weight: bold; margin-right: 5px; margin-bottom: 2px; }
+    .btn-block { background: #ff9800; }
+    .btn-activate { background: #4caf50; }
+    .btn-delete { background: #f44336; }
+    .btn-restore { background: #2196f3; }
+
     .status-active { color: #4caf50; font-weight: bold; }
     .status-expired { color: #f44336; font-weight: bold; }
+    .status-deleted { color: #9e9e9e; font-weight: bold; }
 </style>
 </head>
 <body>
-  <!-- LOGIN VIEW -->
+
+<!-- LOGIN VIEW -->
 <div id="loginView">
     <div class="login-box">
         <h2>👑 Super Admin</h2>
@@ -94,7 +98,6 @@
         </button>
     </div>
 </div>
-
 <!-- DASHBOARD VIEW -->
 <div id="dashboardView">
     
@@ -107,7 +110,7 @@
     <div class="stats-grid">
         <div class="stat-card c-green"><h3>Total Restaurants</h3><div class="num" id="statTotal">0</div></div>
         <div class="stat-card c-blue"><h3>Active Restaurants</h3><div class="num" id="statActive">0</div></div>
-        <div class="stat-card c-red"><h3>Expired Plans</h3><div class="num" id="statExpired">0</div></div>
+        <div class="stat-card c-red"><h3>Expired/Blocked</h3><div class="num" id="statExpired">0</div></div>
         <div class="stat-card c-orange"><h3>Pending Payments</h3><div class="num" id="statPending">0</div></div>
     </div>
 
@@ -116,11 +119,8 @@
     <div class="main-menu">
         <div class="menu-item" onclick="switchTab('payments', this)"><span>💵</span> Payments</div>
         <div class="menu-item" onclick="switchTab('restaurants', this)"><span>🏪</span> Restaurants</div>
+        <div class="menu-item" onclick="switchTab('trash', this)"><span>🗑️</span> Trash</div>
         <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>📊</span> Sales Reports</div>
-        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>📱</span> QR Management</div>
-        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>🔔</span> Notifications</div>
-        <div class="menu-item" onclick="showToast('Feature coming soon!')"><span>⚙️</span> System Settings</div>
-        <div class="menu-item" onclick="showToast('Contact: bheemsingh9181@gmail.com')"><span>🎧</span> Support</div>
     </div>
 
     <!-- Content: Payments -->
@@ -143,9 +143,31 @@
                         <th>Phone</th>
                         <th>Status</th>
                         <th>Expiry</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="restaurantsList">
+                    <tr><td colspan="6" style="text-align:center;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Content: Trash -->
+    <div id="tab-trash" class="content-section">
+        <div class="section-header">🗑️ Trash (Auto-deletes after 3 days)</div>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Deleted On</th>
+                        <th>Time Left</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="trashList">
                     <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
                 </tbody>
             </table>
@@ -188,6 +210,7 @@ auth.onAuthStateChanged(user => {
         if (user.uid === SUPER_ADMIN_UID) {
             document.getElementById("loginView").style.display = "none";
             document.getElementById("dashboardView").style.display = "block";
+            checkTrashAutoDelete(); // Check auto-delete on login
             loadAdminData();
         } else {
             alert("Access Denied! You are not the Super Admin.");
@@ -198,21 +221,37 @@ auth.onAuthStateChanged(user => {
         document.getElementById("dashboardView").style.display = "none";
     }
 });
-/* ================== TAB SWITCHING LOGIC ================== */
+
+  /* ================== TAB SWITCHING LOGIC ================== */
 function switchTab(tabId, element) {
-    // Hide all sections
     document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
-    // Remove active class from all menu items
     document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-    
-    // Show selected section
     document.getElementById('tab-' + tabId).classList.add('active');
-    // Add active class to clicked menu item
     if(element) element.classList.add('active');
 }
 
-function showToast(msg) {
-    alert(msg);
+function showToast(msg) { alert(msg); }
+
+/* ================== AUTO DELETE FROM TRASH (3 DAYS) ================== */
+function checkTrashAutoDelete() {
+    db.ref('users').once('value').then(snap => {
+        const data = snap.val();
+        if (!data) return;
+        const now = Date.now();
+        const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+
+        Object.keys(data).forEach(uid => {
+            const u = data[uid];
+            if (u.status === 'deleted' && u.deletedAt) {
+                if ((now - u.deletedAt) > THREE_DAYS_MS) {
+                    // Permanently Delete
+                    db.ref('users/' + uid).remove();
+                    db.ref('restaurants/' + uid).remove();
+                    console.log(`Auto-deleted ${u.name} after 3 days.`);
+                }
+            }
+        });
+    });
 }
 
 /* ================== LOAD DATA ================== */
@@ -252,105 +291,159 @@ function loadAdminData() {
         document.getElementById("statPending").innerText = pendingCount;
     });
 
-    // 2. Load All Restaurants (Users)
+    // 2. Load Users (Restaurants & Trash)
     db.ref('users').on('value', snap => {
         const data = snap.val();
-        const tableBody = document.getElementById("restaurantsList");
-        let html = "";
+        const restBody = document.getElementById("restaurantsList");
+        const trashBody = document.getElementById("trashList");
+        let restHtml = "", trashHtml = "";
         let total = 0, active = 0, expired = 0;
         
-        // Get today's date in YYYY-MM-DD
         const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        const todayStr = `${yyyy}-${mm}-${dd}`;
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
         if (data) {
             Object.keys(data).forEach(uid => {
                 const u = data[uid];
-                // Filter to only show actual restaurant owners (those with phone numbers)
                 if (u.role === 'owner' || u.phone) {
-                    total++;
-                    let statusText = "Active";
-                    let statusClass = "status-active";
                     
-                    if (u.status !== 'active' || !u.expiry || u.expiry < todayStr) {
-                        statusText = "Expired";
-                        statusClass = "status-expired";
-                        expired++;
-                    } else {
-                        active++;
-                    }
+                    // If Deleted (In Trash)
+                    if (u.status === 'deleted') {
+                        const deletedDate = u.deletedAt ? new Date(u.deletedAt) : new Date();
+                        const timePassed = Date.now() - deletedDate.getTime();
+                        const daysLeft = 3 - (timePassed / (1000 * 60 * 60 * 24));
+                        let timeLeftStr = daysLeft > 0 ? `${Math.ceil(daysLeft)} Days` : "Deleting soon...";
+                        
+                        trashHtml += `
+                        <tr>
+                            <td><b>${u.name || 'N/A'}</b></td>
+                            <td>${u.email || 'N/A'}</td>
+                            <td>${deletedDate.toLocaleDateString()}</td>
+                            <td style="color:#f44336; font-weight:bold;">${timeLeftStr}</td>
+                            <td><button class="btn-small btn-restore" onclick="restoreRestaurant('${uid}')">♻️ Restore</button></td>
+                        </tr>`;
+                    } 
+                    // If Active or Expired
+                    else {
+                        total++;
+                        let statusText = "Active";
+                        let statusClass = "status-active";
+                        
+                        if (u.status === 'blocked') {
+                            statusText = "Blocked";
+                            statusClass = "status-expired";
+                            expired++;
+                        } else if (u.status !== 'active' || !u.expiry || u.expiry < todayStr) {
+                            statusText = "Expired";
+                            statusClass = "status-expired";
+                            expired++;
+                        } else {
+                            active++;
+                        }
 
-                    html += `
-                    <tr>
-                        <td><b>${u.name || 'N/A'}</b></td>
-                        <td>${u.email || 'N/A'}</td>
-                        <td>${u.phone || 'N/A'}</td>
-                        <td class="${statusClass}">${statusText}</td>
-                        <td>${u.expiry || 'N/A'}</td>
-                    </tr>`;
+                        let actionBtn = u.status === 'blocked' 
+                            ? `<button class="btn-small btn-activate" onclick="toggleBlock('${uid}', 'active')">Activate</button>`
+                            : `<button class="btn-small btn-block" onclick="toggleBlock('${uid}', 'blocked')">Block</button>`;
+
+                        restHtml += `
+                        <tr>
+                            <td><b>${u.name || 'N/A'}</b></td>
+                            <td>${u.email || 'N/A'}</td>
+                            <td>${u.phone || 'N/A'}</td>
+                            <td class="${statusClass}">${statusText}</td>
+                            <td>${u.expiry || 'N/A'}</td>
+                            <td>
+                                ${actionBtn}
+                                <button class="btn-small btn-delete" onclick="deleteRestaurant('${uid}', '${u.name}')">Delete</button>
+                            </td>
+                        </tr>`;
+                    }
                 }
             });
         }
-        tableBody.innerHTML = html || "<tr><td colspan='5' style='text-align:center;'>No restaurants found.</td></tr>";
+        
+        restBody.innerHTML = restHtml || "<tr><td colspan='6' style='text-align:center;'>No restaurants found.</td></tr>";
+        trashBody.innerHTML = trashHtml || "<tr><td colspan='5' style='text-align:center; color:#4caf50;'>✅ Trash is empty.</td></tr>";
         
         document.getElementById("statTotal").innerText = total;
         document.getElementById("statActive").innerText = active;
         document.getElementById("statExpired").innerText = expired;
     });
-  }
+}
+
   /* ================== ACTIONS ================== */
+
+// 1. Approve Payment
 function approvePayment(uid, planName) {
     if (!confirm(`Are you sure you want to APPROVE this payment?\nPlan: ${planName}`)) return;
 
-    const today = new Date();
-    let monthsToAdd = 1; // default
-
-    // Calculate months based on the string sent from the main app
+    let monthsToAdd = 1; 
     if (planName.includes("6")) monthsToAdd = 6;
     else if (planName.includes("Year") || planName.includes("12")) monthsToAdd = 12;
     
     db.ref('users/' + uid).once('value').then(snap => {
         const user = snap.val();
         let baseDate = new Date();
-        
-        // Formatting helper
-        const formatDate = (dateObj) => {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        };
-        
-        const todayStr = formatDate(today);
+        const formatDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const todayStr = formatDate(new Date());
 
-        // If user is currently active and not expired, extend from current expiry. Else, start from today.
         if (user && user.expiry && user.expiry >= todayStr) {
             baseDate = new Date(user.expiry + "T00:00:00"); 
         }
         
-        // Add months
         baseDate.setMonth(baseDate.getMonth() + monthsToAdd);
         const newExpiry = formatDate(baseDate);
 
-        // Update user status and expiry
-        db.ref('users/' + uid).update({
-            status: 'active',
-            expiry: newExpiry
-        }).then(() => {
-            // Mark request as approved
+        db.ref('users/' + uid).update({ status: 'active', expiry: newExpiry }).then(() => {
             db.ref('payment_requests/' + uid).update({ status: 'approved' });
             alert(`✅ Payment Approved!\nNew Expiry Date: ${newExpiry}`);
-        }).catch(e => alert("Error: " + e.message));
+        });
     });
 }
 
+// 2. Reject Payment
 function rejectPayment(uid) {
     if (!confirm("Are you sure you want to REJECT this payment?")) return;
     db.ref('payment_requests/' + uid).update({ status: 'rejected' }).then(() => {
         alert("❌ Payment Rejected.");
+    });
+}
+
+// 3. Block / Activate
+function toggleBlock(uid, newStatus) {
+    const action = newStatus === 'blocked' ? 'BLOCK' : 'ACTIVATE';
+    if (!confirm(`Are you sure you want to ${action} this restaurant?`)) return;
+    
+    db.ref('users/' + uid).update({ status: newStatus }).then(() => {
+        alert(`✅ Restaurant ${newStatus === 'blocked' ? 'Blocked' : 'Activated'} successfully.`);
+    }).catch(e => alert("Error: " + e.message));
+}
+
+// 4. Delete (Move to Trash with 'DELETE' confirmation)
+function deleteRestaurant(uid, name) {
+    const userInput = prompt(`⚠️ WARNING: You are about to move "${name}" to Trash.\nIt will be permanently deleted after 3 days.\n\nType "DELETE" in capital letters to confirm:`);
+    
+    if (userInput === "DELETE") {
+        db.ref('users/' + uid).update({ 
+            status: 'deleted', 
+            deletedAt: Date.now() 
+        }).then(() => {
+            alert(`🗑️ "${name}" has been moved to Trash. You can restore it within 3 days.`);
+        }).catch(e => alert("Error: " + e.message));
+    } else if (userInput !== null) {
+        alert("❌ Deletion cancelled. You must type DELETE exactly in capital letters.");
+    }
+}
+
+// 5. Restore from Trash
+function restoreRestaurant(uid) {
+    if (!confirm("Are you sure you want to RESTORE this restaurant?")) return;
+    
+    db.ref('users/' + uid).update({ 
+        status: 'active', 
+        deletedAt: null 
+    }).then(() => {
+        alert("♻️ Restaurant restored successfully! It is now active again.");
     }).catch(e => alert("Error: " + e.message));
 }
 </script>
