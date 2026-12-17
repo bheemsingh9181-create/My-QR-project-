@@ -486,7 +486,7 @@ function loadAdminData(){
 }
 
 function getOwnersList(){
-  return Object.keys(allUsers).map(uid=>({uid,...allUsers[uid]})).filter(u=>u && (u.role==='owner'||u.phone));
+  return Object.keys(allUsers).map(uid=>({uid,...allUsers[uid]})).filter(u=>u && u.uid!==SUPER_ADMIN_UID && (u.role==='owner'||u.phone));
 }
 
 function updateStats(){
@@ -533,8 +533,8 @@ function renderPayments(){
           </p>
         </div>
         <div style="margin-top:10px;display:flex;gap:8px">
-          <button class="btn-approve" onclick="approvePayment('${escapeHTML(req.key)}','${escapeHTML(req.plan)}','${escapeHTML(req.uid)}')">✅ Approve</button>
-          <button class="btn-reject" onclick="rejectPayment('${escapeHTML(req.key)}')">❌ Reject</button>
+          <button class="btn-approve" data-k="${escapeHTML(req.key)}" onclick="approvePayment(this.dataset.k)">✅ Approve</button>
+          <button class="btn-reject" data-k="${escapeHTML(req.key)}" onclick="rejectPayment(this.dataset.k)">❌ Reject</button>
         </div>
       </div>`;
     }
@@ -553,61 +553,62 @@ function renderPayments(){
   document.getElementById("statPending").innerText=pendingCount;
 }
 
-function approvePayment(reqKey, planName, uidParam) {
-  if (!confirm(`Approve payment for ${planName}?`)) return;
-  const reqRef = db.ref('payment_requests/' + reqKey);
-  reqRef.once('value').then(reqSnap => {
+const payBusy = {};
+function addMonthsClamp(base, months) {
+  const d = new Date(base.getTime()), day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + months);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return d;
+}
+function approvePayment(reqKey) {
+  if (payBusy[reqKey]) return;
+  db.ref('payment_requests/' + reqKey).once('value').then(reqSnap => {
     const req = reqSnap.val();
     if (!req || req.status !== 'pending') return alert("⚠️ यह रिक्वेस्ट पहले से Approve/Reject हो चुकी है।");
-    const uid = req.uid || uidParam;
+    const uid = req.uid, planName = String(req.plan || "");
+    if (!uid || !allUsers[uid]) return alert("⚠️ इस रिक्वेस्ट का यूज़र नहीं मिला।");
+    const user = allUsers[uid];
+    if (user.status === 'deleted') return alert("⚠️ यह अकाउंट Trash में है। पहले Restore करें।");
+    if (!confirm(`Approve ${planName} (₹${req.amount}) for ${user.name || uid}?`)) return;
+    payBusy[reqKey] = true;
     let months = 1;
-    const p = (planName || "").toLowerCase();
-    if (p.includes("3")) months = 3;
-    else if (p.includes("6")) months = 6;
-    else if (p.includes("year") || p.includes("12")) months = 12;
-
-    db.ref('users/' + uid).once('value').then(snap => {
-      const user = snap.val() || {};
-      const todayStr = getTodayISO();
-      let baseDate = (user.expiry && user.expiry >= todayStr) ? new Date(user.expiry + "T00:00:00") : new Date();
-      baseDate.setMonth(baseDate.getMonth() + months);
-      const newExpiry = formatDate(baseDate);
-
-      db.runTransaction(tx => tx.get(reqRef).then(s => {
-        const cur = s.val();
-        if (!cur || cur.status !== 'pending') return Promise.reject("Already processed");
-        return { status: 'approved', approvedAt: new Date().toLocaleString("en-IN") };
-      })).then(() => {
-        const updates = {};
-        updates['users/' + uid + '/status'] = 'active';
-        updates['users/' + uid + '/expiry'] = newExpiry;
-        updates['users/' + uid + '/plan'] = planName;
-        updates['restaurants/' + uid + '/settings/isActive'] = true;
-        updates['restaurants/' + uid + '/settings/publicExpiry'] = newExpiry;
-        db.ref().update(updates).then(() => {
-          const histId = "HIST_" + Date.now();
-          db.ref('payment_history/' + histId).set({
-            uid, name: req.name || user.name || "", email: req.email || user.email || "",
-            plan: planName, amount: req.amount || 0, status: 'approved',
-            approvedAt: new Date().toLocaleString("en-IN"), expiry: newExpiry, timestamp: Date.now()
-          }).catch(()=>{});
-          logAction(`Approved Payment (${planName})`, req.name || uid);
-          alert(`✅ Approved! New Expiry: ${newExpiry}`);
-        });
-      }).catch(e => { if(e !== "Already processed") alert("Error: " + e); });
+    if (/year|12/i.test(planName)) months = 12;
+    else { const m = planName.match(/(\d+)\s*month/i); if (m) months = Number(m[1]) || 1; }
+    const todayStr = getTodayISO();
+    const base = (user.expiry && user.expiry >= todayStr) ? new Date(user.expiry + "T00:00:00") : new Date();
+    const newExpiry = formatDate(addMonthsClamp(base, months));
+    const blocked = user.status === 'blocked';
+    const now = new Date().toLocaleString("en-IN");
+    const updates = {};
+    updates['payment_requests/' + reqKey + '/status'] = 'approved';
+    updates['payment_requests/' + reqKey + '/approvedAt'] = now;
+    if (!blocked) updates['users/' + uid + '/status'] = 'active';
+    updates['users/' + uid + '/expiry'] = newExpiry;
+    updates['users/' + uid + '/plan'] = planName;
+    updates['restaurants/' + uid + '/settings/isActive'] = !blocked;
+    updates['restaurants/' + uid + '/settings/publicExpiry'] = newExpiry;
+    updates['payment_history/HIST_' + Date.now()] = {
+      uid, name: req.name || user.name || "", email: req.email || user.email || "",
+      plan: planName, amount: req.amount || 0, status: 'approved', approvedAt: now, expiry: newExpiry, timestamp: Date.now()
+    };
+    return db.ref().update(updates).then(() => {
+      logAction(`Approved Payment (${planName})`, user.name || uid);
+      alert(`✅ Approved! New Expiry: ${newExpiry}` + (blocked ? "\n(अकाउंट अभी भी Blocked है)" : ""));
     });
-  });
+  }).catch(e => alert("Error: " + (e && e.message ? e.message : e))).then(() => { delete payBusy[reqKey]; });
 }
 
 function rejectPayment(reqKey) {
   if (!confirm("Reject this payment request?")) return;
   db.ref('payment_requests/' + reqKey).once('value').then(snap => {
     const req = snap.val();
-    db.ref('payment_requests/' + reqKey).update({ status: 'rejected' }).then(() => {
-      logAction("Rejected Payment", req ? req.name : reqKey);
+    if (!req || req.status !== 'pending') return alert("⚠️ यह रिक्वेस्ट पहले से Approve/Reject हो चुकी है।");
+    return db.ref('payment_requests/' + reqKey).update({ status: 'rejected' }).then(() => {
+      logAction("Rejected Payment", req.name || reqKey);
       alert("❌ Payment Rejected.");
     });
-  });
+  }).catch(e => alert("Error: " + (e && e.message ? e.message : e)));
 }
 
 /* ================== RESTAURANTS ================== */
@@ -626,8 +627,8 @@ function renderRestaurantsTable() {
     else if (u.status !== 'active' || !u.expiry || u.expiry < today) { statusText = "Expired"; statusClass = "status-expired"; }
 
     const toggleBtn = u.status === 'blocked'
-      ? `<button class="btn-small btn-activate" onclick="toggleBlock('${escapeHTML(u.uid)}','active')">Activate</button>`
-      : `<button class="btn-small btn-block" onclick="toggleBlock('${escapeHTML(u.uid)}','blocked')">Block</button>`;
+      ? `<button class="btn-small btn-activate" data-u="${escapeHTML(u.uid)}" onclick="toggleBlock(this.dataset.u,'active')">Activate</button>`
+      : `<button class="btn-small btn-block" data-u="${escapeHTML(u.uid)}" onclick="toggleBlock(this.dataset.u,'blocked')">Block</button>`;
 
     html += `<tr>
       <td><b>${escapeHTML(u.name||'N/A')}</b><br><small style="color:var(--text-muted)">${escapeHTML(u.email||'')}<br>${escapeHTML(u.phone||'')}</small></td>
@@ -635,8 +636,8 @@ function renderRestaurantsTable() {
       <td>${escapeHTML(u.expiry||'N/A')}</td>
       <td>
         ${toggleBtn}
-        <button class="btn-small btn-edit" onclick="editExpiry('${escapeHTML(u.uid)}')">Edit Expiry</button>
-        <button class="btn-small btn-delete" onclick="deleteRestaurant('${escapeHTML(u.uid)}','${escapeHTML(u.name||'')}')">Delete</button>
+        <button class="btn-small btn-edit" data-u="${escapeHTML(u.uid)}" onclick="editExpiry(this.dataset.u)">Edit Expiry</button>
+        <button class="btn-small btn-delete" data-u="${escapeHTML(u.uid)}" onclick="deleteRestaurant(this.dataset.u)">Delete</button>
       </td>
     </tr>`;
   });
@@ -651,28 +652,30 @@ function toggleBlock(uid, newStatus) {
   db.ref().update(updates).then(() => {
     logAction(newStatus === 'blocked' ? "Blocked Restaurant" : "Activated Restaurant", allUsers[uid]?.name || uid);
     alert(`✅ Restaurant ${newStatus === 'blocked' ? 'Blocked' : 'Activated'}.`);
-  });
+  }).catch(e => alert("Error: " + e.message));
 }
 
 function editExpiry(uid) {
   const u = allUsers[uid]; if (!u) return;
   const newDate = prompt("Enter new expiry date (YYYY-MM-DD):", u.expiry || getTodayISO());
   if (!newDate) return;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return alert("Invalid date format. Use YYYY-MM-DD");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate) || isNaN(new Date(newDate + "T00:00:00").getTime())) return alert("Invalid date format. Use YYYY-MM-DD");
   const today = getTodayISO();
-  const newStatus = newDate >= today ? 'active' : 'inactive';
+  const blocked = u.status === 'blocked';
+  const newStatus = blocked ? 'blocked' : (newDate >= today ? 'active' : 'inactive');
   const updates = {};
   updates['users/' + uid + '/expiry'] = newDate;
   updates['users/' + uid + '/status'] = newStatus;
   updates['restaurants/' + uid + '/settings/publicExpiry'] = newDate;
-  updates['restaurants/' + uid + '/settings/isActive'] = (newDate >= today);
+  updates['restaurants/' + uid + '/settings/isActive'] = (newStatus === 'active');
   db.ref().update(updates).then(() => {
     logAction(`Manual Expiry Update (${newDate})`, u.name || uid);
     alert(`✅ Expiry updated to ${newDate} (${newStatus})`);
-  });
+  }).catch(e => alert("Error: " + e.message));
 }
 
-function deleteRestaurant(uid, name) {
+function deleteRestaurant(uid) {
+  const name = (allUsers[uid] && allUsers[uid].name) || "";
   const input = prompt(`⚠️ WARNING: Move "${name}" to Trash?\nType "DELETE" in capital letters to confirm:`);
   if (input === "DELETE") {
     const updates = {};
@@ -682,10 +685,10 @@ function deleteRestaurant(uid, name) {
     db.ref().update(updates).then(() => {
       logAction("Moved to Trash", name || uid);
       alert(`🗑️ "${name}" moved to Trash.`);
-    });
+    }).catch(e => alert("Error: " + e.message));
   } else if (input !== null) alert("❌ Cancelled. You must type DELETE exactly.");
-  }
-  /* ================== TRASH ================== */
+}
+/* ================== TRASH ================== */
 function renderTrash() {
   const deleted = getOwnersList().filter(u => u.status === 'deleted');
   let html = "";
@@ -696,8 +699,8 @@ function renderTrash() {
       <td>${escapeHTML(u.email||'')}<br>${escapeHTML(u.phone||'')}</td>
       <td>${escapeHTML(delDate)}</td>
       <td>
-        <button class="btn-small btn-restore" onclick="restoreRestaurant('${escapeHTML(u.uid)}')">♻️ Restore</button>
-        <button class="btn-small btn-delete" onclick="permanentDelete('${escapeHTML(u.uid)}','${escapeHTML(u.name||'')}')">🗑️ Permanent</button>
+        <button class="btn-small btn-restore" data-u="${escapeHTML(u.uid)}" onclick="restoreRestaurant(this.dataset.u)">♻️ Restore</button>
+        <button class="btn-small btn-delete" data-u="${escapeHTML(u.uid)}" onclick="permanentDelete(this.dataset.u)">🗑️ Permanent</button>
       </td>
     </tr>`;
   });
@@ -721,7 +724,8 @@ function restoreRestaurant(uid) {
   });
 }
 
-function permanentDelete(uid, name) {
+function permanentDelete(uid) {
+  const name = (allUsers[uid] && allUsers[uid].name) || "";
   const input = prompt(`⚠️ PERMANENT DELETE: "${name}"\nAll data will be deleted forever.\nType "PERMANENT" in capitals to confirm:`);
   if (input === "PERMANENT") {
     const updates = {};
