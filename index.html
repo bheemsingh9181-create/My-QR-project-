@@ -9,168 +9,151 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <style>
-:root { --theme-bg: #fff5f8; --theme-header: #e91e63; }
+:root{--theme-bg:#fff5f8;--theme-header:#e91e63}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
 body{margin:0;background:var(--theme-bg);color:#333}
 h1,h2,h3,h4{margin:0 0 10px 0}
-button{border:0;border-radius:8px;padding:10px 14px;background:var(--theme-header);color:white;font-weight:bold;cursor:pointer;font-size:14px;transition:0.2s}
-button:hover{opacity:0.9}
-button:disabled{opacity:0.5;cursor:not-allowed}
-button.sec{background:#78909c} button.green{background:#4caf50} button.red{background:#f44336} button.blue{background:#2196f3}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--theme-header);color:#fff;font-weight:bold;cursor:pointer;font-size:14px;transition:.2s}
+button:hover{opacity:.9}button:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:#78909c}button.green{background:#4caf50}button.red{background:#f44336}button.blue{background:#2196f3}
 button.small{padding:6px 10px;font-size:12px;border-radius:6px}
 input,select,textarea{width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ddd;border-radius:8px;font-size:15px;background:#fff;outline:none}
 input:focus,textarea:focus{border-color:var(--theme-header)}
 textarea{min-height:70px;resize:vertical}
-.hidden{display:none!important}
-.small-txt{font-size:12px;color:#777}
+.hidden{display:none!important}.small-txt{font-size:12px;color:#777}
 .badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:10px;color:#fff;margin-left:4px;font-weight:bold}
 .b-veg{background:#4caf50}.b-non{background:#f44336}
 .panel{position:fixed;inset:0;overflow-y:auto;padding-bottom:80px;background:var(--theme-bg)}
-.panel-head{background:var(--theme-header);color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
-.panel-head h2{margin:0;font-size:18px}
-.panel-body{padding:15px}
-.header{background:var(--theme-header);color:white;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+.panel-head{background:var(--theme-header);color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.panel-head h2{margin:0;font-size:18px}.panel-body{padding:15px}
+.header{background:var(--theme-header);color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .header-left{display:flex;align-items:center;gap:12px}
-.logo-img{width:40px;height:40px;border-radius:50%;background:white;object-fit:cover;border:2px solid rgba(255,255,255,0.8);display:none}
+.logo-img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:cover;border:2px solid rgba(255,255,255,.8);display:none}
 .header h1{font-size:20px;margin:0;line-height:1.2}
-.secret-text{font-size:12px;opacity:0.9;margin-top:2px}
-.search-box{padding:10px 10px 0 10px}
-.search-box input{margin:0}
+.secret-text{font-size:12px;opacity:.9;margin-top:2px}
+.search-box{padding:10px 10px 0 10px}.search-box input{margin:0}
 .tabs{display:flex;gap:8px;padding:10px;overflow-x:auto;align-items:center}
 .tabs button{background:#fff;color:#444;border:1px solid #ddd;white-space:nowrap;padding:8px 14px;font-size:13px}
 .tabs button.active{background:var(--theme-header);color:#fff;border-color:var(--theme-header)}
-#floatingOrderBtn {position: fixed; bottom: 20px; left: 15px; right: 15px; background: #4caf50; color: white; padding: 15px; border-radius: 12px; display: none; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(76,175,80,0.4); z-index: 90; cursor: pointer; border: 2px solid #388e3c; animation: slideUp 0.3s ease-out;}
-@keyframes slideUp { from { bottom: -100px; } to { bottom: 20px; } }
-.menu { display: flex; flex-direction: column; gap: 12px; padding: 0 10px 20px 10px; }
-.food{background:#fff;border-radius:12px;display:flex;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);position:relative;align-items:center}
-.food.out{opacity:0.6;filter:grayscale(1)}
-.food.famous{border:2px solid #ffb300;box-shadow:0 4px 15px rgba(255,179,0,0.35);}
-.famous-badge{position:absolute;top:6px;right:6px;background:linear-gradient(45deg,#ff8f00,#ffca28);color:#fff;font-size:10px;font-weight:bold;padding:2px 7px;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,0.2);z-index:2;}
+#floatingOrderBtn{position:fixed;bottom:20px;left:15px;right:15px;background:#4caf50;color:#fff;padding:15px;border-radius:12px;display:none;justify-content:space-between;align-items:center;font-size:16px;font-weight:bold;box-shadow:0 4px 15px rgba(76,175,80,.4);z-index:90;cursor:pointer;border:2px solid #388e3c}
+.menu{display:flex;flex-direction:column;gap:12px;padding:0 10px 20px 10px}
+.food{background:#fff;border-radius:12px;display:flex;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative;align-items:center}
+.food.out{opacity:.6;filter:grayscale(1)}
+.food.famous{border:2px solid #ffb300;box-shadow:0 4px 15px rgba(255,179,0,.35)}
+.famous-badge{position:absolute;top:6px;right:6px;background:linear-gradient(45deg,#ff8f00,#ffca28);color:#fff;font-size:10px;font-weight:bold;padding:2px 7px;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,.2);z-index:2}
 .food img{width:100px;height:100px;object-fit:cover;border-radius:8px;flex-shrink:0}
 .food-info{flex:1;padding-left:12px;display:flex;flex-direction:column;justify-content:space-between}
 .food-info h3{font-size:16px;margin:0 0 4px 0;line-height:1.3;color:#333}
 .food-info .price{color:var(--theme-header);font-weight:bold;font-size:16px;margin:4px 0}
-.add-btn{background:#4caf50;color:white;padding:8px 20px;font-size:16px;font-weight:bold;border-radius:8px;margin-top:8px;width:100%;border:1px solid #388e3c}
+.add-btn{background:#4caf50;color:#fff;padding:8px 20px;font-size:16px;font-weight:bold;border-radius:8px;margin-top:8px;width:100%;border:1px solid #388e3c}
 .qty-ctrl{display:flex;align-items:center;background:#fff5f8;border-radius:8px;border:1px solid var(--theme-header);margin-top:8px;overflow:hidden;width:100%}
 .qty-ctrl button{background:var(--theme-header);color:#fff;border-radius:0;padding:8px 16px;font-size:18px;flex:1}
 .qty-ctrl b{flex:1;text-align:center;font-size:16px;color:var(--theme-header)}
-/* 2-Column */
-.menu.modern-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 10px; }
-.modern-menu .food { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; border-radius: 12px; }
-.modern-menu .food img { width: 100%; height: 120px; border-radius: 12px 12px 0 0; }
-.modern-menu .food-info { padding: 10px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
-.modern-menu .food-info h3 { font-size: 14px; margin: 0 0 4px 0; }
-.modern-menu .badge { font-size: 9px; position: absolute; top: 8px; left: 8px; margin-left: 0; }
-.modern-menu .add-btn { background: #fff; color: #2e7d32; border: 1px solid #2e7d32; margin-top: auto; }
-.modern-menu .qty-ctrl { background: #fff; border: 1px solid #e91e63; margin-top: auto; }
-.modern-menu .qty-ctrl button { background: #fff; color: #e91e63; font-weight: bold; }
-.modern-menu .qty-ctrl b { color: #e91e63; }
-/* 3-Column */
-.menu.modern-menu-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; }
-.modern-menu-3 .food { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; border-radius: 10px; }
-.modern-menu-3 .food img { width: 100%; height: 85px; border-radius: 10px 10px 0 0; }
-.modern-menu-3 .food-info { padding: 6px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
-.modern-menu-3 .food-info h3 { font-size: 12px; margin: 0 0 2px 0; }
-.modern-menu-3 .food-info .price { font-size: 12px !important; margin: 2px 0; }
-.modern-menu-3 .badge { font-size: 8px; position: static; display: inline-block; margin-left: 0; margin-top: 2px; }
-.modern-menu-3 .mrp { font-size: 10px; margin-right: 2px; }
-.modern-menu-3 .off-badge { font-size: 9px; padding: 1px 3px; margin-left: 2px; display: inline-block; }
-.modern-menu-3 .add-btn { padding: 5px 4px; font-size: 11px; margin-top: 6px; }
-.modern-menu-3 .qty-ctrl { margin-top: 6px; }
-.modern-menu-3 .qty-ctrl button { padding: 4px 6px; font-size: 14px; }
-.modern-menu-3 .qty-ctrl b { font-size: 12px; }
-.modern-menu-3 .famous-badge { font-size: 8px; padding: 1px 5px; top: 4px; right: 4px; }
-
+.menu.modern-menu{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:10px}
+.modern-menu .food{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:12px}
+.modern-menu .food img{width:100%;height:120px;border-radius:12px 12px 0 0}
+.modern-menu .food-info{padding:10px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.modern-menu .food-info h3{font-size:14px;margin:0 0 4px 0}
+.modern-menu .badge{font-size:9px;position:absolute;top:8px;left:8px;margin-left:0}
+.modern-menu .add-btn{background:#fff;color:#2e7d32;border:1px solid #2e7d32;margin-top:auto}
+.modern-menu .qty-ctrl{background:#fff;border:1px solid #e91e63;margin-top:auto}
+.modern-menu .qty-ctrl button{background:#fff;color:#e91e63;font-weight:bold}
+.modern-menu .qty-ctrl b{color:#e91e63}
+.menu.modern-menu-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}
+.modern-menu-3 .food{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:10px}
+.modern-menu-3 .food img{width:100%;height:85px;border-radius:10px 10px 0 0}
+.modern-menu-3 .food-info{padding:6px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.modern-menu-3 .food-info h3{font-size:12px;margin:0 0 2px 0}
+.modern-menu-3 .food-info .price{font-size:12px!important;margin:2px 0}
+.modern-menu-3 .badge{font-size:8px;position:static;display:inline-block;margin:2px 0 0 0}
+.modern-menu-3 .mrp{font-size:10px;margin-right:2px}
+.modern-menu-3 .off-badge{font-size:9px;padding:1px 3px;margin-left:2px;display:inline-block}
+.modern-menu-3 .add-btn{padding:5px 4px;font-size:11px;margin-top:6px}
+.modern-menu-3 .qty-ctrl{margin-top:6px}.modern-menu-3 .qty-ctrl button{padding:4px 6px;font-size:14px}.modern-menu-3 .qty-ctrl b{font-size:12px}
+.modern-menu-3 .famous-badge{font-size:8px;padding:1px 5px;top:4px;right:4px}
 #ownerView{background:#e0e0e0;padding-bottom:60px}
-.owner-head{background:#263238;color:white;padding:0 12px;height:56px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;}
-.owner-head h1{font-size:18px;margin:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
-.owner-head-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-.head-icon-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:50%;width:32px;height:32px;display:flex;justify-content:center;align-items:center;font-size:16px;cursor:pointer;color:white;padding:0;}
-.head-icon-btn.muted{color:#ff8a80;}
-.head-icon-btn.unmuted{color:#69f0ae;background:rgba(76,175,80,0.25);border-color:#4caf50;}
+.owner-head{background:#263238;color:#fff;padding:0 12px;height:56px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.owner-head h1{font-size:18px;margin:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.owner-head-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.head-icon-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:50%;width:32px;height:32px;display:flex;justify-content:center;align-items:center;font-size:16px;cursor:pointer;color:#fff;padding:0}
+.head-icon-btn.muted{color:#ff8a80}.head-icon-btn.unmuted{color:#69f0ae;background:rgba(76,175,80,.25);border-color:#4caf50}
 .owner-tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0;position:sticky;top:56px;z-index:15;overflow-x:auto}
 .owner-tabs button{background:transparent;color:#666;border-radius:0;padding:14px;font-size:14px;white-space:nowrap;flex:1;border-bottom:3px solid transparent;font-weight:bold}
 .owner-tabs button.active{color:var(--theme-header);border-bottom-color:var(--theme-header);background:var(--theme-bg)}
 .owner-content{padding:15px}
-.owner-content.dual-active { display: flex; flex-direction: row; gap: 15px; align-items: flex-start; }
-.owner-content.dual-active #ownerTabOrders { width: 55%; }
-.owner-content.dual-active #ownerTabTables { width: 45%; }
-.item{background:#fff;padding:15px;border-radius:12px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,0.05);border-left:4px solid #f8bbd0}
+.owner-content.dual-active{display:flex;flex-direction:row;gap:15px;align-items:flex-start}
+.owner-content.dual-active #ownerTabOrders{width:55%}.owner-content.dual-active #ownerTabTables{width:45%}
+.item{background:#fff;padding:15px;border-radius:12px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.05);border-left:4px solid #f8bbd0}
 .item .row{display:flex;justify-content:space-between;align-items:center}
 .total-price{font-size:22px;font-weight:bold;color:#d81b60;text-align:right;padding:10px 0}
-.section-box{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.section-box{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .alarm-box{background:#e8f5e9;border-left:5px solid #4caf50;padding:15px;border-radius:10px;margin-bottom:15px;text-align:center}
 .alarm-box.active{background:#ffebee;border-left-color:#f44336;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-.waiter-box{background:#fff3e0;border-left:5px solid #ff9800;padding:15px;border-radius:10px;margin-bottom:15px;}
+.waiter-box{background:#fff3e0;border-left:5px solid #ff9800;padding:15px;border-radius:10px;margin-bottom:15px}
 .waiter-item{background:#fff;padding:10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #ffe0b2}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:flex;justify-content:center;align-items:center;padding:20px}
-.modal-box{background:#fff;border-radius:16px;padding:25px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;justify-content:center;align-items:center;padding:20px}
+.modal-box{background:#fff;border-radius:16px;padding:25px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
 .progress-container{width:100%;height:14px;background:#eee;border-radius:10px;overflow:hidden;margin:14px 0 8px}
-.progress-bar{height:100%;width:0%;transition:width 0.4s ease;background:var(--theme-header)}
+.progress-bar{height:100%;width:0%;transition:width .4s ease;background:var(--theme-header)}
 .timer-text{font-size:24px;font-weight:bold;color:#333;margin:6px 0}
-.hub-header{background:linear-gradient(135deg,#e91e63,#ff4081);color:white;padding:40px 20px;text-align:center;border-radius:0 0 30px 30px;}
+.hub-header{background:linear-gradient(135deg,#e91e63,#ff4081);color:#fff;padding:40px 20px;text-align:center;border-radius:0 0 30px 30px}
 .mrp{text-decoration:line-through;color:#999;font-size:13px;margin-right:6px;font-weight:normal}
 .off-badge{background:#e53935;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px;font-weight:bold;margin-left:6px}
 .save-line{color:#2e7d32;font-weight:bold;font-size:14px;text-align:right;margin-top:-8px;margin-bottom:8px}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:25px;font-size:14px;z-index:1000;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:25px;font-size:14px;z-index:1000}
 #printArea{display:none}
- @media print{
-  body.print-mode > *:not(#printArea){display:none!important}
-  body.print-mode #printArea{display:block!important;background:#fff}
-  .rc{width:72mm;font:12px/1.5 monospace;color:#000;padding:2mm}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body.print-mode>*:not(#printArea){display:none!important}
+  body.print-mode #printArea{display:block!important;background:#fff;width:100%;margin:0;padding:0}
+  .rc{width:76mm;font:12px/1.4 monospace;color:#000;padding:3mm;margin:0 auto;box-sizing:border-box}
   .rc hr{border:0;border-top:1px dashed #000;margin:4px 0}
   .rl{display:flex;justify-content:space-between}
   .qr-print{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm;padding:5mm}
   .qr-card{break-inside:avoid;border:1px solid #000;border-radius:6px;text-align:center;padding:6px;background:#fff}
 }
 .table-circles-container{display:flex;flex-wrap:wrap;gap:20px 14px;margin-top:28px}
-.table-circle{min-width:60px;height:70px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;font-weight:bold;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);cursor:pointer;position:relative;user-select:none;padding:5px;transition:background 0.3s;}
-.table-circle.free{background:#4caf50; height:60px;}
-.table-circle.busy, .table-circle.alert{background:#f44336;}
-.table-circle.warning{background:#fbc02d !important; color:#333 !important; animation:tjump-light .6s infinite alternate;}
+.table-circle{min-width:60px;height:70px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;font-weight:bold;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);cursor:pointer;position:relative;user-select:none;padding:5px;transition:background .3s}
+.table-circle.free{background:#4caf50;height:60px}
+.table-circle.busy,.table-circle.alert{background:#f44336}
+.table-circle.warning{background:#fbc02d!important;color:#333!important;animation:tjump-light .6s infinite alternate}
 @keyframes tjump-light{from{transform:translateY(0)}to{transform:translateY(-6px);box-shadow:0 8px 10px rgba(251,192,45,.5)}}
-.table-circle .bell{position:absolute;top:-8px;right:-8px;font-size:15px;background:#fff;border-radius:50%;line-height:1;padding:2px;border:1px solid #ddd;}
-.table-circle .timer{font-size:10px;font-weight:bold;margin-top:2px;background:rgba(0,0,0,0.2);padding:2px 4px;border-radius:4px;color:#fff;}
-.table-circle.warning .timer{background:rgba(0,0,0,0.15);color:#333;}
+.table-circle .bell{position:absolute;top:-8px;right:-8px;font-size:15px;background:#fff;border-radius:50%;line-height:1;padding:2px;border:1px solid #ddd}
+.table-circle .timer{font-size:10px;font-weight:bold;margin-top:2px;background:rgba(0,0,0,.2);padding:2px 4px;border-radius:4px;color:#fff}
+.table-circle.warning .timer{background:rgba(0,0,0,.15);color:#333}
 .booked-badge{background:#f44336;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .legend{display:flex;gap:14px;font-size:12px;color:#555;margin-top:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .tbl-alert{background:#ffebee;border-left:5px solid #f44336;padding:10px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
-#termsView, #setupView, #subscriptionView, #blockedView { z-index: 400; background: #fff; display:flex; flex-direction:column; padding: 0; }
-.terms-box { flex: 1; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #fafafa; margin-bottom: 15px; font-size: 14px; line-height: 1.6; color: #444; }
-.terms-check { display: flex; align-items: flex-start; gap: 10px; font-weight: bold; font-size: 15px; margin-bottom: 15px; cursor:pointer;}
-.terms-check input { width: 20px; height: 20px; margin-top:2px; }
-#statusPopup { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-#statusPopup.show { opacity: 1; pointer-events: auto; }
-.popup-box { background: #fff; border-radius: 20px; padding: 40px 30px; text-align: center; transform: scale(0.5); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-#statusPopup.show .popup-box { transform: scale(1); }
-.popup-icon { font-size: 80px; line-height: 1; margin-bottom: 20px; }
-.popup-icon.accept { color: #4caf50; animation: popIn 0.5s ease-out; }
-.popup-icon.reject { color: #f44336; animation: popIn 0.5s ease-out; }
-.popup-text { font-size: 24px; font-weight: bold; margin: 0; }
-@keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
-#splashScreen { position: fixed; inset: 0; background: var(--theme-header); color: white; z-index: 99999; display: none; justify-content: center; align-items: center; flex-direction: column; text-align: center; padding: 20px; }
-#splashScreen h1 { font-size: 32px; font-weight: bold; margin: 0 0 10px 0; }
-#splashScreen p { font-size: 16px; opacity: 0.9; }
-.anim-fade-zoom { animation: fadeZoom 2.5s forwards; }
-@keyframes fadeZoom { 0% { opacity: 0; transform: scale(0.8); } 30% { opacity: 1; transform: scale(1.05); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
-.anim-typewriter { overflow: hidden; white-space: nowrap; border-right: .15em solid white; animation: typing 2s steps(40, end), blink-caret .75s step-end infinite; margin: 0 auto; }
-@keyframes typing { from { width: 0 } to { width: 100% } }
-@keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: white; } }
-.anim-bounce { animation: bounceIn 2.5s forwards; }
-@keyframes bounceIn { 0%, 20%, 40%, 60%, 80%, 100% { transition-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000); } 0% { opacity: 0; transform: scale3d(.3, .3, .3); } 20% { transform: scale3d(1.1, 1.1, 1.1); } 40% { transform: scale3d(.9, .9, .9); } 60% { opacity: 1; transform: scale3d(1.03, 1.03, 1.03); } 80% { transform: scale3d(.97, .97, .97); } 100% { opacity: 1; transform: scale3d(1, 1, 1); } }
-.anim-slide { animation: slideIn 2.5s forwards; }
-@keyframes slideIn { 0% { transform: translateX(-100%); } 30% { transform: translateX(0); } 70% { transform: translateX(0); } 100% { transform: translateX(100%); opacity: 0; } }
-/* Crop Tool */
-#cropStage { position:relative; width:280px; height:280px; margin:0 auto 15px; overflow:hidden; background:#000; border-radius:8px; touch-action:none; }
-#cropImage { position:absolute; top:50%; left:50%; transform-origin:center center; max-width:none; user-select:none; pointer-events:none; }
+#termsView,#setupView,#subscriptionView,#blockedView{z-index:400;background:#fff;display:flex;flex-direction:column;padding:0}
+.terms-box{flex:1;overflow-y:auto;border:1px solid #ddd;border-radius:8px;padding:15px;background:#fafafa;margin-bottom:15px;font-size:14px;line-height:1.6;color:#444}
+.terms-check{display:flex;align-items:flex-start;gap:10px;font-weight:bold;font-size:15px;margin-bottom:15px;cursor:pointer}
+.terms-check input{width:20px;height:20px;margin-top:2px}
+#statusPopup{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#statusPopup.show{opacity:1;pointer-events:auto}
+.popup-box{background:#fff;border-radius:20px;padding:40px 30px;text-align:center;transform:scale(.5);transition:transform .4s cubic-bezier(.175,.885,.32,1.275)}
+#statusPopup.show .popup-box{transform:scale(1)}
+.popup-icon{font-size:80px;line-height:1;margin-bottom:20px}
+.popup-text{font-size:24px;font-weight:bold;margin:0}
+#splashScreen{position:fixed;inset:0;background:var(--theme-header);color:#fff;z-index:99999;display:none;justify-content:center;align-items:center;flex-direction:column;text-align:center;padding:20px}
+#splashScreen h1{font-size:32px;font-weight:bold;margin:0 0 10px 0}
+.anim-fade-zoom{animation:fadeZoom 2.5s forwards}
+@keyframes fadeZoom{0%{opacity:0;transform:scale(.8)}30%{opacity:1;transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+.anim-typewriter{overflow:hidden;white-space:nowrap;border-right:.15em solid #fff;animation:typing 2s steps(40,end),blink-caret .75s step-end infinite;margin:0 auto}
+@keyframes typing{from{width:0}to{width:100%}}
+@keyframes blink-caret{from,to{border-color:transparent}50%{border-color:#fff}}
+.anim-bounce{animation:bounceIn 2.5s forwards}
+@keyframes bounceIn{0%,20%,40%,60%,80%,100%{transition-timing-function:cubic-bezier(.215,.61,.355,1)}0%{opacity:0;transform:scale3d(.3,.3,.3)}20%{transform:scale3d(1.1,1.1,1.1)}40%{transform:scale3d(.9,.9,.9)}60%{opacity:1;transform:scale3d(1.03,1.03,1.03)}80%{transform:scale3d(.97,.97,.97)}100%{opacity:1;transform:scale3d(1,1,1)}}
+.anim-slide{animation:slideIn 2.5s forwards}
+@keyframes slideIn{0%{transform:translateX(-100%)}30%{transform:translateX(0)}70%{transform:translateX(0)}100%{transform:translateX(100%);opacity:0}}
+#cropStage{position:relative;width:280px;height:280px;margin:0 auto 15px;overflow:hidden;background:#000;border-radius:8px;touch-action:none}
+#cropImage{position:absolute;top:50%;left:50%;transform-origin:center center;max-width:none;user-select:none;pointer-events:none}
 </style>
 </head>
 <body>
 
-<div id="splashScreen"><h1 id="splashText"></h1><p>Scan • Order • Enjoy</p></div>
-
+  <div id="splashScreen"><h1 id="splashText"></h1><p>Scan • Order • Enjoy</p></div>
 <div id="statusPopup"><div class="popup-box"><div class="popup-icon" id="popupIcon"></div><p class="popup-text" id="popupText"></p></div></div>
 
 <!-- HUB VIEW -->
@@ -180,10 +163,11 @@ textarea{min-height:70px;resize:vertical}
     <p data-lang="subtitle">Multi-Restaurant SaaS System</p>
   </div>
   <div class="panel-body">
-    <div class="section-box" style="text-align:center; margin-top:-20px; position:relative; z-index:10">
+    <div class="section-box" style="text-align:center;margin-top:-20px;position:relative;z-index:10">
       <h3 style="color:#e91e63" data-lang="owner_q">Owner / Manager?</h3>
       <p class="small-txt" style="margin-bottom:15px" data-lang="owner_sub">Manage your menu, orders, and rooms/tables.</p>
-      <button class="google-btn" onclick="signInWithGoogle()" style="background:#fff; color:#757575; border:1px solid #ddd; display:flex; justify-content:center; align-items:center; gap:10px; font-weight:bold; padding:12px; font-size:16px; border-radius:8px; cursor:pointer; width:100%;">
+      <button class="google-btn" onclick="signInWithGoogle()" style="background:#fff;color:#757575;border:1px solid #ddd;display:flex;justify-content:center;align-items:center;gap:10px;font-weight:bold;padding:12px;font-size:16px;border-radius:8px;cursor:pointer;width:100%">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
         <span data-lang="signin_google">Sign in with Google</span>
       </button>
       <p class="small-txt" style="margin-top:10px" data-lang="new_account">नया अकाउंट बनाने के लिए भी इसी बटन का इस्तेमाल करें।</p>
@@ -193,28 +177,28 @@ textarea{min-height:70px;resize:vertical}
 
 <!-- SETUP VIEW -->
 <div id="setupView" class="panel hidden">
-  <div style="padding: 20px;">
-    <h2 style="color:var(--theme-header); text-align:center;" data-lang="setup_title">अपनी दुकान/होटल की जानकारी भरें</h2>
-    <p class="small-txt" style="text-align:center;" data-lang="setup_sub">कृपया आगे बढ़ने के लिए ये डिटेल्स दें</p>
+  <div style="padding:20px">
+    <h2 style="color:var(--theme-header);text-align:center" data-lang="setup_title">अपनी दुकान/होटल की जानकारी भरें</h2>
+    <p class="small-txt" style="text-align:center" data-lang="setup_sub">कृपया आगे बढ़ने के लिए ये डिटेल्स दें</p>
     <div class="section-box">
       <label class="small-txt" data-lang="biz_name">Business Name</label>
       <input id="setupName" placeholder="e.g. Bheem Restaurant">
       <label class="small-txt" data-lang="phone_num">Phone Number (WhatsApp)</label>
       <input id="setupPhone" placeholder="e.g. 919876543210" type="tel">
-      <button id="setupBtn" onclick="saveSetupDetails()" style="width:100%; padding:16px; font-size:16px;" data-lang="submit_continue">Submit & Continue</button>
-      <button class="sec" style="width:100%; margin-top:10px; padding:12px;" onclick="logoutOwner()" data-lang="cancel_logout">Cancel & Logout</button>
+      <button id="setupBtn" onclick="saveSetupDetails()" style="width:100%;padding:16px;font-size:16px" data-lang="submit_continue">Submit & Continue</button>
+      <button class="sec" style="width:100%;margin-top:10px;padding:12px" onclick="logoutOwner()" data-lang="cancel_logout">Cancel & Logout</button>
     </div>
   </div>
 </div>
 
 <!-- TERMS VIEW -->
 <div id="termsView" class="panel hidden">
-  <div style="padding: 20px; display: flex; flex-direction: column; height: 100%;">
-    <h2 style="color:var(--theme-header); text-align:center;">Terms & Conditions</h2>
-    <p class="small-txt" style="text-align:center;">Please read and agree to the terms before proceeding.</p>
+  <div style="padding:20px;display:flex;flex-direction:column;height:100%">
+    <h2 style="color:var(--theme-header);text-align:center">Terms & Conditions</h2>
+    <p class="small-txt" style="text-align:center">Please read and agree to the terms before proceeding.</p>
     <div class="terms-box" id="termsBox">
       <h3>1. Subscription & No Trial</h3>
-      <p>This is a premium SaaS (Software as a Service) platform. There is no free trial. You must purchase a subscription plan to access your dashboard and manage your restaurant. Your dashboard will lock automatically if the subscription expires.</p>
+      <p>This is a premium SaaS platform. There is no free trial. You must purchase a subscription plan to access your dashboard and manage your restaurant. Your dashboard will lock automatically if the subscription expires.</p>
       <h3>2. Refund Policy (7-Day Technical Guarantee)</h3>
       <p>We offer a 7-day refund policy <b>only in case of genuine technical issues or platform failure</b> that cannot be resolved by our support team. If you experience a critical bug or the service is not functioning properly, you may request a refund within <b>7 days</b> of purchase by contacting <b>bheemsingh9181@gmail.com</b> or WhatsApp <b>+91 6391881647</b>.</p>
       <p><b>No refunds will be provided for:</b></p>
@@ -225,104 +209,95 @@ textarea{min-height:70px;resize:vertical}
         <li>Accounts blocked or deleted due to policy violations.</li>
       </ul>
       <h3>3. Data Privacy & Support</h3>
-      <p>Your restaurant data (menu, orders) is securely stored on our Firebase cloud. For any technical support or queries, contact:<br>📧 Email: <b>bheemsingh9181@gmail.com</b><br>📱 WhatsApp: <b>+91 6391881647</b></p>
+      <p>Your restaurant data (menu, orders) is securely stored on our Firebase cloud. For support:<br>📧 <b>bheemsingh9181@gmail.com</b><br>📱 <b>+91 6391881647</b></p>
       <h3>4. User Responsibility</h3>
       <p>You are solely responsible for the quality of food, taxes, and legal compliance at your establishment.</p>
     </div>
-    <label class="terms-check">
-      <input type="checkbox" id="termsCheckbox" onchange="toggleTermsBtn()">
-      <span>I have read and agree to all Terms & Conditions.</span>
-    </label>
-    <button id="termsBtn" disabled onclick="acceptTerms()" style="width:100%; padding:16px; font-size:16px;">Continue to Dashboard ➜</button>
-    <button class="sec" style="width:100%; margin-top:10px; padding:12px;" onclick="logoutOwner()">Cancel & Logout</button>
+    <label class="terms-check"><input type="checkbox" id="termsCheckbox" onchange="toggleTermsBtn()"><span>I have read and agree to all Terms & Conditions.</span></label>
+    <button id="termsBtn" disabled onclick="acceptTerms()" style="width:100%;padding:16px;font-size:16px">Continue to Dashboard ➜</button>
+    <button class="sec" style="width:100%;margin-top:10px;padding:12px" onclick="logoutOwner()">Cancel & Logout</button>
   </div>
 </div>
+
 <!-- READ-ONLY TERMS MODAL -->
 <div id="readTermsModal" class="modal hidden" onclick="if(event.target===this)closeReadTerms()">
-  <div class="modal-box" style="max-width:550px; text-align:left;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h2 style="margin:0; color:var(--theme-header); font-size:18px;">📜 Terms & Conditions</h2>
-      <button onclick="closeReadTerms()" style="background:#f44336; color:#fff; border-radius:50%; width:32px; height:32px; padding:0; font-size:16px;">✕</button>
+  <div class="modal-box" style="max-width:550px;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;color:var(--theme-header);font-size:18px">📜 Terms & Conditions</h2>
+      <button onclick="closeReadTerms()" style="background:#f44336;color:#fff;border-radius:50%;width:32px;height:32px;padding:0;font-size:16px">✕</button>
     </div>
-    <div class="terms-box" style="max-height:60vh; margin-bottom:0;">
-      <h3>1. Subscription & No Trial</h3>
-      <p>This is a premium SaaS platform. There is no free trial. You must purchase a subscription plan to access your dashboard and manage your restaurant.</p>
-      <h3>2. Refund Policy (7-Day Technical Guarantee)</h3>
-      <p>We offer a 7-day refund policy <b>only in case of genuine technical issues or platform failure</b> that cannot be resolved by our support team. Contact <b>bheemsingh9181@gmail.com</b> or WhatsApp <b>+91 6391881647</b>.</p>
-      <p><b>No refunds</b> for change of mind, dissatisfaction, or policy violations.</p>
-      <h3>3. Data Privacy & Support</h3>
-      <p>Data is securely stored on Firebase. Support: bheemsingh9181@gmail.com | +91 6391881647</p>
-      <h3>4. User Responsibility</h3>
-      <p>Quality of food, taxes, and legal compliance are the owner's responsibility.</p>
+    <div class="terms-box" style="max-height:60vh;margin-bottom:0">
+      <h3>1. Subscription & No Trial</h3><p>Premium SaaS platform. No free trial. Purchase plan to access dashboard.</p>
+      <h3>2. Refund Policy (7-Day Technical Guarantee)</h3><p>7-day refund <b>only for genuine technical issues</b> unresolved by support. Contact <b>bheemsingh9181@gmail.com</b> / <b>+91 6391881647</b>. No refunds for change of mind or policy violations.</p>
+      <h3>3. Data Privacy & Support</h3><p>Data stored securely on Firebase. Support: bheemsingh9181@gmail.com | +91 6391881647</p>
+      <h3>4. User Responsibility</h3><p>Food quality, taxes, and legal compliance are owner's responsibility.</p>
     </div>
-    <button class="sec" style="width:100%; margin-top:15px;" onclick="closeReadTerms()">Close</button>
+    <button class="sec" style="width:100%;margin-top:15px" onclick="closeReadTerms()">Close</button>
   </div>
 </div>
 
 <!-- SUBSCRIPTION VIEW -->
-<div id="subscriptionView" class="panel hidden" style="background:#f4f7f6;">
-  <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:12px 18px; box-shadow:0 2px 5px rgba(0,0,0,0.08); position:sticky; top:0; z-index:20;">
-    <h3 style="margin:0; font-size:16px; color:#333;">💳 Subscription Plans</h3>
-    <button onclick="closeSubscriptionView()" style="background:#f44336; color:#fff; border:none; border-radius:50%; width:34px; height:34px; font-size:18px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">✕</button>
+<div id="subscriptionView" class="panel hidden" style="background:#f4f7f6">
+  <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 18px;box-shadow:0 2px 5px rgba(0,0,0,.08);position:sticky;top:0;z-index:20">
+    <h3 style="margin:0;font-size:16px;color:#333">💳 Subscription Plans</h3>
+    <button onclick="closeSubscriptionView()" style="background:#f44336;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">✕</button>
   </div>
-  <div style="max-width: 500px; margin: 0 auto; padding: 20px;">
-    <div style="text-align: center; margin-bottom: 25px;">
-      <h2 style="color:var(--theme-header); font-size: 24px; margin-bottom: 8px;" data-lang="sub_title">Upgrade Your Plan</h2>
-      <p class="small-txt" style="font-size: 14px; color: #555;" data-lang="sub_msg">Please choose a premium plan to activate your account.</p>
+  <div style="max-width:500px;margin:0 auto;padding:20px">
+    <div style="text-align:center;margin-bottom:25px">
+      <h2 style="color:var(--theme-header);font-size:24px;margin-bottom:8px" data-lang="sub_title">Upgrade Your Plan</h2>
+      <p class="small-txt" style="font-size:14px;color:#555" data-lang="sub_msg">Please choose a premium plan to activate your account.</p>
     </div>
-    <div style="display:flex; flex-direction:column; gap:15px;">
-      <div onclick="selectPlan('1 Month', 499)" style="background:#fff; border:2px solid #e0e0e0; border-radius:12px; padding:20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
-        <div><h3 style="margin:0; color:#333; font-size:18px;">1 Month Plan</h3><p class="small-txt" style="margin:5px 0 0; font-size:13px;">✅ Starter Access</p></div>
-        <div style="text-align:right;"><div style="font-size:22px; font-weight:bold; color:#e91e63;">₹499</div><div style="font-size:12px; color:#777;">₹499/mo</div></div>
+    <div style="display:flex;flex-direction:column;gap:15px">
+      <div onclick="selectPlan('1 Month',499)" style="background:#fff;border:2px solid #e0e0e0;border-radius:12px;padding:20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(0,0,0,.05)">
+        <div><h3 style="margin:0;color:#333;font-size:18px">1 Month Plan</h3><p class="small-txt" style="margin:5px 0 0;font-size:13px">✅ Starter Access</p></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:bold;color:#e91e63">₹499</div><div style="font-size:12px;color:#777">₹499/mo</div></div>
       </div>
-      <div onclick="selectPlan('3 Months', 999)" style="background:#fff; border:2px solid #e0e0e0; border-radius:12px; padding:20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
-        <div><h3 style="margin:0; color:#333; font-size:18px;">3 Months Plan <span class="off-badge">33% OFF</span></h3><p class="small-txt" style="margin:5px 0 0; font-size:13px;">✅ Unlimited Orders</p></div>
-        <div style="text-align:right;"><div style="font-size:22px; font-weight:bold; color:#e91e63;">₹999</div><div style="font-size:12px; color:#777;">₹333/mo</div></div>
+      <div onclick="selectPlan('3 Months',999)" style="background:#fff;border:2px solid #e0e0e0;border-radius:12px;padding:20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(0,0,0,.05)">
+        <div><h3 style="margin:0;color:#333;font-size:18px">3 Months Plan <span class="off-badge">33% OFF</span></h3><p class="small-txt" style="margin:5px 0 0;font-size:13px">✅ Unlimited Orders</p></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:bold;color:#e91e63">₹999</div><div style="font-size:12px;color:#777">₹333/mo</div></div>
       </div>
-      <div onclick="selectPlan('6 Months', 1499)" style="background:#fff; border:2px solid #e91e63; border-radius:12px; padding:20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; box-shadow:0 8px 25px rgba(233,30,99,0.15); position:relative; transform: scale(1.02);">
-        <div style="position:absolute; top:-12px; right:15px; background:#e91e63; color:#fff; font-size:11px; font-weight:bold; padding:4px 10px; border-radius:10px;">⭐ POPULAR</div>
-        <div><h3 style="margin:0; color:#e91e63; font-size:18px;">6 Months Plan <span class="off-badge">50% OFF</span></h3><p class="small-txt" style="margin:5px 0 0; font-size:13px;">✅ Priority Support</p></div>
-        <div style="text-align:right;"><div style="font-size:22px; font-weight:bold; color:#e91e63;">₹1,499</div><div style="font-size:12px; color:#777;">₹250/mo</div></div>
+      <div onclick="selectPlan('6 Months',1499)" style="background:#fff;border:2px solid #e91e63;border-radius:12px;padding:20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 25px rgba(233,30,99,.15);position:relative;transform:scale(1.02)">
+        <div style="position:absolute;top:-12px;right:15px;background:#e91e63;color:#fff;font-size:11px;font-weight:bold;padding:4px 10px;border-radius:10px">⭐ POPULAR</div>
+        <div><h3 style="margin:0;color:#e91e63;font-size:18px">6 Months Plan <span class="off-badge">50% OFF</span></h3><p class="small-txt" style="margin:5px 0 0;font-size:13px">✅ Priority Support</p></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:bold;color:#e91e63">₹1,499</div><div style="font-size:12px;color:#777">₹250/mo</div></div>
       </div>
-      <div onclick="selectPlan('1 Year', 2499)" style="background:#fff; border:2px solid #e0e0e0; border-radius:12px; padding:20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
-        <div><h3 style="margin:0; color:#333; font-size:18px;">1 Year Plan <span class="off-badge">58% OFF</span></h3><p class="small-txt" style="margin:5px 0 0; font-size:13px;">✅ Best Value</p></div>
-        <div style="text-align:right;"><div style="font-size:22px; font-weight:bold; color:#e91e63;">₹2,499</div><div style="font-size:12px; color:#777;">₹208/mo</div></div>
+      <div onclick="selectPlan('1 Year',2499)" style="background:#fff;border:2px solid #e0e0e0;border-radius:12px;padding:20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(0,0,0,.05)">
+        <div><h3 style="margin:0;color:#333;font-size:18px">1 Year Plan <span class="off-badge">58% OFF</span></h3><p class="small-txt" style="margin:5px 0 0;font-size:13px">✅ Best Value</p></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:bold;color:#e91e63">₹2,499</div><div style="font-size:12px;color:#777">₹208/mo</div></div>
       </div>
     </div>
-    <div id="paymentSection" class="hidden" style="margin-top:25px; background:#fff; padding:25px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); text-align:center; border-top:5px solid #4caf50;">
-      <h3 style="margin:0 0 5px; color:#4caf50; font-size:16px;">Selected: <span id="selectedPlanName" style="color:#333;"></span></h3>
-      <div style="font-size:26px; font-weight:bold; color:#333; margin-bottom:15px;">₹<span id="selectedPlanAmount"></span></div>
-      <div style="background:#f9f9f9; padding:15px; border-radius:12px; border:1px dashed #ccc; display:inline-block; margin-bottom:15px;">
-        <div id="subQrDiv" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
-        <p class="small-txt" style="margin:0; font-size:12px;">Scan to Pay</p>
+    <div id="paymentSection" class="hidden" style="margin-top:25px;background:#fff;padding:25px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.08);text-align:center;border-top:5px solid #4caf50">
+      <h3 style="margin:0 0 5px;color:#4caf50;font-size:16px">Selected: <span id="selectedPlanName" style="color:#333"></span></h3>
+      <div style="font-size:26px;font-weight:bold;color:#333;margin-bottom:15px">₹<span id="selectedPlanAmount"></span></div>
+      <div style="background:#f9f9f9;padding:15px;border-radius:12px;border:1px dashed #ccc;display:inline-block;margin-bottom:15px">
+        <div id="subQrDiv" style="display:flex;justify-content:center;margin-bottom:10px"></div>
+        <p class="small-txt" style="margin:0;font-size:12px">Scan to Pay</p>
       </div>
-      <p style="font-size:14px; margin:0 0 15px; color:#555;">UPI ID: <b style="color:#e91e63; font-size:15px;" id="ownerUpiIdText">bheemsingh9181@indianbank</b></p>
-      <div style="background:#fff3e0; color:#e65100; padding:10px; border-radius:8px; font-size:12px; margin-bottom:20px;">
-        ⚠️ After payment, click the button below. Admin will verify and activate your account.
-      </div>
-      <button id="submitPayBtn" onclick="submitPaymentRequest()" style="width:100%; padding:16px; background:#4caf50; font-size:16px; border-radius:10px;">✅ I have made the payment</button>
-      <button class="sec" style="width:100%; margin-top:8px; padding:10px; background:#e0e0e0; color:#333;" onclick="selectedPlan=null; document.getElementById('paymentSection').classList.add('hidden');">⬅ Back to Plans</button>
-      <button class="sec" style="width:100%; margin-top:12px; padding:12px; background:#f5f5f5; color:#333;" onclick="logoutOwner()">Cancel & Logout</button>
-      <div style="margin-top:20px; border-top:1px solid #ddd; padding-top:15px;">
-        <p style="font-size:13px; color:#555; margin-bottom:5px;">Need help? Contact us:</p>
-        <p style="font-size:14px; font-weight:bold; color:#1976d2; margin:2px;">📧 bheemsingh9181@gmail.com</p>
-        <p style="font-size:14px; font-weight:bold; color:#4caf50; margin:2px;">📱 +91 6391881647</p>
+      <p style="font-size:14px;margin:0 0 15px;color:#555">UPI ID: <b style="color:#e91e63;font-size:15px" id="ownerUpiIdText">bheemsingh9181@indianbank</b></p>
+      <div style="background:#fff3e0;color:#e65100;padding:10px;border-radius:8px;font-size:12px;margin-bottom:20px">⚠️ After payment, click the button below. Admin will verify and activate your account.</div>
+      <button id="submitPayBtn" onclick="submitPaymentRequest()" style="width:100%;padding:16px;background:#4caf50;font-size:16px;border-radius:10px">✅ I have made the payment</button>
+      <button class="sec" style="width:100%;margin-top:8px;padding:10px;background:#e0e0e0;color:#333" onclick="selectedPlan=null;document.getElementById('paymentSection').classList.add('hidden')">⬅ Back to Plans</button>
+      <button class="sec" style="width:100%;margin-top:12px;padding:12px;background:#f5f5f5;color:#333" onclick="logoutOwner()">Cancel & Logout</button>
+      <div style="margin-top:20px;border-top:1px solid #ddd;padding-top:15px">
+        <p style="font-size:13px;color:#555;margin-bottom:5px">Need help? Contact us:</p>
+        <p style="font-size:14px;font-weight:bold;color:#1976d2;margin:2px">📧 bheemsingh9181@gmail.com</p>
+        <p style="font-size:14px;font-weight:bold;color:#4caf50;margin:2px">📱 +91 6391881647</p>
       </div>
     </div>
   </div>
 </div>
 
 <!-- BLOCKED VIEW -->
-<div id="blockedView" class="panel hidden" style="text-align:center; padding-top:50px;">
-    <h1 style="color:#f44336; font-size:60px; margin-bottom:10px;">🚫</h1>
-    <h2 style="color:#333;">Account Suspended</h2>
-    <p style="color:#666; margin-bottom:30px;">Your account has been blocked or deleted by the administrator.</p>
-    <p style="color:#333; font-weight:bold; margin-bottom:30px;">Please contact support to restore your account.</p>
-    <div class="section-box" style="max-width:400px; margin:0 auto; text-align:left;">
-        <p>📧 Email: <b>bheemsingh9181@gmail.com</b></p>
-        <p>📱 WhatsApp: <b>+91 6391881647</b></p>
-    </div>
-    <button class="sec" style="margin-top:20px;" onclick="logoutOwner()">Logout</button>
+<div id="blockedView" class="panel hidden" style="text-align:center;padding-top:50px">
+  <h1 style="color:#f44336;font-size:60px;margin-bottom:10px">🚫</h1>
+  <h2 style="color:#333">Account Suspended</h2>
+  <p style="color:#666;margin-bottom:30px">Your account has been blocked or deleted by the administrator.</p>
+  <p style="color:#333;font-weight:bold;margin-bottom:30px">Please contact support to restore your account.</p>
+  <div class="section-box" style="max-width:400px;margin:0 auto;text-align:left">
+    <p>📧 Email: <b>bheemsingh9181@gmail.com</b></p>
+    <p>📱 WhatsApp: <b>+91 6391881647</b></p>
+  </div>
+  <button class="sec" style="margin-top:20px" onclick="logoutOwner()">Logout</button>
 </div>
 
 <!-- CUSTOMER VIEW -->
@@ -340,13 +315,11 @@ textarea{min-height:70px;resize:vertical}
     <div>🛒 <span id="floatCartCount">0</span> <span data-lang="items">Items</span></div>
     <div><span data-lang="view_cart">View Cart</span> - ₹<span id="floatCartTotal">0</span> ➜</div>
   </div>
-  <div id="trackBanner" class="track-banner hidden" onclick="openTracking()" style="background:#4caf50;color:#fff;padding:10px 15px;margin:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,0.2)">
+  <div id="trackBanner" class="track-banner hidden" onclick="openTracking()" style="background:#4caf50;color:#fff;padding:10px 15px;margin:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.2)">
     <div>🍳 <b data-lang="track_order">Track Your Order</b></div>
     <div data-lang="view_status">View Status ➜</div>
   </div>
-  <div class="search-box">
-    <input id="searchInput" placeholder="🔍 Search food..." oninput="renderMenu()" data-lang="search_food">
-  </div>
+  <div class="search-box"><input id="searchInput" placeholder="🔍 Search food..." oninput="renderMenu()" data-lang="search_food"></div>
   <div class="tabs" id="categoryTabs"></div>
   <div class="tabs" style="padding-top:0">
     <button onclick="setVegFilter('all')" id="filterAll" class="active" data-lang="all">All</button>
@@ -362,11 +335,11 @@ textarea{min-height:70px;resize:vertical}
       <button onclick="callWaiter('Waiter')" data-lang="waiter">🙋 Waiter</button>
     </div>
   </div>
-</div>
+</div> 
 
-<button id="floatingBackBtn" class="blue hidden" onclick="returnToOwnerView()" style="position: fixed; bottom: 20px; right: 20px; z-index: 999; padding: 12px 20px; border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); font-size: 14px; font-weight: bold;">👨‍🍳 Back to Dashboard</button>
+  <button id="floatingBackBtn" class="blue hidden" onclick="returnToOwnerView()" style="position:fixed;bottom:20px;right:20px;z-index:999;padding:12px 20px;border-radius:30px;box-shadow:0 4px 15px rgba(0,0,0,.3);font-size:14px;font-weight:bold">👨‍🍳 Back to Dashboard</button>
 
-  <!-- OWNER DASHBOARD -->
+<!-- OWNER DASHBOARD -->
 <div id="ownerView" class="panel hidden">
   <div class="owner-head">
     <h1 id="ownerRestName" onclick="headerTap()">QR Restaurant & Hotel Pro</h1>
@@ -375,7 +348,6 @@ textarea{min-height:70px;resize:vertical}
       <button id="ownerLangBtn" class="head-icon-btn" onclick="toggleOwnerLanguage()">🌐</button>
     </div>
   </div>
-
   <div class="owner-tabs">
     <button id="tabOrders" onclick="switchOwnerTab('orders')" class="active" data-lang="orders_tab">📋 Orders</button>
     <button id="tabTables" onclick="switchOwnerTab('tables')"><span class="lbl-business">🪑 Tables</span></button>
@@ -387,44 +359,43 @@ textarea{min-height:70px;resize:vertical}
   </div>
 
   <div id="ownerTabContainer" class="owner-content">
-      <div id="ownerTabOrders">
-        <div id="soundHint" class="sound-hint hidden" style="background:#fff3cd;color:#333;padding:10px;text-align:center;border-radius:8px;margin-bottom:10px;" data-lang="sound_hint">🔊 आवाज़ चालू करने के लिए स्क्रीन पर टैप करें</div>
-        <div class="alarm-box" id="alarmBox">
-          <h3 id="alarmText" data-lang="no_pending">✅ कोई Pending Order नहीं</h3>
-          <div style="margin-top:10px"><button class="sec" onclick="stopAlarm(); stopVoiceLoop();" data-lang="stop_alarm">🔕 Stop Alarm</button></div>
-        </div>
-        <div class="waiter-box hidden" id="waiterBox"><h3 data-lang="waiter_calls">🔔 Waiter Calls</h3><div id="waiterList"></div></div>
-        <div id="ownerPendingOrders"></div>
-        <h3 style="color:#555;margin-top:20px" data-lang="past_orders">📜 Past Orders</h3>
-        <div id="ownerPastOrders"></div>
+    <div id="ownerTabOrders">
+      <div id="soundHint" class="sound-hint hidden" style="background:#fff3cd;color:#333;padding:10px;text-align:center;border-radius:8px;margin-bottom:10px" data-lang="sound_hint">🔊 आवाज़ चालू करने के लिए स्क्रीन पर टैप करें</div>
+      <div class="alarm-box" id="alarmBox">
+        <h3 id="alarmText" data-lang="no_pending">✅ कोई Pending Order नहीं</h3>
+        <div style="margin-top:10px"><button class="sec" onclick="stopAlarm();stopVoiceLoop();" data-lang="stop_alarm">🔕 Stop Alarm</button></div>
       </div>
-      <div id="ownerTabTables" class="hidden">
-        <div id="tablesAlert"></div>
-        <div class="section-box">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3 style="margin:0"><span class="lbl-business">🪑 Tables</span> Status</h3>
-            <span class="booked-badge" id="bookedBadge">Booked: 0 / 0</span>
-          </div>
-          <div class="legend">
-            <span><i style="background:#4caf50"></i><span data-lang="free">Free</span></span>
-            <span><i style="background:#f44336"></i><span data-lang="occupied">Occupied</span></span>
-            <span><i style="background:#fbc02d"></i><span data-lang="jumping">Over 30 Mins</span></span>
-          </div>
-          <div class="table-circles-container" id="tableCircles"></div>
+      <div class="waiter-box hidden" id="waiterBox"><h3 data-lang="waiter_calls">🔔 Waiter Calls</h3><div id="waiterList"></div></div>
+      <div id="ownerPendingOrders"></div>
+      <h3 style="color:#555;margin-top:20px" data-lang="past_orders">📜 Past Orders</h3>
+      <div id="ownerPastOrders"></div>
+    </div>
+    <div id="ownerTabTables" class="hidden">
+      <div id="tablesAlert"></div>
+      <div class="section-box">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0"><span class="lbl-business">🪑 Tables</span> Status</h3>
+          <span class="booked-badge" id="bookedBadge">Booked: 0 / 0</span>
         </div>
+        <div class="legend">
+          <span><i style="background:#4caf50"></i><span data-lang="free">Free</span></span>
+          <span><i style="background:#f44336"></i><span data-lang="occupied">Occupied</span></span>
+          <span><i style="background:#fbc02d"></i><span data-lang="jumping">Over 30 Mins</span></span>
+        </div>
+        <div class="table-circles-container" id="tableCircles"></div>
       </div>
+    </div>
   </div>
 
-  <!-- TAB: SETTINGS -->
+  <!-- SETTINGS TAB -->
   <div id="ownerTabSettings" class="owner-content hidden">
-    <div class="section-box" style="background:#e3f2fd; border-left:5px solid #1976d2;">
-        <h3 style="color:#1976d2; margin-bottom:10px;">💳 Your Plan Details</h3>
-        <p style="font-size:14px; margin:5px 0;"><b>Status:</b> <span id="planStatusText" style="color:#4caf50; font-weight:bold;">Active</span></p>
-        <p style="font-size:14px; margin:5px 0;"><b>Valid Till:</b> <span id="planExpiryDate">--</span></p>
-        <p style="font-size:14px; margin:5px 0;"><b>Days Left:</b> <span id="planDaysLeft">--</span></p>
-        <button class="green" style="width:100%; margin-top:10px;" onclick="openRenewPlan()">🔄 Renew Now</button>
+    <div class="section-box" style="background:#e3f2fd;border-left:5px solid #1976d2">
+      <h3 style="color:#1976d2;margin-bottom:10px">💳 Your Plan Details</h3>
+      <p style="font-size:14px;margin:5px 0"><b>Status:</b> <span id="planStatusText" style="color:#4caf50;font-weight:bold">Active</span></p>
+      <p style="font-size:14px;margin:5px 0"><b>Valid Till:</b> <span id="planExpiryDate">--</span></p>
+      <p style="font-size:14px;margin:5px 0"><b>Days Left:</b> <span id="planDaysLeft">--</span></p>
+      <button class="green" style="width:100%;margin-top:10px" onclick="openRenewPlan()">🔄 Renew Now</button>
     </div>
-
     <div class="section-box">
       <h3 data-lang="biz_profile">🏪 Business Profile</h3>
       <label class="small-txt" data-lang="biz_type">Business Type</label>
@@ -436,26 +407,26 @@ textarea{min-height:70px;resize:vertical}
       <input id="settingName" placeholder="Business Name">
       <label class="small-txt" data-lang="logo_label">Logo</label>
       <input type="file" id="settingLogo" accept="image/*" onchange="startCrop(event,'logo')">
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt" data-lang="prep_time">Estimated Prep Time (Minutes)</label>
         <input id="settingTime" type="number" placeholder="e.g. 15" min="1">
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px; display:flex; gap:10px;">
-        <div style="flex:1"><label class="small-txt" data-lang="theme_header">Theme Header</label><input type="color" id="settingHeaderColor" style="height:40px;padding:2px;"></div>
-        <div style="flex:1"><label class="small-txt" data-lang="theme_bg">Theme Bg</label><input type="color" id="settingBgColor" style="height:40px;padding:2px;"></div>
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px;display:flex;gap:10px">
+        <div style="flex:1"><label class="small-txt" data-lang="theme_header">Theme Header</label><input type="color" id="settingHeaderColor" style="height:40px;padding:2px"></div>
+        <div style="flex:1"><label class="small-txt" data-lang="theme_bg">Theme Bg</label><input type="color" id="settingBgColor" style="height:40px;padding:2px"></div>
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
-        <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-bottom:10px;">
-          <input type="checkbox" id="settingModernMenu" style="width:auto; margin:0;" onchange="handleMenuLayoutChange('2')"> <span data-lang="modern_menu">Enable 2-Column Modern Menu</span>
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
+          <input type="checkbox" id="settingModernMenu" style="width:auto;margin:0" onchange="handleMenuLayoutChange('2')"> <span data-lang="modern_menu">Enable 2-Column Modern Menu</span>
         </label>
-        <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-bottom:10px;">
-          <input type="checkbox" id="settingModernMenu3" style="width:auto; margin:0;" onchange="handleMenuLayoutChange('3')"> <span>Enable 3-Column Modern Menu</span>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
+          <input type="checkbox" id="settingModernMenu3" style="width:auto;margin:0" onchange="handleMenuLayoutChange('3')"> <span>Enable 3-Column Modern Menu</span>
         </label>
-        <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-bottom:10px;">
-          <input type="checkbox" id="settingDualView" style="width:auto; margin:0;"> <span>Enable Dual-View (Desktop Side-by-Side)</span>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
+          <input type="checkbox" id="settingDualView" style="width:auto;margin:0"> <span>Enable Dual-View (Desktop Side-by-Side)</span>
         </label>
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt" data-lang="alert_mode">Alert Mode</label>
         <select id="settingAlertMode" onchange="toggleVoiceButtonVisibility()">
           <option value="both">Alarm + Voice (Once)</option>
@@ -463,7 +434,7 @@ textarea{min-height:70px;resize:vertical}
           <option value="voice">Only Voice (Loop)</option>
         </select>
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt" data-lang="welcome_anim">Welcome Animation</label>
         <select id="settingWelcomeAnim">
           <option value="fade-zoom">Fade & Zoom</option>
@@ -472,25 +443,22 @@ textarea{min-height:70px;resize:vertical}
           <option value="slide">Slide In</option>
         </select>
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt" data-lang="whatsapp_num">WhatsApp Number (for Orders)</label>
         <input id="settingWhatsApp" placeholder="e.g. 919876543210" type="tel">
-        <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-top:5px;">
-          <input type="checkbox" id="settingAutoWhatsApp" style="width:auto; margin:0;"> <span data-lang="auto_wa">Auto-send order to WhatsApp</span>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-top:5px">
+          <input type="checkbox" id="settingAutoWhatsApp" style="width:auto;margin:0"> <span data-lang="auto_wa">Open WhatsApp for Order (Pre-filled)</span>
         </label>
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt" data-lang="gstin_label">GSTIN (GST Number - Optional)</label>
         <input id="settingGstin" placeholder="e.g. 22AAAAA0000A1Z5">
         <label class="small-txt" data-lang="gst_rate_label">GST Rate (%)</label>
         <select id="settingGstRate">
-          <option value="0">0% (No GST)</option>
-          <option value="5">5% (Standard)</option>
-          <option value="12">12%</option>
-          <option value="18">18% (Premium)</option>
+          <option value="0">0% (No GST)</option><option value="5">5% (Standard)</option><option value="12">12%</option><option value="18">18% (Premium)</option>
         </select>
       </div>
-      <div style="margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt" data-lang="review_link">Google Review Link</label>
         <input id="settingGoogleReview" placeholder="https://g.page/r/...">
       </div>
@@ -500,16 +468,14 @@ textarea{min-height:70px;resize:vertical}
         <button class="green" style="width:100%" onclick="saveRestaurantSettings()" data-lang="save_settings">💾 Save All Settings</button>
       </div>
     </div>
-
     <div class="section-box">
       <h3 data-lang="review_discount">⭐ Review Discount</h3>
-      <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold;">
-        <input type="checkbox" id="settingReviewOn" style="width:auto; margin:0;"> <span data-lang="review_on">Review Discount चालू</span>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold">
+        <input type="checkbox" id="settingReviewOn" style="width:auto;margin:0"> <span data-lang="review_on">Review Discount चालू</span>
       </label>
       <input id="settingReviewPct" type="number" min="1" max="90" step="any" placeholder="Discount %" style="margin-top:10px">
       <button class="green" style="width:100%" onclick="saveReviewSettings()" data-lang="save_review">💾 Save Review Discount</button>
     </div>
-
     <div class="section-box">
       <h3 data-lang="bulk_discount">🏷️ सब पर एक साथ छूट</h3>
       <select id="bulkScope"></select>
@@ -519,7 +485,6 @@ textarea{min-height:70px;resize:vertical}
         <button class="red" style="flex:1" onclick="removeBulk()" data-lang="remove">छूट हटाएँ</button>
       </div>
     </div>
-
     <div class="section-box hidden" id="editPanel" style="border:2px solid var(--theme-header)">
       <h3 data-lang="edit_food">✏️ Edit Food</h3>
       <input id="editName" placeholder="Food Name">
@@ -529,12 +494,12 @@ textarea{min-height:70px;resize:vertical}
         <div style="flex:1"><label class="small-txt">Price (₹)</label><input id="editPrice" type="number" step="any" oninput="calcFields('edit','price')"></div>
       </div>
       <input id="editCategory" placeholder="Category">
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex;gap:8px">
         <div style="flex:1"><label class="small-txt">क्रम (Order No.)</label><input id="editOrder" type="number" placeholder="e.g. 1"></div>
         <div style="flex:1"><label class="small-txt">वेज/नॉन-वेज</label><select id="editVeg"><option value="veg">🟢 Veg</option><option value="nonveg">🔴 Non-Veg</option></select></div>
       </div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-bottom:10px;">
-        <input type="checkbox" id="editFamous" style="width:auto; margin:0;"> ⭐ Mark as Famous Dish (Max 3)
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
+        <input type="checkbox" id="editFamous" style="width:auto;margin:0"> ⭐ Mark as Famous Dish (Max 3)
       </label>
       <img id="editPreview" class="hidden" style="max-width:100px;border-radius:8px;margin-bottom:10px;display:block">
       <input type="file" id="editFile" accept="image/*" onchange="startCrop(event,'edit')">
@@ -543,7 +508,6 @@ textarea{min-height:70px;resize:vertical}
         <button class="sec" style="flex:1" onclick="cancelEdit()">Cancel</button>
       </div>
     </div>
-
     <div class="section-box">
       <h3 data-lang="add_food">➕ Add New Food</h3>
       <input id="addFoodName" placeholder="Food Name">
@@ -553,38 +517,35 @@ textarea{min-height:70px;resize:vertical}
         <div style="flex:1"><label class="small-txt">Price (₹)</label><input id="addFoodPrice" type="number" step="any" oninput="calcFields('addFood','price')"></div>
       </div>
       <input id="addFoodCategory" placeholder="Category (e.g. Pizza, Drinks)">
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex;gap:8px">
         <div style="flex:1"><label class="small-txt">क्रम (Order No.)</label><input id="addFoodOrder" type="number" placeholder="e.g. 1"></div>
         <div style="flex:1"><label class="small-txt">वेज/नॉन-वेज</label><select id="addFoodVeg"><option value="veg">🟢 Veg</option><option value="nonveg">🔴 Non-Veg</option></select></div>
       </div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:bold; margin-bottom:10px;">
-        <input type="checkbox" id="addFoodFamous" style="width:auto; margin:0;"> ⭐ Mark as Famous Dish (Max 3)
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
+        <input type="checkbox" id="addFoodFamous" style="width:auto;margin:0"> ⭐ Mark as Famous Dish (Max 3)
       </label>
       <input type="file" id="addFoodImg" accept="image/*" onchange="startCrop(event,'addFood')">
       <img id="foodImgPreview" class="hidden" style="max-width:80px;border-radius:8px;margin-bottom:10px">
       <button class="green" style="width:100%" onclick="addNewFood()">Add Food</button>
     </div>
-
     <div class="section-box">
       <h3 data-lang="manage_menu">📝 Manage Menu</h3>
       <div id="manageFoodList"></div>
     </div>
-
-    <div class="section-box" style="background:#e3f2fd; border-left:5px solid #1976d2;">
-      <h3 style="color:#1976d2; margin-bottom:10px;">📞 Help & Support</h3>
-      <p style="font-size:14px; margin:5px 0;">📧 Email: <b>bheemsingh9181@gmail.com</b></p>
-      <p style="font-size:14px; margin:5px 0;">📱 WhatsApp: <b>+91 6391881647</b></p>
+    <div class="section-box" style="background:#e3f2fd;border-left:5px solid #1976d2">
+      <h3 style="color:#1976d2;margin-bottom:10px">📞 Help & Support</h3>
+      <p style="font-size:14px;margin:5px 0">📧 Email: <b>bheemsingh9181@gmail.com</b></p>
+      <p style="font-size:14px;margin:5px 0">📱 WhatsApp: <b>+91 6391881647</b></p>
     </div>
-      <!-- SMALL READ-ONLY TERMS BOX -->
-    <div class="section-box" style="padding:10px 15px; background:#fafafa; border:1px solid #ddd; cursor:pointer;" onclick="openReadTerms()">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:13px; font-weight:bold; color:#555;">📜 Terms & Conditions (View Only)</span>
-        <span style="font-size:14px; color:#888;">▾</span>
+    <div class="section-box" style="padding:10px 15px;background:#fafafa;border:1px solid #ddd;cursor:pointer" onclick="openReadTerms()">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;font-weight:bold;color:#555">📜 Terms & Conditions (View Only)</span>
+        <span style="font-size:14px;color:#888">▾</span>
       </div>
     </div>
   </div>
 
-  <!-- TAB: QR -->
+  <!-- QR TAB -->
   <div id="ownerTabQr" class="owner-content hidden">
     <div class="section-box">
       <h3>📱 <span class="lbl-business">Table</span> QR Codes</h3>
@@ -595,20 +556,17 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </div>
 
-  <!-- TAB: SALES -->
+  <!-- SALES TAB -->
   <div id="ownerTabSales" class="owner-content hidden">
     <div class="section-box">
-        <h3 data-lang="today_sales">📊 Sales Reports</h3>
-        <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
-            <select id="salesFilter" onchange="renderSalesData()" style="width:auto; flex:1; margin:0;">
-                <option value="today">Today</option>
-                <option value="month">This Month</option>
-                <option value="year">This Year</option>
-                <option value="custom">Custom Date</option>
-            </select>
-            <input type="date" id="salesCustomDate" onchange="renderSalesData()" class="hidden" style="width:auto; flex:1; margin:0;">
-        </div>
-        <div id="salesData"></div>
+      <h3 data-lang="today_sales">📊 Sales Reports</h3>
+      <div style="display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap">
+        <select id="salesFilter" onchange="renderSalesData()" style="width:auto;flex:1;margin:0">
+          <option value="today">Today</option><option value="month">This Month</option><option value="year">This Year</option><option value="custom">Custom Date</option>
+        </select>
+        <input type="date" id="salesCustomDate" onchange="renderSalesData()" class="hidden" style="width:auto;flex:1;margin:0">
+      </div>
+      <div id="salesData"></div>
     </div>
     <div class="section-box"><h3 data-lang="paid_orders">💵 Paid Orders</h3><div id="paidHistory"></div></div>
   </div>
@@ -617,35 +575,36 @@ textarea{min-height:70px;resize:vertical}
 <!-- CROP MODAL -->
 <div id="cropModal" class="modal hidden">
   <div class="modal-box">
-    <h3 style="margin-bottom:10px;">✂️ Crop Image (Square)</h3>
-    <p class="small-txt" style="margin-bottom:10px;">Drag photo to center & use slider to zoom.</p>
+    <h3 style="margin-bottom:10px">✂️ Crop Image (Square)</h3>
+    <p class="small-txt" style="margin-bottom:10px">Drag photo to center & use slider to zoom.</p>
     <div id="cropStage"><img id="cropImage" src=""></div>
-    <input type="range" id="cropZoom" min="0.2" max="3" step="0.05" value="1" style="margin:10px 0;">
-    <div style="display:flex; gap:10px;">
+    <input type="range" id="cropZoom" min="0.2" max="3" step="0.05" value="1" style="margin:10px 0">
+    <div style="display:flex;gap:10px">
       <button class="sec" style="flex:1" onclick="cancelCrop()">Cancel</button>
       <button class="green" style="flex:1" onclick="confirmCrop()">✅ Crop & Save</button>
     </div>
   </div>
 </div>
 
-<!-- MODALS -->
+<!-- CART / TRACKING / REVIEW / TABLE MODALS -->
 <div id="cartPanel" class="panel hidden">
   <div class="panel-head"><h2 data-lang="your_cart">🛒 Your Cart</h2><button onclick="closePanel('cartPanel')">✕</button></div>
   <div class="panel-body">
     <div id="cartItems"></div>
-    <div style="border-top:1px dashed #ccc; padding-top:10px; margin-bottom:10px;">
-      <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px;"><span>Subtotal:</span> <span id="cartSubtotal">₹0</span></div>
-      <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px; color:#666;" id="gstRow"><span>GST:</span> <span id="cartGst">₹0</span></div>
-      <p class="total-price" style="margin-top:5px;">Total: ₹<span id="cartTotal">0</span></p>
+    <div style="border-top:1px dashed #ccc;padding-top:10px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span>Subtotal:</span><span id="cartSubtotal">₹0</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;color:#666" id="gstRow"><span>GST:</span><span id="cartGst">₹0</span></div>
+      <p class="total-price" style="margin-top:5px">Total: ₹<span id="cartTotal">0</span></p>
     </div>
     <div id="cartSave" class="save-line"></div>
     <div class="section-box">
       <h3 data-lang="cust_details">Customer Details</h3>
       <input id="customerName" placeholder="Your Name *" data-lang="your_name">
+      <input id="customerPhone" placeholder="WhatsApp Number (e.g. 919876543210)" type="tel">
       <textarea id="customerInstructions" placeholder="Special instructions (optional)" data-lang="instructions"></textarea>
       <label style="font-weight:bold;font-size:14px;color:#333" data-lang="pay_method">Payment Method</label>
       <select id="paymentMethod"><option value="Cash" data-lang="cash">Cash</option><option value="Online" data-lang="upi">Online</option></select>
-      <button style="width:100%;padding:16px;font-size:16px;background:#4caf50;color:#fff;font-weight:bold;margin-top:20px;" onclick="placeOrder()" data-lang="place_order">Place Order Now</button>
+      <button style="width:100%;padding:16px;font-size:16px;background:#4caf50;color:#fff;font-weight:bold;margin-top:20px" onclick="placeOrder()" data-lang="place_order">Place Order Now</button>
     </div>
   </div>
 </div>
@@ -660,21 +619,20 @@ textarea{min-height:70px;resize:vertical}
       <b id="trackReviewText"></b>
       <button id="trackReviewBtn" class="blue" style="width:100%;margin-top:8px" onclick="claimReview()">⭐ Google पर रिव्यू दें</button>
     </div>
-    <button style="width:100%;margin-top:20px;background:#555" onclick="closePanel('trackingModal')" data-lang="close">Close</button>
+    <button style="width:100%;margin-top:20px;background:#555" onclick="closePanel('trackingModal')">Close</button>
   </div>
 </div>
-
 <div id="reviewModal" class="modal hidden">
   <div class="modal-box">
-    <div style="font-size:50px; color:#ffc107; margin-bottom:15px;">⭐⭐⭐⭐⭐</div>
-    <h2 data-lang="review_title">How was your food?</h2>
-    <a id="googleReviewLink" href="#" target="_blank" style="text-decoration:none; display:block; width:100%;"><button class="blue" style="width:100%;padding:14px;font-size:16px;margin-bottom:10px">⭐ Leave a Google Review</button></a>
-    <button class="sec" style="width:100%;padding:12px" onclick="closePanel('reviewModal')" data-lang="maybe_later">Maybe Later</button>
+    <div style="font-size:50px;color:#ffc107;margin-bottom:15px">⭐⭐⭐⭐⭐</div>
+    <h2>How was your food?</h2>
+    <a id="googleReviewLink" href="#" target="_blank" style="text-decoration:none;display:block;width:100%"><button class="blue" style="width:100%;padding:14px;font-size:16px;margin-bottom:10px">⭐ Leave a Google Review</button></a>
+    <button class="sec" style="width:100%;padding:12px" onclick="closePanel('reviewModal')">Maybe Later</button>
   </div>
 </div>
 
 <div id="tableModal" class="modal hidden" onclick="if(event.target===this)closeTable()">
-  <div class="modal-box"><div id="tableModalBody"></div><button class="sec" style="width:100%;margin-top:12px;padding:12px" onclick="closeTable()" data-lang="close">Close</button></div>
+  <div class="modal-box"><div id="tableModalBody"></div><button class="sec" style="width:100%;margin-top:12px;padding:12px" onclick="closeTable()">Close</button></div>
 </div>
 
 <div id="printArea"></div>
@@ -694,65 +652,62 @@ const auth = firebase.auth();
 const db = firebase.database();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
 
-const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2"; 
-const GITHUB_BASE_URL = "https://bheemsingh9181-create.github.io/My-QR-project-/";
+const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2";
+const BASE_URL = location.origin + location.pathname;
 
-let currentRestaurantId = ""; let tableNo = ""; let isTestingAsCustomer = false; let currentUserSession = null;
-let settings = {}; let foods = []; let orders = []; let waiterCalls = []; let cart = {};
-let currentCategory = "All"; let currentVegFilter = "all";
-let uploadedFoodImgBase64 = ""; let editingId = null; let editImgBase64 = "";
-let trackInterval = null; let trackOrderRef = null; let trackOrderCb = null;
-let dbListener = null; let lastOrderStatus = null;
-let tableTimerInterval = null;
-  // Crop State
+let currentRestaurantId = "", tableNo = "", isTestingAsCustomer = false, currentUserSession = null;
+let settings = {}, foods = [], orders = [], waiterCalls = [], cart = {};
+let currentCategory = "All", currentVegFilter = "all";
+let uploadedFoodImgBase64 = "", editingId = null, editImgBase64 = "";
+let trackInterval = null, trackOrderRef = null, trackOrderCb = null, dbListener = null, lastOrderStatus = null, tableTimerInterval = null;
 let cropTarget = null, cropSrcImg = new Image(), cropScale = 1, cropX = 0, cropY = 0, cropDragging = false, cropStartX = 0, cropStartY = 0;
 
 const translations = {
   hi: {
-    subtitle: "मल्टी-रेस्टोरेंट सिस्टम", owner_q: "रेस्टोरेंट / होटल मालिक?", owner_sub: "अपना मेन्यू, ऑर्डर और टेबल्स मैनेज करें।",
-    signin_google: "Google से साइन इन करें", new_account: "नया अकाउंट बनाने के लिए भी इसी बटन का इस्तेमाल करें।",
-    setup_title: "अपनी दुकान/होटल की जानकारी भरें", setup_sub: "कृपया आगे बढ़ने के लिए ये डिटेल्स दें",
-    biz_name: "बिज़नेस का नाम", phone_num: "फोन नंबर (WhatsApp)", submit_continue: "सबमिट करें और आगे बढ़ें", cancel_logout: "रद्द करें और लॉगआउट",
-    sub_title: "अपना प्लान अपग्रेड करें", sub_msg: "कृपया अपना अकाउंट चालू करने के लिए प्लान चुनें।",
-    scan_order: "स्कैन • ऑर्डर • एन्जॉय", items: "आइटम", view_cart: "कार्ट देखें", track_order: "अपना ऑर्डर ट्रैक करें", view_status: "स्टेटस देखें ➜",
-    search_food: "🔍 खाना खोजें...", all: "सभी", veg: "🟢 वेज", nonveg: "🔴 नॉन-वेज", need_something: "🔔 कुछ चाहिए?", water: "💧 पानी", bill: "🧾 बिल", waiter: "🙋 वेटर",
-    orders_tab: "📋 ऑर्डर्स", customer_view: "👁️ कस्टमर व्यू", settings_tab: "⚙️ सेटिंग्स", qr_tab: "📱 QR कोड", sales_tab: "📊 सेल्स", logout: "🚪 लॉगआउट",
-    sound_hint: "🔊 आवाज़ चालू करने के लिए स्क्रीन पर टैप करें", no_pending: "✅ कोई पेंडिंग ऑर्डर नहीं", stop_alarm: "🔕 अलार्म बंद करें", waiter_calls: "🔔 वेटर कॉल्स", past_orders: "📜 पुराने ऑर्डर्स",
-    free: "खाली", occupied: "भरा हुआ", jumping: "30 मिनट से ज्यादा", biz_profile: "🏪 बिज़नेस प्रोफाइल", biz_type: "बिज़नेस टाइप", opt_restaurant: "रेस्टोरेंट (टेबल्स)", opt_hotel: "होटल (रूम्स)",
-    biz_name_label: "बिज़नेस का नाम", logo_label: "लोगो", prep_time: "तैयारी का समय (मिनट)", theme_header: "थीम हेडर", theme_bg: "थीम बैकग्राउंड", whatsapp_num: "WhatsApp नंबर", auto_wa: "WhatsApp पर ऑर्डर भेजें",
-    modern_menu: "2-कॉलम मॉडर्न मेन्यू", alert_mode: "अलर्ट मोड", welcome_anim: "वेलकम एनिमेशन",
-    gstin_label: "GSTIN (वैकल्पिक)", gst_rate_label: "GST दर (%)", review_link: "गूगल रिव्यू लिंक", upi_id_label: "आपकी UPI ID", save_settings: "💾 सेव करें",
-    review_discount: "⭐ रिव्यू डिस्काउंट", review_on: "रिव्यू डिस्काउंट चालू करें", save_review: "💾 सेव करें", bulk_discount: "🏷️ सब पर छूट", apply: "लागू करें", remove: "हटाएँ",
-    edit_food: "✏️ खाना एडिट करें", discount_pct: "छूट %", save: "सेव", cancel: "रद्द", add_food: "➕ नया खाना", add_food_btn: "जोड़ें", manage_menu: "📝 मेन्यू मैनेज करें",
-    gen_qr: "QR जनरेट करें", print: "🖨️ प्रिंट", today_sales: "📊 सेल्स रिपोर्ट", paid_orders: "💵 पेड ऑर्डर्स",
-    your_cart: "🛒 आपका कार्ट", cust_details: "कस्टमर डिटेल्स", your_name: "आपका नाम *", instructions: "विशेष निर्देश", pay_method: "पेमेंट तरीका", cash: "कैश (Cash)", upi: "ऑनलाइन (Online)", place_order: "ऑर्डर करें",
-    order_status: "🍳 ऑर्डर स्टेटस", preparing: "तैयार हो रहा है...", give_review: "⭐ Google रिव्यू दें", close: "बंद करें", review_title: "खाना कैसा लगा?", leave_review: "⭐ Google पर रिव्यू दें", maybe_later: "बाद में",
-    accept_msg: "ऑर्डर स्वीकार कर लिया गया है!", reject_msg: "क्षमा करें, ऑर्डर रद्द कर दिया गया है।"
+    subtitle:"मल्टी-रेस्टोरेंट सिस्टम",owner_q:"रेस्टोरेंट / होटल मालिक?",owner_sub:"अपना मेन्यू, ऑर्डर और टेबल्स मैनेज करें।",
+    signin_google:"Google से साइन इन करें",new_account:"नया अकाउंट बनाने के लिए भी इसी बटन का इस्तेमाल करें।",
+    setup_title:"अपनी दुकान/होटल की जानकारी भरें",setup_sub:"कृपया आगे बढ़ने के लिए ये डिटेल्स दें",
+    biz_name:"बिज़नेस का नाम",phone_num:"फोन नंबर (WhatsApp)",submit_continue:"सबमिट करें और आगे बढ़ें",cancel_logout:"रद्द करें और लॉगआउट",
+    sub_title:"अपना प्लान अपग्रेड करें",sub_msg:"कृपया अपना अकाउंट चालू करने के लिए प्लान चुनें।",
+    scan_order:"स्कैन • ऑर्डर • एन्जॉय",items:"आइटम",view_cart:"कार्ट देखें",track_order:"अपना ऑर्डर ट्रैक करें",view_status:"स्टेटस देखें ➜",
+    search_food:"🔍 खाना खोजें...",all:"सभी",veg:"🟢 वेज",nonveg:"🔴 नॉन-वेज",need_something:"🔔 कुछ चाहिए?",water:"💧 पानी",bill:"🧾 बिल",waiter:"🙋 वेटर",
+    orders_tab:"📋 ऑर्डर्स",customer_view:"👁️ कस्टमर व्यू",settings_tab:"⚙️ सेटिंग्स",qr_tab:"📱 QR कोड",sales_tab:"📊 सेल्स",logout:"🚪 लॉगआउट",
+    sound_hint:"🔊 आवाज़ चालू करने के लिए स्क्रीन पर टैप करें",no_pending:"✅ कोई पेंडिंग ऑर्डर नहीं",stop_alarm:"🔕 अलार्म बंद करें",waiter_calls:"🔔 वेटर कॉल्स",past_orders:"📜 पुराने ऑर्डर्स",
+    free:"खाली",occupied:"भरा हुआ",jumping:"30 मिनट से ज्यादा",biz_profile:"🏪 बिज़नेस प्रोफाइल",biz_type:"बिज़नेस टाइप",opt_restaurant:"रेस्टोरेंट (टेबल्स)",opt_hotel:"होटल (रूम्स)",
+    biz_name_label:"बिज़नेस का नाम",logo_label:"लोगो",prep_time:"तैयारी का समय (मिनट)",theme_header:"थीम हेडर",theme_bg:"थीम बैकग्राउंड",whatsapp_num:"WhatsApp नंबर",auto_wa:"WhatsApp पर ऑर्डर खोलें",
+    modern_menu:"2-कॉलम मॉडर्न मेन्यू",alert_mode:"अलर्ट मोड",welcome_anim:"वेलकम एनिमेशन",
+    gstin_label:"GSTIN (वैकल्पिक)",gst_rate_label:"GST दर (%)",review_link:"गूगल रिव्यू लिंक",upi_id_label:"आपकी UPI ID",save_settings:"💾 सेव करें",
+    review_discount:"⭐ रिव्यू डिस्काउंट",review_on:"रिव्यू डिस्काउंट चालू करें",save_review:"💾 सेव करें",bulk_discount:"🏷️ सब पर छूट",apply:"लागू करें",remove:"हटाएँ",
+    edit_food:"✏️ खाना एडिट करें",discount_pct:"छूट %",save:"सेव",cancel:"रद्द",add_food:"➕ नया खाना",add_food_btn:"जोड़ें",manage_menu:"📝 मेन्यू मैनेज करें",
+    gen_qr:"QR जनरेट करें",print:"🖨️ प्रिंट",today_sales:"📊 सेल्स रिपोर्ट",paid_orders:"💵 पेड ऑर्डर्स",
+    your_cart:"🛒 आपका कार्ट",cust_details:"कस्टमर डिटेल्स",your_name:"आपका नाम *",instructions:"विशेष निर्देश",pay_method:"पेमेंट तरीका",cash:"कैश (Cash)",upi:"ऑनलाइन (Online)",place_order:"ऑर्डर करें",
+    order_status:"🍳 ऑर्डर स्टेटस",preparing:"तैयार हो रहा है...",give_review:"⭐ Google रिव्यू दें",close:"बंद करें",review_title:"खाना कैसा लगा?",leave_review:"⭐ Google पर रिव्यू दें",maybe_later:"बाद में",
+    accept_msg:"ऑर्डर स्वीकार कर लिया गया है!",reject_msg:"क्षमा करें, ऑर्डर रद्द कर दिया गया है।"
   },
   en: {
-    subtitle: "Multi-Restaurant System", owner_q: "Restaurant / Hotel Owner?", owner_sub: "Manage your menu, orders, and tables.",
-    signin_google: "Sign in with Google", new_account: "Use this button to create a new account as well.",
-    setup_title: "Enter Your Business Details", setup_sub: "Please provide these details to continue",
-    biz_name: "Business Name", phone_num: "Phone Number (WhatsApp)", submit_continue: "Submit & Continue", cancel_logout: "Cancel & Logout",
-    sub_title: "Upgrade Your Plan", sub_msg: "Please choose a premium plan to activate your account.",
-    scan_order: "Scan • Order • Enjoy", items: "Items", view_cart: "View Cart", track_order: "Track Your Order", view_status: "View Status ➜",
-    search_food: "🔍 Search food...", all: "All", veg: "🟢 Veg", nonveg: "🔴 Non-Veg", need_something: "🔔 Need Something?", water: "💧 Water", bill: "🧾 Bill", waiter: "🙋 Waiter",
-    orders_tab: "📋 Orders", customer_view: "👁️ Customer View", settings_tab: "⚙️ Settings", qr_tab: "📱 QR Codes", sales_tab: "📊 Sales", logout: "🚪 Logout",
-    sound_hint: "🔊 Tap screen to enable sound", no_pending: "✅ No Pending Orders", stop_alarm: "🔕 Stop Alarm", waiter_calls: "🔔 Waiter Calls", past_orders: "📜 Past Orders",
-    free: "Free", occupied: "Occupied", jumping: "Over 30 Mins", biz_profile: "🏪 Business Profile", biz_type: "Business Type", opt_restaurant: "Restaurant (Tables)", opt_hotel: "Hotel (Rooms)",
-    biz_name_label: "Business Name", logo_label: "Logo", prep_time: "Prep Time (Mins)", theme_header: "Theme Header", theme_bg: "Theme Bg", whatsapp_num: "WhatsApp Number", auto_wa: "Auto-send order to WhatsApp",
-    modern_menu: "Enable 2-Column Modern Menu", alert_mode: "Alert Mode", welcome_anim: "Welcome Animation",
-    gstin_label: "GSTIN (Optional)", gst_rate_label: "GST Rate (%)", review_link: "Google Review Link", upi_id_label: "Your UPI ID", save_settings: "💾 Save All Settings",
-    review_discount: "⭐ Review Discount", review_on: "Enable Review Discount", save_review: "💾 Save Review Discount", bulk_discount: "🏷️ Bulk Discount", apply: "Apply", remove: "Remove Discount",
-    edit_food: "✏️ Edit Food", discount_pct: "Discount %", save: "Save", cancel: "Cancel", add_food: "➕ Add New Food", add_food_btn: "Add Food", manage_menu: "📝 Manage Menu",
-    gen_qr: "Generate QR", print: "🖨️ Print", today_sales: "📊 Sales Reports", paid_orders: "💵 Paid Orders",
-    your_cart: "🛒 Your Cart", cust_details: "Customer Details", your_name: "Your Name *", instructions: "Special instructions", pay_method: "Payment Method", cash: "Cash", upi: "Online (UPI)", place_order: "Place Order Now",
-    order_status: "🍳 Order Status", preparing: "Preparing...", give_review: "⭐ Leave a Google Review", close: "Close", review_title: "How was your food?", leave_review: "⭐ Leave a Google Review", maybe_later: "Maybe Later",
-    accept_msg: "Your order has been ACCEPTED!", reject_msg: "Sorry, your order has been REJECTED."
+    subtitle:"Multi-Restaurant System",owner_q:"Restaurant / Hotel Owner?",owner_sub:"Manage your menu, orders, and tables.",
+    signin_google:"Sign in with Google",new_account:"Use this button to create a new account as well.",
+    setup_title:"Enter Your Business Details",setup_sub:"Please provide these details to continue",
+    biz_name:"Business Name",phone_num:"Phone Number (WhatsApp)",submit_continue:"Submit & Continue",cancel_logout:"Cancel & Logout",
+    sub_title:"Upgrade Your Plan",sub_msg:"Please choose a premium plan to activate your account.",
+    scan_order:"Scan • Order • Enjoy",items:"Items",view_cart:"View Cart",track_order:"Track Your Order",view_status:"View Status ➜",
+    search_food:"🔍 Search food...",all:"All",veg:"🟢 Veg",nonveg:"🔴 Non-Veg",need_something:"🔔 Need Something?",water:"💧 Water",bill:"🧾 Bill",waiter:"🙋 Waiter",
+    orders_tab:"📋 Orders",customer_view:"👁️ Customer View",settings_tab:"⚙️ Settings",qr_tab:"📱 QR Codes",sales_tab:"📊 Sales",logout:"🚪 Logout",
+    sound_hint:"🔊 Tap screen to enable sound",no_pending:"✅ No Pending Orders",stop_alarm:"🔕 Stop Alarm",waiter_calls:"🔔 Waiter Calls",past_orders:"📜 Past Orders",
+    free:"Free",occupied:"Occupied",jumping:"Over 30 Mins",biz_profile:"🏪 Business Profile",biz_type:"Business Type",opt_restaurant:"Restaurant (Tables)",opt_hotel:"Hotel (Rooms)",
+    biz_name_label:"Business Name",logo_label:"Logo",prep_time:"Prep Time (Mins)",theme_header:"Theme Header",theme_bg:"Theme Bg",whatsapp_num:"WhatsApp Number",auto_wa:"Open WhatsApp for Order",
+    modern_menu:"Enable 2-Column Modern Menu",alert_mode:"Alert Mode",welcome_anim:"Welcome Animation",
+    gstin_label:"GSTIN (Optional)",gst_rate_label:"GST Rate (%)",review_link:"Google Review Link",upi_id_label:"Your UPI ID",save_settings:"💾 Save All Settings",
+    review_discount:"⭐ Review Discount",review_on:"Enable Review Discount",save_review:"💾 Save Review Discount",bulk_discount:"🏷️ Bulk Discount",apply:"Apply",remove:"Remove Discount",
+    edit_food:"✏️ Edit Food",discount_pct:"Discount %",save:"Save",cancel:"Cancel",add_food:"➕ Add New Food",add_food_btn:"Add Food",manage_menu:"📝 Manage Menu",
+    gen_qr:"Generate QR",print:"🖨️ Print",today_sales:"📊 Sales Reports",paid_orders:"💵 Paid Orders",
+    your_cart:"🛒 Your Cart",cust_details:"Customer Details",your_name:"Your Name *",instructions:"Special instructions",pay_method:"Payment Method",cash:"Cash",upi:"Online (UPI)",place_order:"Place Order Now",
+    order_status:"🍳 Order Status",preparing:"Preparing...",give_review:"⭐ Leave a Google Review",close:"Close",review_title:"How was your food?",leave_review:"⭐ Leave a Google Review",maybe_later:"Maybe Later",
+    accept_msg:"Your order has been ACCEPTED!",reject_msg:"Sorry, your order has been REJECTED."
   }
 };
 
-let currentLang = localStorage.getItem("appLang") || "hi"; 
+let currentLang = localStorage.getItem("appLang") || "hi";
 function applyLanguage() {
   const dict = translations[currentLang] || translations.hi;
   document.querySelectorAll('[data-lang]').forEach(el => {
@@ -762,34 +717,31 @@ function applyLanguage() {
       else el.innerHTML = dict[key];
     }
   });
-  if (!document.getElementById("customerView").classList.contains("hidden")) { renderMenu(); }
+  if (!document.getElementById("customerView").classList.contains("hidden")) renderMenu();
   if (!document.getElementById("ownerView").classList.contains("hidden")) { renderOwnerOrders(); renderTables(); renderWaiterCalls(); }
 }
-
 function toggleOwnerLanguage() {
   currentLang = currentLang === 'hi' ? 'en' : 'hi';
   localStorage.setItem("appLang", currentLang);
   settings.language = currentLang;
   if (currentRestaurantId) saveCloud("settings", settings);
-  applyLanguage();
-  renderSettingsForm();
+  applyLanguage(); renderSettingsForm();
   showToast(currentLang === 'hi' ? 'भाषा बदल गई: हिंदी' : 'Language changed: English');
 }
 
 const DEFAULT_FOODS = [
-  {id:1, name:"Paneer Pizza", price:180, mrp:180, pct:0, category:"Pizza", veg:"veg", available:true, image:"https://images.unsplash.com/photo-1579751626657-72bc17010498?w=400"},
-  {id:2, name:"Cheese Burger", price:100, mrp:100, pct:0, category:"Burger", veg:"veg", available:true, image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"},
-  {id:3, name:"Cold Coffee", price:80, mrp:80, pct:0, category:"Drinks", veg:"veg", available:true, image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400"}
+  {id:1,name:"Paneer Pizza",price:180,mrp:180,pct:0,category:"Pizza",veg:"veg",available:true,image:"https://images.unsplash.com/photo-1579751626657-72bc17010498?w=400"},
+  {id:2,name:"Cheese Burger",price:100,mrp:100,pct:0,category:"Burger",veg:"veg",available:true,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"},
+  {id:3,name:"Cold Coffee",price:80,mrp:80,pct:0,category:"Drinks",veg:"veg",available:true,image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400"}
 ];
+const round2 = n => Math.round((Number(n)||0)*100)/100;
+const fmt = n => { n=round2(n); return Number.isInteger(n)?String(n):n.toFixed(2); };
+function normFood(f){const price=Number(f.price)||0;const mrp=Number(f.mrp)>0?Number(f.mrp):price;return Object.assign({},f,{price,mrp,pct:Number(f.pct)||0});}
+function escapeHTML(str){return String(str||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showToast(msg){const t=document.createElement("div");t.className="toast";t.innerText=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);}
+function getTodayISO(){const now=new Date();const offset=now.getTimezoneOffset()*60000;return new Date(now.getTime()-offset).toISOString().split('T')[0];}
 
-const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
-const fmt = n => { n = round2(n); return Number.isInteger(n) ? String(n) : n.toFixed(2); };
-function normFood(f) { const price = Number(f.price) || 0; const mrp = Number(f.mrp) > 0 ? Number(f.mrp) : price; return Object.assign({}, f, { price, mrp, pct: Number(f.pct) || 0 }); }
-function escapeHTML(str) { return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function showToast(msg) { const t = document.createElement("div"); t.className = "toast"; t.innerText = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2500); }
-function getTodayISO() { const now = new Date(); const offset = now.getTimezoneOffset() * 60000; return new Date(now.getTime() - offset).toISOString().split('T')[0]; }
-
-// Crop Functions
+/* CROP */
 function startCrop(e, target) {
   const file = e.target.files[0]; if (!file) return;
   cropTarget = target;
@@ -797,23 +749,17 @@ function startCrop(e, target) {
   reader.onload = ev => {
     cropSrcImg = new Image();
     cropSrcImg.onload = () => {
-      const stage = document.getElementById("cropStage");
       const imgEl = document.getElementById("cropImage");
       imgEl.src = cropSrcImg.src;
-      const scale = Math.max(280 / cropSrcImg.width, 280 / cropSrcImg.height);
-      cropScale = scale;
-      cropX = 0; cropY = 0;
-      const zoom = document.getElementById("cropZoom");
-      zoom.value = 1;
+      cropScale = Math.max(280 / cropSrcImg.width, 280 / cropSrcImg.height);
+      cropX = 0; cropY = 0; document.getElementById("cropZoom").value = 1;
       updateCropTransform();
       document.getElementById("cropModal").classList.remove("hidden");
     };
     cropSrcImg.src = ev.target.result;
   };
-  reader.readAsDataURL(file);
-  e.target.value = "";
+  reader.readAsDataURL(file); e.target.value = "";
 }
-
 function updateCropTransform() {
   const imgEl = document.getElementById("cropImage");
   const zoomFactor = Number(document.getElementById("cropZoom").value) || 1;
@@ -822,61 +768,39 @@ function updateCropTransform() {
   imgEl.style.height = (cropSrcImg.height * finalScale) + "px";
   imgEl.style.transform = `translate(calc(-50% + ${cropX}px), calc(-50% + ${cropY}px))`;
 }
-
 document.getElementById("cropZoom").addEventListener("input", updateCropTransform);
 const cropStage = document.getElementById("cropStage");
-function getClientPos(e) { return e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY }; }
-cropStage.addEventListener("mousedown", e => { cropDragging = true; cropStartX = getClientPos(e).x - cropX; cropStartY = getClientPos(e).y - cropY; });
-document.addEventListener("mousemove", e => { if(!cropDragging) return; cropX = getClientPos(e).x - cropStartX; cropY = getClientPos(e).y - cropStartY; updateCropTransform(); });
-document.addEventListener("mouseup", () => cropDragging = false);
-cropStage.addEventListener("touchstart", e => { cropDragging = true; cropStartX = getClientPos(e).x - cropX; cropStartY = getClientPos(e).y - cropY; }, {passive:true});
-cropStage.addEventListener("touchmove", e => { if(!cropDragging) return; cropX = getClientPos(e).x - cropStartX; cropY = getClientPos(e).y - cropStartY; updateCropTransform(); }, {passive:true});
-cropStage.addEventListener("touchend", () => cropDragging = false);
-
-function cancelCrop() { document.getElementById("cropModal").classList.add("hidden"); }
-
+function getClientPos(e){return e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};}
+cropStage.addEventListener("mousedown",e=>{cropDragging=true;cropStartX=getClientPos(e).x-cropX;cropStartY=getClientPos(e).y-cropY;});
+document.addEventListener("mousemove",e=>{if(!cropDragging)return;cropX=getClientPos(e).x-cropStartX;cropY=getClientPos(e).y-cropStartY;updateCropTransform();});
+document.addEventListener("mouseup",()=>cropDragging=false);
+cropStage.addEventListener("touchstart",e=>{cropDragging=true;cropStartX=getClientPos(e).x-cropX;cropStartY=getClientPos(e).y-cropY;},{passive:true});
+cropStage.addEventListener("touchmove",e=>{if(!cropDragging)return;cropX=getClientPos(e).x-cropStartX;cropY=getClientPos(e).y-cropStartY;updateCropTransform();},{passive:true});
+cropStage.addEventListener("touchend",()=>cropDragging=false);
+function cancelCrop(){document.getElementById("cropModal").classList.add("hidden");}
 function confirmCrop() {
   const zoomFactor = Number(document.getElementById("cropZoom").value) || 1;
   const finalScale = cropScale * zoomFactor;
-  const dispW = cropSrcImg.width * finalScale;
-  const dispH = cropSrcImg.height * finalScale;
-  const stageSize = 280;
-  const imgLeft = (stageSize - dispW) / 2 + cropX;
-  const imgTop = (stageSize - dispH) / 2 + cropY;
-  const sx = (0 - imgLeft) / finalScale;
-  const sy = (0 - imgTop) / finalScale;
-  const sw = stageSize / finalScale;
-  const sh = stageSize / finalScale;
-
-  const c = document.createElement("canvas");
-  c.width = 400; c.height = 400;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 400, 400);
+  const dispW = cropSrcImg.width * finalScale, dispH = cropSrcImg.height * finalScale, stageSize = 280;
+  const imgLeft = (stageSize - dispW) / 2 + cropX, imgTop = (stageSize - dispH) / 2 + cropY;
+  const sx = (0 - imgLeft) / finalScale, sy = (0 - imgTop) / finalScale, sw = stageSize / finalScale, sh = stageSize / finalScale;
+  const c = document.createElement("canvas"); c.width = 400; c.height = 400;
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,400,400);
   ctx.drawImage(cropSrcImg, sx, sy, sw, sh, 0, 0, 400, 400);
   const dataUrl = c.toDataURL("image/jpeg", 0.6);
-
-  if (cropTarget === 'addFood') {
-    uploadedFoodImgBase64 = dataUrl;
-    const prev = document.getElementById("foodImgPreview"); prev.src = dataUrl; prev.classList.remove("hidden");
-  } else if (cropTarget === 'edit') {
-    editImgBase64 = dataUrl;
-    const prev = document.getElementById("editPreview"); prev.src = dataUrl; prev.classList.remove("hidden");
-  } else if (cropTarget === 'logo') {
-    settings.logo = dataUrl; saveCloud("settings", settings); showToast("✅ Logo updated!");
-  }
+  if (cropTarget === 'addFood') { uploadedFoodImgBase64 = dataUrl; const prev = document.getElementById("foodImgPreview"); prev.src = dataUrl; prev.classList.remove("hidden"); }
+  else if (cropTarget === 'edit') { editImgBase64 = dataUrl; const prev = document.getElementById("editPreview"); prev.src = dataUrl; prev.classList.remove("hidden"); }
+  else if (cropTarget === 'logo') { settings.logo = dataUrl; saveCloud("settings", settings); showToast("✅ Logo updated!"); }
   cancelCrop();
 }
-
-  /* ================== AUTH ================== */
-function signInWithGoogle() { auth.signInWithRedirect(googleProvider).catch(e => alert("Login Failed: " + e.message)); }
+  /* AUTH */
+function signInWithGoogle(){auth.signInWithRedirect(googleProvider).catch(e=>alert("Login Failed: "+e.message));}
 auth.getRedirectResult().catch(()=>{});
-function logoutOwner() { if (!confirm("Logout?")) return; auth.signOut().then(() => location.reload()); }
-function saveCloud(path, data) { if (!currentRestaurantId) return; db.ref('restaurants/' + currentRestaurantId + '/' + path).set(data).catch(e => alert("Error: " + e.message)); }
+function logoutOwner(){if(!confirm("Logout?"))return;auth.signOut().then(()=>location.reload());}
+function saveCloud(path,data){if(!currentRestaurantId)return;db.ref('restaurants/'+currentRestaurantId+'/'+path).set(data).catch(e=>alert("Error: "+e.message));}
 
-auth.onAuthStateChanged((user) => {
-  const isCustomerPage = new URLSearchParams(location.search).has('restaurant');
-  if (isCustomerPage) return;
-
+auth.onAuthStateChanged(user => {
+  if (new URLSearchParams(location.search).has('restaurant')) return;
   if (user) {
     currentUserSession = user;
     db.ref('users/' + user.uid).once('value').then(snap => {
@@ -887,7 +811,7 @@ auth.onAuthStateChanged((user) => {
         document.getElementById("setupView").classList.remove("hidden");
         return;
       }
-      if (!uData.email && user.email) db.ref('users/' + user.uid).update({ email: user.email });
+      if (!uData.email && user.email) db.ref('users/' + user.uid).update({ email: user.email }).catch(()=>{});
       if (!uData.termsAccepted) {
         document.getElementById("hubView").classList.add("hidden");
         document.getElementById("setupView").classList.add("hidden");
@@ -895,14 +819,14 @@ auth.onAuthStateChanged((user) => {
         return;
       }
       if (uData.status === 'blocked' || uData.status === 'deleted') {
-        ["hubView","setupView","termsView","subscriptionView","ownerView"].forEach(id => document.getElementById(id).classList.add("hidden"));
+        ["hubView","setupView","termsView","subscriptionView","ownerView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
         document.getElementById("blockedView").classList.remove("hidden");
         return;
       }
       if (user.uid === SUPER_ADMIN_UID) { startOwnerDashboard(user.uid); return; }
       const today = getTodayISO();
       if (uData.status !== 'active' || !uData.expiry || uData.expiry < today) {
-        ["hubView","setupView","termsView","ownerView"].forEach(id => document.getElementById(id).classList.add("hidden"));
+        ["hubView","setupView","termsView","ownerView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
         document.getElementById("subscriptionView").classList.remove("hidden");
         return;
       }
@@ -910,7 +834,7 @@ auth.onAuthStateChanged((user) => {
     });
   } else {
     document.getElementById("hubView").classList.remove("hidden");
-    ["termsView","setupView","subscriptionView","ownerView","blockedView"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    ["termsView","setupView","subscriptionView","ownerView","blockedView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
   }
 });
 
@@ -920,20 +844,17 @@ function saveSetupDetails() {
   if (!name || !phone) return alert("Please fill both fields.");
   if (!currentUserSession) return;
   db.ref('users/' + currentUserSession.uid).update({
-    name: name, email: currentUserSession.email || "", phone: phone, status: 'inactive', role: 'owner'
+    name, email: currentUserSession.email || "", phone, status: 'inactive', role: 'owner', registeredAt: Date.now()
   }).then(() => {
     document.getElementById("setupView").classList.add("hidden");
     document.getElementById("termsView").classList.remove("hidden");
-  });
+  }).catch(e => alert("Error: " + e.message));
 }
-
-function toggleTermsBtn() { document.getElementById("termsBtn").disabled = !document.getElementById("termsCheckbox").checked; }
+function toggleTermsBtn(){document.getElementById("termsBtn").disabled=!document.getElementById("termsCheckbox").checked;}
 function acceptTerms() {
   if (!currentUserSession) return;
   db.ref('users/' + currentUserSession.uid).update({
-    termsAccepted: true,
-    termsAcceptedAt: new Date().toLocaleString("en-IN"),
-    termsVersion: "1.0"
+    termsAccepted: true, termsAcceptedAt: new Date().toLocaleString("en-IN"), termsVersion: "1.0"
   }).then(() => {
     document.getElementById("termsView").classList.add("hidden");
     document.getElementById("subscriptionView").classList.remove("hidden");
@@ -942,7 +863,7 @@ function acceptTerms() {
 
 let selectedPlan = null;
 function selectPlan(name, amount) {
-  selectedPlan = { name: name, amount: amount };
+  selectedPlan = { name, amount };
   document.getElementById("selectedPlanName").innerText = name;
   document.getElementById("selectedPlanAmount").innerText = amount;
   document.getElementById("paymentSection").classList.remove("hidden");
@@ -958,19 +879,17 @@ function submitPaymentRequest() {
   const uid = currentUserSession.uid;
   const btn = document.getElementById("submitPayBtn");
   if (btn) { btn.disabled = true; btn.innerText = "Checking..."; }
-  db.ref('payment_requests/' + uid).once('value').then(snap => {
-    const oldReq = snap.val();
-    if (oldReq && oldReq.status === "pending") {
+  db.ref('payment_requests').orderByChild('uid').equalTo(uid).once('value').then(snap => {
+    const val = snap.val() || {};
+    const existing = Object.values(val);
+    if (existing.some(r => r.status === "pending")) {
       if (btn) { btn.disabled = false; btn.innerText = "✅ I have made the payment"; }
       return alert("⏳ आपकी पेमेंट रिक्वेस्ट पहले से PENDING है। कृपया एडमिन द्वारा अप्रूव होने का इंतज़ार करें।");
     }
-    if (oldReq && oldReq.status === "approved") {
-      if (btn) { btn.disabled = false; btn.innerText = "✅ I have made the payment"; }
-      return alert("✅ आपकी पेमेंट पहले ही अप्रूव हो चुकी है। कृपया दोबारा लॉगिन करें।");
-    }
-    db.ref('payment_requests/' + uid).set({
-      uid: uid, name: currentUserSession.displayName || "Unknown", email: currentUserSession.email || "",
-      plan: selectedPlan.name, amount: selectedPlan.amount, status: "pending", date: new Date().toLocaleString("en-IN")
+    const reqId = "PAY_" + uid + "_" + Date.now();
+    db.ref('payment_requests/' + reqId).set({
+      requestId: reqId, uid, name: currentUserSession.displayName || "Unknown", email: currentUserSession.email || "",
+      plan: selectedPlan.name, amount: selectedPlan.amount, status: "pending", date: new Date().toLocaleString("en-IN"), timestamp: Date.now()
     }).then(() => {
       alert("✅ Payment request sent! Admin will verify shortly.");
       auth.signOut();
@@ -978,71 +897,74 @@ function submitPaymentRequest() {
       if (btn) { btn.disabled = false; btn.innerText = "✅ I have made the payment"; }
       alert("Error: " + e.message);
     });
+  }).catch(() => {
+    // Fallback if query rule fails
+    const reqId = "PAY_" + uid + "_" + Date.now();
+    db.ref('payment_requests/' + reqId).set({
+      requestId: reqId, uid, name: currentUserSession.displayName || "Unknown", email: currentUserSession.email || "",
+      plan: selectedPlan.name, amount: selectedPlan.amount, status: "pending", date: new Date().toLocaleString("en-IN"), timestamp: Date.now()
+    }).then(() => { alert("✅ Payment request sent!"); auth.signOut(); });
   });
 }
 
-function openRenewPlan() { document.getElementById("ownerView").classList.add("hidden"); document.getElementById("subscriptionView").classList.remove("hidden"); }
-function closeSubscriptionView() {
+function openRenewPlan(){document.getElementById("ownerView").classList.add("hidden");document.getElementById("subscriptionView").classList.remove("hidden");}
+function closeSubscriptionView(){
   if (currentRestaurantId && currentUserSession) {
     document.getElementById("subscriptionView").classList.add("hidden");
     document.getElementById("ownerView").classList.remove("hidden");
     document.getElementById("paymentSection").classList.add("hidden");
-    selectedPlan = null;
-    switchOwnerTab('settings');
+    selectedPlan = null; switchOwnerTab('settings');
   } else logoutOwner();
 }
-function openReadTerms() { document.getElementById("readTermsModal").classList.remove("hidden"); }
-function closeReadTerms() { document.getElementById("readTermsModal").classList.add("hidden"); }
+function openReadTerms(){document.getElementById("readTermsModal").classList.remove("hidden");}
+function closeReadTerms(){document.getElementById("readTermsModal").classList.add("hidden");}
 
 function startOwnerDashboard(uid) {
-  ["hubView","setupView","termsView","subscriptionView","blockedView"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  ["hubView","setupView","termsView","subscriptionView","blockedView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
   document.getElementById("ownerView").classList.remove("hidden");
   currentRestaurantId = uid;
 
   db.ref('users/' + uid).once('value').then(snap => {
-      const u = snap.val();
-      if(u) {
-          document.getElementById("planExpiryDate").innerText = u.expiry || "N/A";
-          const today = new Date(getTodayISO());
-          if(u.expiry) {
-              const expDate = new Date(u.expiry);
-              const diffTime = Math.abs(expDate - today);
-              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-              document.getElementById("planDaysLeft").innerText = diffDays + " Days";
-          }
-          document.getElementById("planStatusText").innerText = (u.status === 'active') ? "Active" : (u.status || "Inactive");
-          document.getElementById("planStatusText").style.color = (u.status === 'active') ? "#4caf50" : "#f44336";
-          if(u.language) { currentLang = u.language; localStorage.setItem("appLang", currentLang); applyLanguage(); }
+    const u = snap.val();
+    if (u) {
+      document.getElementById("planExpiryDate").innerText = u.expiry || "N/A";
+      const today = new Date(getTodayISO());
+      if (u.expiry) {
+        const expDate = new Date(u.expiry);
+        const diffDays = Math.ceil(Math.abs(expDate - today) / (1000 * 60 * 60 * 24));
+        document.getElementById("planDaysLeft").innerText = diffDays + " Days";
       }
+      document.getElementById("planStatusText").innerText = (u.status === 'active') ? "Active" : (u.status || "Inactive");
+      document.getElementById("planStatusText").style.color = (u.status === 'active') ? "#4caf50" : "#f44336";
+      if (u.language) { currentLang = u.language; localStorage.setItem("appLang", currentLang); applyLanguage(); }
+    }
   });
 
   if (dbListener) db.ref('restaurants/' + uid).off('value', dbListener);
-  dbListener = db.ref('restaurants/' + uid).on('value', (snap) => {
+  dbListener = db.ref('restaurants/' + uid).on('value', snap => {
     const data = snap.val();
     if (data) {
       settings = Object.assign({ name: "QR Restaurant & Hotel Pro", headerColor: "#e91e63", bgColor: "#fff5f8", tableCount: 10, businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang }, data.settings || {});
-      if(settings.language) { currentLang = settings.language; localStorage.setItem("appLang", currentLang); }
-      
-      if (Array.isArray(data.foods)) { foods = data.foods.filter(Boolean).map(normFood); } 
-      else if (data.foods && typeof data.foods === 'object') { foods = Object.values(data.foods).filter(Boolean).map(normFood); } 
-      else { foods = DEFAULT_FOODS; }
-      
+      if (settings.language) { currentLang = settings.language; localStorage.setItem("appLang", currentLang); }
+      if (Array.isArray(data.foods)) foods = data.foods.filter(Boolean).map(normFood);
+      else if (data.foods && typeof data.foods === 'object') foods = Object.values(data.foods).filter(Boolean).map(normFood);
+      else foods = DEFAULT_FOODS;
       const newOrders = data.orders ? Object.values(data.orders).filter(Boolean).reverse() : [];
       const newWaiterCalls = data.waiterCalls ? Object.values(data.waiterCalls).filter(Boolean) : [];
-      
+
       let lastAlertedOrderId = localStorage.getItem(`lastAlert_${currentRestaurantId}`) || "";
       const latestPending = newOrders.find(o => o.status === "Pending");
       if (latestPending && latestPending.id !== lastAlertedOrderId) {
-           triggerAlert('order', latestPending);
-           localStorage.setItem(`lastAlert_${currentRestaurantId}`, latestPending.id);
+        triggerAlert('order', latestPending);
+        localStorage.setItem(`lastAlert_${currentRestaurantId}`, latestPending.id);
       }
       let lastAlertedCallId = localStorage.getItem(`lastCall_${currentRestaurantId}`) || "";
       if (newWaiterCalls.length > 0) {
         const sortedCalls = [...newWaiterCalls].sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
         const latestCall = sortedCalls[0];
         if (latestCall && latestCall.id !== lastAlertedCallId) {
-           triggerAlert('call', latestCall);
-           localStorage.setItem(`lastCall_${currentRestaurantId}`, latestCall.id);
+          triggerAlert('call', latestCall);
+          localStorage.setItem(`lastCall_${currentRestaurantId}`, latestCall.id);
         }
       }
       orders = newOrders; waiterCalls = newWaiterCalls;
@@ -1054,22 +976,21 @@ function startOwnerDashboard(uid) {
       }
       toggleVoiceButtonVisibility(); applyDualView();
     } else {
-      settings = { name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", upi: "", whatsapp: "", prepTime: 15, businessType: "restaurant", gstRate: 0, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang };
+      settings = { name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", upi: "", whatsapp: "", prepTime: 15, businessType: "restaurant", gstRate: 0, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang, isActive: true };
       foods = DEFAULT_FOODS;
       db.ref('restaurants/' + uid).set({ settings, foods, orders: {}, waiterCalls: {} });
     }
   });
   initOwnerApp();
 }
-function getBusinessLabel() {
-    return settings.businessType === 'hotel' ? (currentLang === 'hi' ? 'रूम नंबर' : 'Room number') : (currentLang === 'hi' ? 'टेबल नंबर' : 'Table number');
-}
-function getWaiterTypeLabel(type) {
-    if (currentLang === 'en') return type;
-    if (type === 'Water') return 'पानी';
-    if (type === 'Bill') return 'बिल';
-    if (type === 'Waiter') return 'वेटर';
-    return type;
+
+function getBusinessLabel(){return settings.businessType === 'hotel' ? (currentLang === 'hi' ? 'रूम नंबर' : 'Room number') : (currentLang === 'hi' ? 'टेबल नंबर' : 'Table number');}
+function getWaiterTypeLabel(type){
+  if (currentLang === 'en') return type;
+  if (type === 'Water') return 'पानी';
+  if (type === 'Bill') return 'बिल';
+  if (type === 'Waiter') return 'वेटर';
+  return type;
 }
 function triggerAlert(type, data) {
   if (settings.alertMode === 'alarm' || settings.alertMode === 'both') playBeep(1000, 0.15, 0.5);
@@ -1077,44 +998,41 @@ function triggerAlert(type, data) {
     let text = ""; const label = getBusinessLabel();
     if (type === 'order') text = currentLang === 'hi' ? `${label} ${data.table} से नया ऑर्डर आया है` : `New order received from ${label.toLowerCase()} ${data.table}`;
     else { const tLabel = getWaiterTypeLabel(data.type); text = currentLang === 'hi' ? `${label} ${data.table} से ${tLabel} मंगाया गया है` : `${label} ${data.table} requested ${tLabel}`; }
-    speakText(text, settings.alertMode === 'voice'); 
+    speakText(text, settings.alertMode === 'voice');
   }
 }
-function toggleVoiceButtonVisibility() { document.getElementById("voiceToggleBtn").classList.toggle("hidden", settings.alertMode !== 'voice'); }
+function toggleVoiceButtonVisibility(){document.getElementById("voiceToggleBtn").classList.toggle("hidden", settings.alertMode !== 'voice');}
 let isVoiceActive = false;
 function toggleVoiceButton() {
-    const btn = document.getElementById("voiceToggleBtn");
-    if (!isVoiceActive) {
-        unlockAudio(); isVoiceActive = true; btn.innerHTML = "🔊"; btn.classList.remove("muted"); btn.classList.add("unmuted");
-        speakText(currentLang === 'hi' ? "आवाज़ चालू है" : "Voice alerts on", false);
-    } else {
-        isVoiceActive = false; btn.innerHTML = "🔇"; btn.classList.add("muted"); btn.classList.remove("unmuted"); stopVoiceLoop();
-    }
+  const btn = document.getElementById("voiceToggleBtn");
+  if (!isVoiceActive) {
+    unlockAudio(); isVoiceActive = true; btn.innerHTML = "🔊"; btn.classList.remove("muted"); btn.classList.add("unmuted");
+    speakText(currentLang === 'hi' ? "आवाज़ चालू है" : "Voice alerts on", false);
+  } else {
+    isVoiceActive = false; btn.innerHTML = "🔇"; btn.classList.add("muted"); btn.classList.remove("unmuted"); stopVoiceLoop();
+  }
 }
-function applyTheme() { document.documentElement.style.setProperty('--theme-header', settings.headerColor || "#e91e63"); document.documentElement.style.setProperty('--theme-bg', settings.bgColor || "#fff5f8"); }
-function updateBusinessLabels() { const isHotel = settings.businessType === 'hotel'; document.querySelectorAll('.lbl-business').forEach(el => { el.innerText = isHotel ? '🚪 Rooms' : '🪑 Tables'; }); }
-function saveBusinessType() { settings.businessType = document.getElementById("settingBusinessType").value; saveCloud("settings", settings); updateBusinessLabels(); renderTables(); showToast("✅ Business type changed!"); }
+function applyTheme(){document.documentElement.style.setProperty('--theme-header', settings.headerColor || "#e91e63");document.documentElement.style.setProperty('--theme-bg', settings.bgColor || "#fff5f8");}
+function updateBusinessLabels(){const isHotel=settings.businessType==='hotel';document.querySelectorAll('.lbl-business').forEach(el=>{el.innerText=isHotel?'🚪 Rooms':'🪑 Tables';});}
+function saveBusinessType(){settings.businessType=document.getElementById("settingBusinessType").value;saveCloud("settings",settings);updateBusinessLabels();renderTables();showToast("✅ Business type changed!");}
 function applyDualView() {
-    const container = document.getElementById("ownerTabContainer");
-    if (settings.dualView && window.innerWidth >= 900 && (document.getElementById("tabOrders").classList.contains("active") || document.getElementById("tabTables").classList.contains("active"))) {
-        container.classList.add("dual-active");
-        document.getElementById("ownerTabOrders").classList.remove("hidden");
-        document.getElementById("ownerTabTables").classList.remove("hidden");
-    } else {
-        container.classList.remove("dual-active");
-        if (document.getElementById("tabOrders").classList.contains("active")) {
-            document.getElementById("ownerTabOrders").classList.remove("hidden"); document.getElementById("ownerTabTables").classList.add("hidden");
-        } else if (document.getElementById("tabTables").classList.contains("active")) {
-            document.getElementById("ownerTabTables").classList.remove("hidden"); document.getElementById("ownerTabOrders").classList.add("hidden");
-        }
-    }
+  const container = document.getElementById("ownerTabContainer");
+  if (settings.dualView && window.innerWidth >= 900 && (document.getElementById("tabOrders").classList.contains("active") || document.getElementById("tabTables").classList.contains("active"))) {
+    container.classList.add("dual-active");
+    document.getElementById("ownerTabOrders").classList.remove("hidden");
+    document.getElementById("ownerTabTables").classList.remove("hidden");
+  } else {
+    container.classList.remove("dual-active");
+    if (document.getElementById("tabOrders").classList.contains("active")) { document.getElementById("ownerTabOrders").classList.remove("hidden"); document.getElementById("ownerTabTables").classList.add("hidden"); }
+    else if (document.getElementById("tabTables").classList.contains("active")) { document.getElementById("ownerTabTables").classList.remove("hidden"); document.getElementById("ownerTabOrders").classList.add("hidden"); }
+  }
 }
 function handleMenuLayoutChange(type) {
   if (type === '2' && document.getElementById("settingModernMenu").checked) document.getElementById("settingModernMenu3").checked = false;
   if (type === '3' && document.getElementById("settingModernMenu3").checked) document.getElementById("settingModernMenu").checked = false;
 }
 
-/* ================== ROUTING & CUSTOMER ================== */
+  /* ROUTING & CUSTOMER */
 window.onload = () => {
   applyLanguage();
   const urlParams = new URLSearchParams(location.search);
@@ -1122,7 +1040,7 @@ window.onload = () => {
   if (restParam) {
     tableNo = (urlParams.get('table') || "").trim();
     currentRestaurantId = restParam;
-    ["hubView","setupView","termsView","subscriptionView","ownerView","blockedView"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    ["hubView","setupView","termsView","subscriptionView","ownerView","blockedView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
     const splash = document.getElementById("splashScreen"), splashText = document.getElementById("splashText");
     const isSplashShown = sessionStorage.getItem('splashShown');
     if (!isSplashShown) splash.style.display = "flex";
@@ -1130,43 +1048,61 @@ window.onload = () => {
     const hideSplashAndShowMenu = () => {
       if (settingsLoaded && foodsLoaded) {
         if (!isSplashShown) {
-            setTimeout(() => { splash.style.display = "none"; document.getElementById("customerView").classList.remove("hidden"); sessionStorage.setItem('splashShown', 'true'); }, 2000); 
+          setTimeout(() => { splash.style.display = "none"; document.getElementById("customerView").classList.remove("hidden"); sessionStorage.setItem('splashShown', 'true'); }, 2000);
         } else { splash.style.display = "none"; document.getElementById("customerView").classList.remove("hidden"); }
       }
     };
     db.ref('restaurants/' + currentRestaurantId + '/settings').once('value').then(snap => {
       if (!snap.exists()) {
-          splash.style.display = "none"; document.getElementById("customerView").classList.remove("hidden");
-          document.getElementById("displayName").innerText = "Restaurant";
-          document.getElementById("foodMenu").innerHTML = "<h3 style='text-align:center;color:#f44336;margin-top:50px;'>Restaurant Not Found!</h3><p style='text-align:center;'>The QR code is invalid or removed.</p>";
-          document.querySelector('.search-box').style.display = 'none';
-          document.querySelectorAll('.tabs').forEach(t => t.style.display = 'none');
-          document.getElementById("needSection").style.display = 'none';
-          return;
+        splash.style.display = "none"; document.getElementById("customerView").classList.remove("hidden");
+        document.getElementById("displayName").innerText = "Restaurant";
+        document.getElementById("foodMenu").innerHTML = "<h3 style='text-align:center;color:#f44336;margin-top:50px;'>Restaurant Not Found!</h3><p style='text-align:center;'>The QR code is invalid or removed.</p>";
+        document.querySelector('.search-box').style.display = 'none';
+        document.querySelectorAll('.tabs').forEach(t => t.style.display = 'none');
+        document.getElementById("needSection").style.display = 'none';
+        return;
       }
-      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, modernMenu3: false, welcomeAnimation: 'fade-zoom', language: 'hi' }, snap.val() || {});
-      if(settings.language) { currentLang = settings.language; localStorage.setItem("appLang", currentLang); }
+      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, modernMenu3: false, welcomeAnimation: 'fade-zoom', language: 'hi', isActive: true }, snap.val() || {});
+      if(settings.language){currentLang=settings.language;localStorage.setItem("appLang",currentLang);}
       applyTheme(); updateBusinessLabels(); updateHeader(); applyLanguage();
       splashText.innerText = settings.name;
       splashText.className = `anim-${settings.welcomeAnimation || 'fade-zoom'}`;
       settingsLoaded = true; hideSplashAndShowMenu();
+
+      // Check active/expired/blocked
+      const checkRestaurantClosed = (s) => {
+        const expired = s.publicExpiry && s.publicExpiry < getTodayISO();
+        if (s.isActive === false || expired) {
+          document.getElementById("foodMenu").innerHTML = "<h3 style='text-align:center;color:#f44336;margin-top:50px;'>Restaurant Temporarily Closed</h3><p style='text-align:center;'>This restaurant is currently unavailable for online ordering.</p>";
+          document.querySelector('.search-box').style.display = 'none';
+          document.querySelectorAll('.tabs').forEach(t => t.style.display = 'none');
+          document.getElementById("needSection").style.display = 'none';
+          document.getElementById("floatingOrderBtn").style.display = 'none';
+          return true;
+        }
+        return false;
+      };
+      const closed = checkRestaurantClosed(settings);
+      if (!closed) renderMenu();
+
       db.ref('restaurants/' + currentRestaurantId + '/settings').on('value', snap => {
-         settings = Object.assign(settings, snap.val() || {});
-         if(settings.language && settings.language !== currentLang) { currentLang = settings.language; localStorage.setItem("appLang", currentLang); applyLanguage(); }
-         applyTheme(); updateHeader(); renderMenu();
+        settings = Object.assign(settings, snap.val() || {});
+        if(settings.language && settings.language !== currentLang){currentLang=settings.language;localStorage.setItem("appLang",currentLang);applyLanguage();}
+        applyTheme(); updateHeader();
+        if (!checkRestaurantClosed(settings)) renderMenu();
       });
     });
     db.ref('restaurants/' + currentRestaurantId + '/foods').once('value').then(snap => {
       const val = snap.val();
-      if (Array.isArray(val)) { foods = val.filter(Boolean).map(normFood); } 
-      else if (val && typeof val === 'object') { foods = Object.values(val).filter(Boolean).map(normFood); } 
-      else { foods = DEFAULT_FOODS; }
+      if (Array.isArray(val)) foods = val.filter(Boolean).map(normFood);
+      else if (val && typeof val === 'object') foods = Object.values(val).filter(Boolean).map(normFood);
+      else foods = DEFAULT_FOODS;
       foodsLoaded = true; hideSplashAndShowMenu(); renderMenu();
       db.ref('restaurants/' + currentRestaurantId + '/foods').on('value', snap => {
         const v = snap.val();
-        if (Array.isArray(v)) { foods = v.filter(Boolean).map(normFood); } 
-        else if (v && typeof v === 'object') { foods = Object.values(v).filter(Boolean).map(normFood); } 
-        else { foods = DEFAULT_FOODS; }
+        if (Array.isArray(v)) foods = v.filter(Boolean).map(normFood);
+        else if (v && typeof v === 'object') foods = Object.values(v).filter(Boolean).map(normFood);
+        else foods = DEFAULT_FOODS;
         renderMenu();
       });
     });
@@ -1184,20 +1120,21 @@ window.onload = () => {
     initCustomerApp();
   }
 };
+
 function showPopup(type) {
   const popup = document.getElementById("statusPopup"), icon = document.getElementById("popupIcon"), text = document.getElementById("popupText");
   const dict = translations[currentLang] || translations.hi;
-  if (type === 'accept') { icon.className = "popup-icon accept"; icon.innerText = "✅"; text.innerText = dict.accept_msg; text.style.color = "#4caf50"; } 
+  if (type === 'accept') { icon.className = "popup-icon accept"; icon.innerText = "✅"; text.innerText = dict.accept_msg; text.style.color = "#4caf50"; }
   else { icon.className = "popup-icon reject"; icon.innerText = "❌"; text.innerText = dict.reject_msg; text.style.color = "#f44336"; }
   popup.classList.add("show"); setTimeout(() => popup.classList.remove("show"), 3500);
 }
-function initCustomerApp() { updateHeader(); renderMenu(); }
-function updateHeader() {
+function initCustomerApp(){updateHeader();renderMenu();}
+function updateHeader(){
   document.getElementById("displayName").innerText = settings.name || "QR Restaurant & Hotel Pro";
   const logoImg = document.getElementById("displayLogo");
   if (settings.logo) { logoImg.src = settings.logo; logoImg.style.display = "block"; } else logoImg.style.display = "none";
 }
-function ensureTable() {
+function ensureTable(){
   if (tableNo) return true;
   const label = settings.businessType === 'hotel' ? 'रूम नंबर' : 'टेबल नंबर';
   const t = (prompt(`अपना ${label} लिखें:`) || "").trim();
@@ -1210,11 +1147,9 @@ function renderMenu() {
   if (settings.modernMenu3) menuEl.className = "menu modern-menu-3";
   else if (settings.modernMenu) menuEl.className = "menu modern-menu";
   else menuEl.className = "menu";
-  
   const cats = ["All", ...new Set(foods.map(f => f.category || "Other"))];
   document.getElementById("categoryTabs").innerHTML = cats.map(c => `<button class="${currentCategory === c ? 'active' : ''}" onclick="setCategory('${escapeHTML(c)}')">${escapeHTML(c)}</button>`).join("");
   const searchTxt = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-// Sort by sortOrder (no numbers shown)
   const sortedFoods = [...foods].sort((a,b) => (Number(a.sortOrder)||9999) - (Number(b.sortOrder)||9999));
   let html = "";
   sortedFoods.forEach(food => {
@@ -1236,10 +1171,7 @@ function renderMenu() {
       ${famousBadge}
       <img src="${escapeHTML(food.image)}" onerror="this.src='https://placehold.co/100x100?text=Food'">
       <div class="food-info">
-        <div>
-          <h3>${escapeHTML(food.name)} <span class="badge ${vegClass}">${food.veg === 'nonveg' ? 'NON-VEG' : 'VEG'}</span></h3>
-          <div class="price">${priceHtml}</div>
-        </div>
+        <div><h3>${escapeHTML(food.name)} <span class="badge ${vegClass}">${food.veg === 'nonveg' ? 'NON-VEG' : 'VEG'}</span></h3><div class="price">${priceHtml}</div></div>
         <div>${actionHtml}</div>
       </div>
     </div>`;
@@ -1255,23 +1187,23 @@ function changeQty(id, amount) {
   if (cart[id].qty <= 0) delete cart[id];
   renderMenu();
 }
-function setCategory(cat) { currentCategory = cat; renderMenu(); }
-function setVegFilter(v) {
+function setCategory(cat){currentCategory=cat;renderMenu();}
+function setVegFilter(v){
   currentVegFilter = v;
-  ["filterAll", "filterVeg", "filterNonveg"].forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove("active"); });
-  if (v === "all") document.getElementById("filterAll").classList.add("active");
-  if (v === "veg") document.getElementById("filterVeg").classList.add("active");
-  if (v === "nonveg") document.getElementById("filterNonveg").classList.add("active");
+  ["filterAll","filterVeg","filterNonveg"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove("active");});
+  if(v==="all")document.getElementById("filterAll").classList.add("active");
+  if(v==="veg")document.getElementById("filterVeg").classList.add("active");
+  if(v==="nonveg")document.getElementById("filterNonveg").classList.add("active");
   renderMenu();
 }
-function calculateSubtotal() { let total = 0; foods.forEach(f => { if (cart[f.id]) total += f.price * cart[f.id].qty; }); return round2(total); }
-function calculateGst() { const sub = calculateSubtotal(); const rate = Number(settings.gstRate) || 0; return round2((sub * rate) / 100); }
-function calculateTotal() { return round2(calculateSubtotal() + calculateGst()); }
-function calculateSaved() { let saved = 0; foods.forEach(f => { if (cart[f.id]) saved += (f.mrp - f.price) * cart[f.id].qty; }); return round2(saved); }
-function updateCartUI() {
-  const count = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+function calculateSubtotal(){let total=0;foods.forEach(f=>{if(cart[f.id])total+=f.price*cart[f.id].qty;});return round2(total);}
+function calculateGst(){const sub=calculateSubtotal();const rate=Number(settings.gstRate)||0;return round2((sub*rate)/100);}
+function calculateTotal(){return round2(calculateSubtotal()+calculateGst());}
+function calculateSaved(){let saved=0;foods.forEach(f=>{if(cart[f.id])saved+=(f.mrp-f.price)*cart[f.id].qty;});return round2(saved);}
+function updateCartUI(){
+  const count = Object.values(cart).reduce((s,i)=>s+i.qty,0);
   const floatBtn = document.getElementById("floatingOrderBtn");
-  if (count > 0) { floatBtn.style.display = "flex"; document.getElementById("floatCartCount").innerText = count; document.getElementById("floatCartTotal").innerText = fmt(calculateTotal()); } 
+  if (count > 0) { floatBtn.style.display = "flex"; document.getElementById("floatCartCount").innerText = count; document.getElementById("floatCartTotal").innerText = fmt(calculateTotal()); }
   else floatBtn.style.display = "none";
 }
 function openCart() {
@@ -1281,10 +1213,9 @@ function openCart() {
     html += `<div class="item"><div class="row"><div><b>${escapeHTML(f.name)}</b> × ${cart[f.id].qty}</div><div style="color:#d81b60;font-weight:bold">₹${fmt(f.price * cart[f.id].qty)}</div></div><div style="margin-top:8px"><button class="small sec" onclick="changeQty(${f.id},-1);openCart()">−</button> <button class="small" onclick="changeQty(${f.id},1);openCart()">+</button></div></div>`;
   });
   document.getElementById("cartItems").innerHTML = hasItems ? html : '<p style="text-align:center;padding:20px;color:#777">Cart empty.</p>';
-  const sub = calculateSubtotal(), gst = calculateGst();
-  document.getElementById("cartSubtotal").innerText = "₹" + fmt(sub);
-  document.getElementById("cartGst").innerText = "₹" + fmt(gst);
-  document.getElementById("gstRow").style.display = gst > 0 ? "flex" : "none";
+  document.getElementById("cartSubtotal").innerText = "₹" + fmt(calculateSubtotal());
+  document.getElementById("cartGst").innerText = "₹" + fmt(calculateGst());
+  document.getElementById("gstRow").style.display = calculateGst() > 0 ? "flex" : "none";
   document.getElementById("cartTotal").innerText = fmt(calculateTotal());
   const saved = calculateSaved();
   document.getElementById("cartSave").innerText = saved > 0 ? `🎉 आपने ₹${fmt(saved)} बचाए` : "";
@@ -1292,14 +1223,15 @@ function openCart() {
 }
 function placeOrder() {
   const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
   if (!name) return alert("Enter Name");
   if (!Object.keys(cart).length) return alert("Select food first");
   if (!ensureTable()) return;
-  const id = "ORD" + Date.now().toString(36).toUpperCase();
+  const id = "ORD" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*90+10);
   const items = [];
-  foods.forEach(f => { if (cart[f.id]) items.push({ name: f.name, qty: cart[f.id].qty, price: f.price, mrp: f.mrp, total: round2(f.price * cart[f.id].qty) }); });
+  foods.forEach(f => { if (cart[f.id]) items.push({ foodId: f.id, name: f.name, qty: cart[f.id].qty, price: f.price, mrp: f.mrp, total: round2(f.price * cart[f.id].qty) }); });
   const order = {
-    id, name, table: tableNo, payment: document.getElementById("paymentMethod").value,
+    id, name, phone, table: tableNo, payment: document.getElementById("paymentMethod").value,
     instruction: document.getElementById("customerInstructions").value.trim(), items,
     subtotal: calculateSubtotal(), gstRate: Number(settings.gstRate) || 0, gstAmount: calculateGst(),
     total: calculateTotal(), saved: calculateSaved(), discount: 0, status: "Pending",
@@ -1308,7 +1240,6 @@ function placeOrder() {
   db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).set(order).then(() => {
     localStorage.setItem(`activeOrder_${currentRestaurantId}`, id);
     lastOrderStatus = "Pending";
-    db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).off();
     db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).on('value', snap => {
       const o = snap.val();
       if (o) {
@@ -1337,8 +1268,8 @@ function callWaiter(type) {
   const key = `callTime_${currentRestaurantId}_${tableNo}_${type}`;
   const last = Number(localStorage.getItem(key) || 0);
   if (Date.now() - last < 60000) return alert("Please wait a minute.");
-  const callId = "W" + Date.now();
-  db.ref('restaurants/' + currentRestaurantId + '/waiterCalls/' + callId).set({ id: callId, table: tableNo, type: type, time: new Date().toLocaleTimeString("en-IN"), timestamp: Date.now() }).then(() => {
+  const callId = "W" + Date.now() + Math.floor(Math.random()*90+10);
+  db.ref('restaurants/' + currentRestaurantId + '/waiterCalls/' + callId).set({ id: callId, table: tableNo, type, time: new Date().toLocaleTimeString("en-IN"), timestamp: Date.now() }).then(() => {
     localStorage.setItem(key, String(Date.now()));
     alert(`✅ Request (${type}) sent!`);
   });
@@ -1350,7 +1281,7 @@ function closePanel(id) {
     if (trackOrderRef && trackOrderCb) { trackOrderRef.off('value', trackOrderCb); trackOrderRef = null; trackOrderCb = null; }
   }
 }
-function getActiveOrderLocal() { const activeId = localStorage.getItem(`activeOrder_${currentRestaurantId}`); return activeId ? orders.find(o => o.id === activeId) : null; }
+function getActiveOrderLocal(){const activeId=localStorage.getItem(`activeOrder_${currentRestaurantId}`);return activeId?orders.find(o=>o.id===activeId):null;}
 function checkActiveOrder(order) {
   const activeId = localStorage.getItem(`activeOrder_${currentRestaurantId}`);
   const banner = document.getElementById("trackBanner");
@@ -1408,25 +1339,26 @@ function updateTrackingUI(order) {
     } else { pBar.style.width = "35%"; tText.innerText = `${prepMins}:00`; }
   } else { pBar.style.width = "100%"; pBar.style.background = "#4caf50"; tText.innerText = "Done!"; sText.innerText = `✅ ${order.status}`; sText.style.color = "#4caf50"; }
 }
-/* ================== OWNER APP & AUDIO ================== */
+
+/* OWNER APP & AUDIO */
 let audioCtx = null, alarmTimer = null, waiterAlarmTimer = null, voiceLoopTimer = null;
-function unlockAudio() { 
-    try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} 
-    const h = document.getElementById("soundHint"); if (h) h.classList.add("hidden");
-    if (settings.alertMode === 'voice' && !isVoiceActive) {
-        isVoiceActive = true; const btn = document.getElementById("voiceToggleBtn");
-        if (btn) { btn.innerHTML = "🔊"; btn.classList.remove("muted"); btn.classList.add("unmuted"); }
-    }
+function unlockAudio() {
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
+  const h = document.getElementById("soundHint"); if (h) h.classList.add("hidden");
+  if (settings.alertMode === 'voice' && !isVoiceActive) {
+    isVoiceActive = true; const btn = document.getElementById("voiceToggleBtn");
+    if (btn) { btn.innerHTML = "🔊"; btn.classList.remove("muted"); btn.classList.add("unmuted"); }
+  }
 }
-["click", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
-function playBeep(f, d, v) { try { if (!audioCtx) return; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination); o.frequency.value = f; g.gain.setValueAtTime(v, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d); o.start(); o.stop(audioCtx.currentTime + d); } catch (e) {} }
-function startAlarm() { if (alarmTimer) return; const ring = () => { playBeep(950, 0.3, 0.5); setTimeout(() => playBeep(1400, 0.3, 0.5), 400); }; ring(); alarmTimer = setInterval(ring, 2000); document.getElementById("alarmBox").classList.add("active"); }
-function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = null; document.getElementById("alarmBox").classList.remove("active"); }
-function startWaiterAlarm() { if (waiterAlarmTimer) return; const ring = () => { playBeep(600, 0.15, 0.5); setTimeout(() => playBeep(800, 0.15, 0.5), 200); }; ring(); waiterAlarmTimer = setInterval(ring, 3000); }
-function stopWaiterAlarm() { if (waiterAlarmTimer) clearInterval(waiterAlarmTimer); waiterAlarmTimer = null; }
+["click","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function playBeep(f,d,v){try{if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+function startAlarm(){if(alarmTimer)return;const ring=()=>{playBeep(950,.3,.5);setTimeout(()=>playBeep(1400,.3,.5),400);};ring();alarmTimer=setInterval(ring,2000);document.getElementById("alarmBox").classList.add("active");}
+function stopAlarm(){if(alarmTimer)clearInterval(alarmTimer);alarmTimer=null;document.getElementById("alarmBox").classList.remove("active");}
+function startWaiterAlarm(){if(waiterAlarmTimer)return;const ring=()=>{playBeep(600,.15,.5);setTimeout(()=>playBeep(800,.15,.5),200);};ring();waiterAlarmTimer=setInterval(ring,3000);}
+function stopWaiterAlarm(){if(waiterAlarmTimer)clearInterval(waiterAlarmTimer);waiterAlarmTimer=null;}
 function speakText(text, loop = false) {
   if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel(); 
+  window.speechSynthesis.cancel();
   if (voiceLoopTimer) { clearInterval(voiceLoopTimer); voiceLoopTimer = null; }
   const langCode = currentLang === 'hi' ? 'hi-IN' : 'en-US';
   const doSpeak = () => {
@@ -1439,75 +1371,72 @@ function speakText(text, loop = false) {
   setTimeout(doSpeak, 150);
   if (loop) { voiceLoopTimer = setInterval(() => { window.speechSynthesis.cancel(); setTimeout(doSpeak, 150); }, 6000); }
 }
-function stopVoiceLoop() { if (voiceLoopTimer) clearInterval(voiceLoopTimer); voiceLoopTimer = null; window.speechSynthesis.cancel(); }
+function stopVoiceLoop(){if(voiceLoopTimer)clearInterval(voiceLoopTimer);voiceLoopTimer=null;window.speechSynthesis.cancel();}
 let wakeLock = null;
-async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
-function initOwnerApp() {
+async function requestWakeLock(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+function initOwnerApp(){
   requestWakeLock(); switchOwnerTab('orders'); renderSettingsForm();
-  setTimeout(() => { if (!audioCtx || audioCtx.state !== "running") document.getElementById("soundHint").classList.remove("hidden"); }, 400);
-  if(tableTimerInterval) clearInterval(tableTimerInterval);
-  tableTimerInterval = setInterval(updateTableTimers, 60000); 
+  setTimeout(()=>{if(!audioCtx||audioCtx.state!=="running")document.getElementById("soundHint").classList.remove("hidden");},400);
+  if(tableTimerInterval)clearInterval(tableTimerInterval);
+  tableTimerInterval=setInterval(updateTableTimers,60000);
 }
 function switchOwnerTab(tab) {
-  ["Orders", "Tables", "Settings", "Qr", "Sales"].forEach(t => { const btn = document.getElementById("tab" + t); if(btn) btn.classList.remove("active"); });
+  ["Orders","Tables","Settings","Qr","Sales"].forEach(t=>{const btn=document.getElementById("tab"+t);if(btn)btn.classList.remove("active");});
   const cap = tab.charAt(0).toUpperCase() + tab.slice(1);
   const activeBtn = document.getElementById("tab" + cap); if(activeBtn) activeBtn.classList.add("active");
   if (tab === 'orders' || tab === 'tables') {
-      ["ownerTabSettings","ownerTabQr","ownerTabSales"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById("ownerTabContainer").classList.remove("hidden");
-      applyDualView();
-      if (tab === "orders") { renderOwnerOrders(); renderWaiterCalls(); }
-      if (tab === "tables") { renderTables(); updateTableTimers(); }
+    ["ownerTabSettings","ownerTabQr","ownerTabSales"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+    document.getElementById("ownerTabContainer").classList.remove("hidden");
+    applyDualView();
+    if (tab === "orders") { renderOwnerOrders(); renderWaiterCalls(); }
+    if (tab === "tables") { renderTables(); updateTableTimers(); }
   } else {
-      document.getElementById("ownerTabContainer").classList.add("hidden");
-      ["ownerTabSettings","ownerTabQr","ownerTabSales"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== 'ownerTab' + cap));
-      if (tab === "settings") renderSettingsForm();
-      if (tab === "sales") renderSalesData();
+    document.getElementById("ownerTabContainer").classList.add("hidden");
+    ["ownerTabSettings","ownerTabQr","ownerTabSales"].forEach(id=>document.getElementById(id).classList.toggle("hidden", id !== 'ownerTab' + cap));
+    if (tab === "settings") renderSettingsForm();
+    if (tab === "sales") renderSalesData();
   }
 }
-let adminOpen = false, headTaps = 0, headTimer = null;
-function headerTap() { headTaps++; clearTimeout(headTimer); headTimer = setTimeout(() => headTaps = 0, 2000); if (headTaps >= 3) { headTaps = 0; toggleAdminTabs(); } }
-function toggleAdminTabs() {
-  adminOpen = !adminOpen; document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !adminOpen));
-  if (!adminOpen) { const onHiddenTab = ["Settings", "Qr", "Sales"].some(t => !document.getElementById("ownerTab" + t).classList.contains("hidden")); if (onHiddenTab) switchOwnerTab("orders"); }
+let adminOpen=false, headTaps=0, headTimer=null;
+function headerTap(){headTaps++;clearTimeout(headTimer);headTimer=setTimeout(()=>headTaps=0,2000);if(headTaps>=3){headTaps=0;toggleAdminTabs();}}
+function toggleAdminTabs(){
+  adminOpen=!adminOpen;document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!adminOpen));
+  if(!adminOpen){const onHiddenTab=["Settings","Qr","Sales"].some(t=>!document.getElementById("ownerTab"+t).classList.contains("hidden"));if(onHiddenTab)switchOwnerTab("orders");}
 }
-function viewAsCustomer() {
-  isTestingAsCustomer = true; tableNo = "Test Table";
+function viewAsCustomer(){
+  isTestingAsCustomer=true;tableNo="Test Table";
   document.getElementById("ownerView").classList.add("hidden");
   document.getElementById("customerView").classList.remove("hidden");
   document.getElementById("floatingBackBtn").classList.remove("hidden");
   updateHeader(); renderMenu();
 }
-function returnToOwnerView() {
-  isTestingAsCustomer = false; tableNo = "";
+function returnToOwnerView(){
+  isTestingAsCustomer=false;tableNo="";
   document.getElementById("customerView").classList.add("hidden");
   document.getElementById("floatingBackBtn").classList.add("hidden");
   document.getElementById("ownerView").classList.remove("hidden");
   renderOwnerOrders(); renderTables();
 }
 let openTableKey = null;
-function tableActiveOrders(key) { return orders.filter(o => String(o.table).trim() === key && o.status !== "Paid" && o.status !== "Cancelled"); }
-function tableState(key) { const act = tableActiveOrders(key); if (!act.length) return "free"; return "busy"; }
-function tableHasCall(key) { return waiterCalls.some(c => String(c.table).trim() === key); }
-function saveTableCount() { const n = Number(document.getElementById("tableQty").value); if (!(n >= 1 && n <= 100)) return; settings.tableCount = Math.floor(n); saveCloud("settings", settings); renderTables(); }
-function getTableMinutes(key) {
-  const act = tableActiveOrders(key); if (!act.length) return 0;
-  let earliest = Date.now();
-  act.forEach(o => { let t = o.timestamp || new Date(o.date).getTime(); if(isNaN(t)) t = Date.now(); if(t < earliest) earliest = t; });
-  return Math.max(0, Math.floor((Date.now() - earliest) / 60000));
+function tableActiveOrders(key){return orders.filter(o=>String(o.table).trim()===key&&o.status!=="Paid"&&o.status!=="Cancelled");}
+function tableState(key){const act=tableActiveOrders(key);if(!act.length)return "free";return "busy";}
+function tableHasCall(key){return waiterCalls.some(c=>String(c.table).trim()===key);}
+function saveTableCount(){const n=Number(document.getElementById("tableQty").value);if(!(n>=1&&n<=100))return;settings.tableCount=Math.floor(n);saveCloud("settings",settings);renderTables();}
+function getTableMinutes(key){
+  const act=tableActiveOrders(key);if(!act.length)return 0;
+  let earliest=Date.now();
+  act.forEach(o=>{let t=o.timestamp||new Date(o.date).getTime();if(isNaN(t))t=Date.now();if(t<earliest)earliest=t;});
+  return Math.max(0,Math.floor((Date.now()-earliest)/60000));
 }
-function getTableTime(key) {
-  const mins = getTableMinutes(key);
-  if (mins < 1) return "Just Now"; if (mins < 60) return mins + " Mins"; return Math.floor(mins/60) + "h " + (mins%60) + "m";
-}
+function getTableTime(key){const mins=getTableMinutes(key);if(mins<1)return "Just Now";if(mins<60)return mins+" Mins";return Math.floor(mins/60)+"h "+(mins%60)+"m";}
 function renderTables() {
   const circles = document.getElementById("tableCircles"); if (!circles) return;
   const n = Number(settings.tableCount) || 10;
-  const mk = (key, label) => { 
+  const mk = (key, label) => {
     const st = tableState(key), mins = getTableMinutes(key);
     const isWarning = mins >= 30 ? 'warning' : '';
     const timerStr = st !== "free" ? `<div class="timer">${getTableTime(key)}</div>` : "";
-    return `<div class="table-circle ${st} ${isWarning}" data-k="${escapeHTML(key)}" onclick="openTable(this.dataset.k)">${escapeHTML(label)}${tableHasCall(key) ? '<span class="bell">🔔</span>' : ""}${timerStr}</div>`; 
+    return `<div class="table-circle ${st} ${isWarning}" data-k="${escapeHTML(key)}" onclick="openTable(this.dataset.k)">${escapeHTML(label)}${tableHasCall(key) ? '<span class="bell">🔔</span>' : ""}${timerStr}</div>`;
   };
   let html = "", booked = 0;
   for (let i = 1; i <= n; i++) { const key = String(i); if (tableState(key) !== "free") booked++; html += mk(key, key); }
@@ -1517,16 +1446,16 @@ function renderTables() {
   document.getElementById("tablesAlert").innerHTML = pending.map(o => `<div class="tbl-alert"><div>🔔 <b>${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))}</b> — ${escapeHTML(o.name)} — ₹${fmt(o.total)}</div><button class="green small" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button></div>`).join("");
   if (openTableKey !== null) renderTableModal();
 }
-function updateTableTimers() {
-  document.querySelectorAll(".table-circle").forEach(el => {
-    const key = el.dataset.k, timerDiv = el.querySelector(".timer"), mins = getTableMinutes(key);
-    if (mins >= 30 && tableState(key) !== "free") el.classList.add("warning"); else el.classList.remove("warning");
-    if (timerDiv) timerDiv.innerText = getTableTime(key);
-    else if (tableState(key) !== "free") { const newDiv = document.createElement("div"); newDiv.className = "timer"; newDiv.innerText = getTableTime(key); el.appendChild(newDiv); }
+function updateTableTimers(){
+  document.querySelectorAll(".table-circle").forEach(el=>{
+    const key=el.dataset.k,timerDiv=el.querySelector(".timer"),mins=getTableMinutes(key);
+    if(mins>=30&&tableState(key)!=="free")el.classList.add("warning");else el.classList.remove("warning");
+    if(timerDiv)timerDiv.innerText=getTableTime(key);
+    else if(tableState(key)!=="free"){const newDiv=document.createElement("div");newDiv.className="timer";newDiv.innerText=getTableTime(key);el.appendChild(newDiv);}
   });
 }
-function openTable(k) { openTableKey = k; document.getElementById("tableModal").classList.remove("hidden"); renderTableModal(); }
-function closeTable() { openTableKey = null; document.getElementById("tableModal").classList.add("hidden"); }
+function openTable(k){openTableKey=k;document.getElementById("tableModal").classList.remove("hidden");renderTableModal();}
+function closeTable(){openTableKey=null;document.getElementById("tableModal").classList.add("hidden");}
 function renderTableModal() {
   const k = openTableKey, act = tableActiveOrders(k), calls = waiterCalls.filter(c => String(c.table).trim() === k);
   const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
@@ -1535,16 +1464,16 @@ function renderTableModal() {
   act.forEach(o => {
     const isPending = o.status === "Pending";
     let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
-    html += `<div class="item" style="border-left:5px solid ${isPending ? "#f44336" : "#ff9800"}"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:${isPending ? "#f44336" : "#ff9800"}">${escapeHTML(o.status)}</span></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${escapeHTML(o.date || "")}</div><div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div><div style="margin-top:8px"><b>Total: ₹${fmt(o.total)}</b> (${paymentText})</div>${reviewBtnHtml(o)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${isPending ? `<button class="green" style="flex:1" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1" onclick="rejectOrder('${o.id}')">❌ REJECT</button>` : `<select style="flex:1;margin:0;padding:8px" onchange="changeOrderStatus('${o.id}',this.value)">${["Accepted", "Preparing", "Ready", "Served"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Paid')">💵 Paid</button>`}<button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill</button></div></div>`;
+    html += `<div class="item" style="border-left:5px solid ${isPending ? "#f44336" : "#ff9800"}"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:${isPending ? "#f44336" : "#ff9800"}">${escapeHTML(o.status)}</span></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${escapeHTML(o.date || "")}</div><div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div><div style="margin-top:8px"><b>Total: ₹${fmt(o.total)}</b> (${paymentText})</div>${reviewBtnHtml(o)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${isPending ? `<button class="green" style="flex:1" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1" onclick="rejectOrder('${o.id}')">❌ REJECT</button>` : `<select style="flex:1;margin:0;padding:8px" onchange="changeOrderStatus('${o.id}',this.value)">${["Accepted","Preparing","Ready","Served"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Paid')">💵 Paid</button>`}<button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill</button><button class="green small" onclick="sendWhatsAppBill('${o.id}')">📲 WhatsApp Bill</button></div></div>`;
   });
   calls.forEach(c => { html += `<div class="waiter-item"><div><b>🔔 ${escapeHTML(c.type)}</b> requested<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`; });
   document.getElementById("tableModalBody").innerHTML = html;
 }
-function itemsText(o) { return (o.items || []).map(x => '• ' + escapeHTML(x.name) + " × " + x.qty + " (₹" + fmt(x.price) + ")").join("<br>"); }
-function reviewBtnHtml(o) {
-  if (!settings.reviewOn) return "";
-  if (o.reviewApproved) return `<div style="margin-top:8px;color:#2e7d32;font-weight:bold;font-size:13px">⭐ Review Discount Applied (-₹${fmt(o.discount)})</div>`;
-  if (o.reviewClaimed) return `<div style="margin-top:8px;background:#fff8e1;padding:8px;border-radius:6px;font-size:13px">⭐ Customer claimed review<br><button class="green small" style="margin-top:6px" onclick="approveReview('${o.id}')">✅ Approve ${fmt(settings.reviewPct)}% Off</button></div>`;
+function itemsText(o){return (o.items||[]).map(x=>'• '+escapeHTML(x.name)+" × "+x.qty+" (₹"+fmt(x.price)+")").join("<br>");}
+function reviewBtnHtml(o){
+  if(!settings.reviewOn)return "";
+  if(o.reviewApproved)return `<div style="margin-top:8px;color:#2e7d32;font-weight:bold;font-size:13px">⭐ Review Discount Applied (-₹${fmt(o.discount)})</div>`;
+  if(o.reviewClaimed)return `<div style="margin-top:8px;background:#fff8e1;padding:8px;border-radius:6px;font-size:13px">⭐ Customer claimed review<br><button class="green small" style="margin-top:6px" onclick="approveReview('${o.id}')">✅ Approve ${fmt(settings.reviewPct)}% Off</button></div>`;
   return "";
 }
 function renderOwnerOrders() {
@@ -1558,7 +1487,7 @@ function renderOwnerOrders() {
   document.getElementById("ownerPastOrders").innerHTML = past.length
     ? past.slice(0, 30).map(o => {
       let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
-      return `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)} (${paymentText})</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending", "Accepted", "Preparing", "Ready", "Served", "Paid", "Cancelled"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button></div>`;
+      return `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)} (${paymentText})</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending","Accepted","Preparing","Ready","Served","Paid","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><div style="display:flex;gap:6px;margin-top:6px"><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button><button class="green small" onclick="sendWhatsAppBill('${o.id}')">📲 WhatsApp Bill</button></div></div>`;
     }).join("")
     : '<p style="text-align:center;color:#777;font-size:14px">No past orders.</p>';
   const pendingCount = pending.length; if (pendingCount > 0) { if(settings.alertMode !== 'voice') startAlarm(); } else { stopAlarm(); stopVoiceLoop(); }
@@ -1569,21 +1498,38 @@ function renderWaiterCalls() {
   const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); stopVoiceLoop(); renderTables(); return; }
   box.classList.remove("hidden");
   document.getElementById("waiterList").innerHTML = waiterCalls.map(c => `<div class="waiter-item"><div><b style="color:#d84315">${settings.businessType === 'hotel' ? 'Room' : 'Table'}: ${escapeHTML(String(c.table))}</b><br><b>${escapeHTML(c.type)}</b> requested.<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`).join("");
-  if(settings.alertMode !== 'voice') startWaiterAlarm(); 
+  if(settings.alertMode !== 'voice') startWaiterAlarm();
   renderTables();
-  }
-  function clearWaiterCall(id) { db.ref('restaurants/' + currentRestaurantId + '/waiterCalls/' + id).remove(); stopVoiceLoop(); }
-function acceptOrder(id) { db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ status: "Accepted", acceptedAt: Date.now() }); stopVoiceLoop(); }
-function rejectOrder(id) { if (!confirm("Cancel order?")) return; db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ status: "Cancelled" }); stopVoiceLoop(); }
-function changeOrderStatus(id, status) { const updates = { status }; if (status === "Accepted") updates.acceptedAt = Date.now(); db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update(updates); if (status === "Paid") { showToast("✅ Paid — Added to Sales"); stopVoiceLoop(); } }
-function approveReview(id) {
-  const pct = Number(settings.reviewPct) || 0; if (pct <= 0) return alert("Set Review Discount % in Settings first.");
-  const o = orders.find(x => x.id === id); if (!o || o.reviewApproved) return;
-  const base = o.subtotal != null ? Number(o.subtotal) : Number(o.total); const d = round2(base * pct / 100); const newTaxableValue = round2(base - d); const gstRate = Number(o.gstRate) || 0; const newGstAmount = round2((newTaxableValue * gstRate) / 100); const newTotal = round2(newTaxableValue + newGstAmount);
-  db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).update({ subtotal: base, discount: d, gstAmount: newGstAmount, total: newTotal, reviewApproved: true, reviewPct: pct });
+}
+function clearWaiterCall(id){db.ref('restaurants/'+currentRestaurantId+'/waiterCalls/'+id).remove();stopVoiceLoop();}
+function acceptOrder(id){db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({status:"Accepted",acceptedAt:Date.now()});stopVoiceLoop();}
+function rejectOrder(id){if(!confirm("Cancel order?"))return;db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({status:"Cancelled"});stopVoiceLoop();}
+function changeOrderStatus(id,status){const updates={status};if(status==="Accepted")updates.acceptedAt=Date.now();db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update(updates);if(status==="Paid"){showToast("✅ Paid — Added to Sales");stopVoiceLoop();}}
+function approveReview(id){
+  const pct=Number(settings.reviewPct)||0;if(pct<=0)return alert("Set Review Discount % in Settings first.");
+  const o=orders.find(x=>x.id===id);if(!o||o.reviewApproved)return;
+  const base=o.subtotal!=null?Number(o.subtotal):Number(o.total);const d=round2(base*pct/100);const newTaxableValue=round2(base-d);const gstRate=Number(o.gstRate)||0;const newGstAmount=round2((newTaxableValue*gstRate)/100);const newTotal=round2(newTaxableValue+newGstAmount);
+  db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({subtotal:base,discount:d,gstAmount:newGstAmount,total:newTotal,reviewApproved:true,reviewPct:pct});
   showToast("✅ Review discount applied");
 }
-function renderSettingsForm() {
+function sendWhatsAppBill(orderId) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return alert("Order not found");
+  let phone = (o.phone || "").replace(/\D/g, "");
+  if (!phone) phone = (prompt("ग्राहक का WhatsApp नंबर डालें (देश कोड सहित):") || "").replace(/\D/g, "");
+  if (!phone || phone.length < 10) return alert("Valid WhatsApp number required");
+  if (phone.length === 10) phone = "91" + phone;
+  const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
+  let msg = `*${settings.name}*\n🧾 Order ID: ${o.id}\n🪑 ${label}: ${o.table}\n👤 Name: ${o.name}\n-------------------\n`;
+  (o.items || []).forEach(it => { msg += `• ${it.name} x ${it.qty} = ₹${fmt(it.total)}\n`; });
+  msg += `-------------------\nSubtotal: ₹${fmt(o.subtotal || o.total)}\n`;
+  if (o.gstAmount > 0) msg += `GST (${o.gstRate}%): ₹${fmt(o.gstAmount)}\n`;
+  if (o.discount > 0) msg += `Discount: -₹${fmt(o.discount)}\n`;
+  msg += `*TOTAL: ₹${fmt(o.total)}*\nPayment: ${o.payment} (${o.status})\nThank you! Visit Again 🙏`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+  function renderSettingsForm() {
   document.getElementById("settingName").value = settings.name || "";
   document.getElementById("settingBusinessType").value = settings.businessType || "restaurant";
   document.getElementById("tableQty").value = settings.tableCount || 10;
@@ -1603,12 +1549,10 @@ function renderSettingsForm() {
   document.getElementById("settingDualView").checked = !!settings.dualView;
   document.getElementById("settingAlertMode").value = settings.alertMode || "both";
   document.getElementById("settingWelcomeAnim").value = settings.welcomeAnimation || "fade-zoom";
-
   const cats = [...new Set(foods.map(f => f.category || "Other"))];
   const sel = document.getElementById("bulkScope"); const prev = sel.value;
   sel.innerHTML = '<option value="__all">Full Menu</option>' + cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
   if (prev) sel.value = prev;
-
   document.getElementById("manageFoodList").innerHTML = foods.map(f => {
     const hasOff = f.pct > 0 && f.mrp > f.price;
     return `<div style="padding:10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${escapeHTML(f.name)}</b> ${f.isFamous ? '⭐' : ''} <span class="badge ${f.veg === 'nonveg' ? 'b-non' : 'b-veg'}">${f.veg === 'nonveg' ? 'NV' : 'V'}</span><br><small style="color:#666">${hasOff ? `<s>₹${fmt(f.mrp)}</s> ` : ""}₹${fmt(f.price)}${hasOff ? ` (${fmt(f.pct)}% OFF)` : ""} • ${escapeHTML(f.category)}</small></div><div style="display:flex;gap:5px"><button class="small blue" onclick="openEdit(${f.id})">Edit</button><button class="small ${f.available === false ? 'green' : 'sec'}" onclick="toggleAvail(${f.id})">${f.available === false ? 'On' : 'Off'}</button><button class="small red" onclick="deleteFoodItem(${f.id})">Del</button></div></div>`;
@@ -1637,7 +1581,7 @@ function saveRestaurantSettings() {
   alert("✅ Settings Saved!");
 }
 function saveReviewSettings() {
-  const on = document.getElementById("settingReviewOn").checked; const pct = Number(document.getElementById("settingReviewPct").value); const link = document.getElementById("settingGoogleReview").value.trim();
+  const on = document.getElementById("settingReviewOn").checked, pct = Number(document.getElementById("settingReviewPct").value), link = document.getElementById("settingGoogleReview").value.trim();
   if (on && (!(pct >= 1 && pct <= 90) || !link)) return alert("Provide Review Link and % between 1-90.");
   settings.reviewOn = on; settings.reviewPct = pct || 5; settings.googleReviewUrl = link;
   saveCloud("settings", settings); alert("✅ Review Discount Saved!");
@@ -1654,14 +1598,14 @@ function readPriceFields(prefix) {
   return { mrp: round2(mrp), price: round2(price), pct: mrp > price ? round2((1 - price / mrp) * 100) : 0 };
 }
 function addNewFood() {
-  const name = document.getElementById("addFoodName").value.trim(); const p = readPriceFields("addFood");
+  const name = document.getElementById("addFoodName").value.trim(), p = readPriceFields("addFood");
   if (!name || !p) return alert("Enter valid name and price.");
   const isFamous = document.getElementById("addFoodFamous").checked;
-  if (isFamous && foods.filter(f => f.isFamous).length >= 3) return alert("⚠️ आप सिर्फ 3 Famous Dishes ही चुन सकते हैं। पहले किसी एक को हटाएं।");
+  if (isFamous && foods.filter(f => f.isFamous).length >= 3) return alert("⚠️ आप सिर्फ 3 Famous Dishes ही चुन सकते हैं।");
   const sortOrder = Number(document.getElementById("addFoodOrder").value) || null;
   const newFoods = [...foods, { id: Date.now(), name, price: p.price, mrp: p.mrp, pct: p.pct, category: document.getElementById("addFoodCategory").value.trim() || "Other", veg: document.getElementById("addFoodVeg").value, image: uploadedFoodImgBase64 || "https://placehold.co/300x200?text=Food", available: true, sortOrder, isFamous }];
   saveCloud("foods", newFoods); renderSettingsForm();
-  ["addFoodName", "addFoodMrp", "addFoodPct", "addFoodPrice", "addFoodCategory", "addFoodImg", "addFoodOrder"].forEach(id => document.getElementById(id).value = "");
+  ["addFoodName","addFoodMrp","addFoodPct","addFoodPrice","addFoodCategory","addFoodImg","addFoodOrder"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("addFoodFamous").checked = false;
   document.getElementById("foodImgPreview").classList.add("hidden"); uploadedFoodImgBase64 = "";
   alert("✅ Food Added!");
@@ -1672,67 +1616,77 @@ function openEdit(id) {
   const prev = document.getElementById("editPreview"); prev.src = f.image; prev.classList.remove("hidden");
   const panel = document.getElementById("editPanel"); panel.classList.remove("hidden"); panel.scrollIntoView({ behavior: "smooth" });
 }
-function cancelEdit() { editingId = null; editImgBase64 = ""; document.getElementById("editPanel").classList.add("hidden"); }
+function cancelEdit(){editingId=null;editImgBase64="";document.getElementById("editPanel").classList.add("hidden");}
 function saveEdit() {
-  const f = foods.find(x => x.id === editingId); if (!f) return; const name = document.getElementById("editName").value.trim(); const p = readPriceFields("edit");
+  const f = foods.find(x => x.id === editingId); if (!f) return;
+  const name = document.getElementById("editName").value.trim(), p = readPriceFields("edit");
   if (!name || !p) return alert("Enter valid name and price.");
   const isFamous = document.getElementById("editFamous").checked;
-  if (isFamous && !f.isFamous && foods.filter(x => x.isFamous).length >= 3) return alert("⚠️ आप सिर्फ 3 Famous Dishes ही चुन सकते हैं। पहले किसी एक को हटाएं।");
+  if (isFamous && !f.isFamous && foods.filter(x => x.isFamous).length >= 3) return alert("⚠️ आप सिर्फ 3 Famous Dishes ही चुन सकते हैं।");
   const sortOrder = Number(document.getElementById("editOrder").value) || null;
   const updated = foods.map(x => x.id === editingId ? Object.assign({}, x, { name, price: p.price, mrp: p.mrp, pct: p.pct, category: document.getElementById("editCategory").value.trim() || "Other", veg: document.getElementById("editVeg").value, image: editImgBase64 || x.image, sortOrder, isFamous }) : x);
   saveCloud("foods", updated); cancelEdit(); renderSettingsForm(); showToast("✅ Food updated");
 }
-function toggleAvail(id) { const f = foods.find(x => x.id === id); if (f) { const updated = foods.map(x => x.id === id ? Object.assign({}, x, { available: !(x.available !== false) }) : x); saveCloud("foods", updated); renderSettingsForm(); } }
-function deleteFoodItem(id) { if (!confirm("Delete this food?")) return; if (editingId === id) cancelEdit(); saveCloud("foods", foods.filter(x => x.id !== id)); renderSettingsForm(); }
-function bulkApply(pct, label) {
-  const scope = document.getElementById("bulkScope").value; let n = 0;
-  const updated = foods.map(f => { if (scope === "__all" || (f.category || "Other") === scope) { n++; return Object.assign({}, f, { pct: pct, price: round2(f.mrp * (1 - pct / 100)) }); } return f; });
-  if (!n) return alert("No food found.");
-  saveCloud("foods", updated); renderSettingsForm(); showToast(label.replace("{n}", n));
+function toggleAvail(id){const f=foods.find(x=>x.id===id);if(f){const updated=foods.map(x=>x.id===id?Object.assign({},x,{available:!(x.available!==false)}):x);saveCloud("foods",updated);renderSettingsForm();}}
+function deleteFoodItem(id){if(!confirm("Delete this food?"))return;if(editingId===id)cancelEdit();saveCloud("foods",foods.filter(x=>x.id!==id));renderSettingsForm();}
+function bulkApply(pct,label){
+  const scope=document.getElementById("bulkScope").value;let n=0;
+  const updated=foods.map(f=>{if(scope==="__all"||(f.category||"Other")===scope){n++;return Object.assign({},f,{pct,price:round2(f.mrp*(1-pct/100))});}return f;});
+  if(!n)return alert("No food found.");
+  saveCloud("foods",updated);renderSettingsForm();showToast(label.replace("{n}",n));
 }
-function applyBulk() { const pct = Number(document.getElementById("bulkPct").value); if (!(pct > 0 && pct <= 90)) return alert("Enter % between 1-90."); const scopeTxt = document.getElementById("bulkScope").selectedOptions[0].text; if (!confirm(`Apply ${pct}% discount on ${scopeTxt}?`)) return; bulkApply(pct, "✅ Discount applied on {n} items"); }
-function removeBulk() { const scopeTxt = document.getElementById("bulkScope").selectedOptions[0].text; if (!confirm(`Remove discount from ${scopeTxt}?`)) return; bulkApply(0, "✅ Discount removed from {n} items"); }
+function applyBulk(){const pct=Number(document.getElementById("bulkPct").value);if(!(pct>0&&pct<=90))return alert("Enter % between 1-90.");const scopeTxt=document.getElementById("bulkScope").selectedOptions[0].text;if(!confirm(`Apply ${pct}% discount on ${scopeTxt}?`))return;bulkApply(pct,"✅ Discount applied on {n} items");}
+function removeBulk(){const scopeTxt=document.getElementById("bulkScope").selectedOptions[0].text;if(!confirm(`Remove discount from ${scopeTxt}?`))return;bulkApply(0,"✅ Discount removed from {n} items");}
+
 function generateQR() {
   const count = Number(document.getElementById("tableQty").value); if (count < 1 || count > 100) return alert("Select 1-100.");
   const container = document.getElementById("qrResult"); container.innerHTML = "";
   const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
   for (let i = 1; i <= count; i++) {
     const div = document.createElement("div"); div.style.background = "#fff"; div.style.padding = "10px"; div.style.borderRadius = "8px"; div.style.marginBottom = "10px"; div.style.textAlign = "center"; div.className = "qr-card";
-    const link = `${GITHUB_BASE_URL}?restaurant=${encodeURIComponent(currentRestaurantId)}&table=${i}`;
+    const link = `${BASE_URL}?restaurant=${encodeURIComponent(currentRestaurantId)}&table=${i}`;
     div.innerHTML = `<b style="font-size:16px">${label} ${i}</b><div id="qr_${i}" style="display:flex;justify-content:center;margin:10px 0"></div><div style="font-size:11px;word-break:break-all;color:#555;background:#f5f5f5;padding:8px;border-radius:5px;user-select:all;border:1px dashed #ccc">${escapeHTML(link)}</div>`;
     container.appendChild(div); new QRCode(document.getElementById("qr_" + i), { text: link, width: 130, height: 130 });
   }
 }
 function doPrint(node) {
   const pa = document.getElementById("printArea"); pa.innerHTML = ""; pa.appendChild(node);
-  document.body.classList.add("print-mode"); const cleanup = () => { document.body.classList.remove("print-mode"); pa.innerHTML = ""; window.removeEventListener("afterprint", cleanup); }; window.addEventListener("afterprint", cleanup); setTimeout(() => window.print(), 100);
+  const oldStyle = document.getElementById("dynamicPrintPage"); if (oldStyle) oldStyle.remove();
+  const style = document.createElement("style"); style.id = "dynamicPrintPage";
+  if (node.classList.contains("qr-print") || node.querySelector(".qr-card")) style.innerHTML = "@page { size: A4 portrait; margin: 8mm; }";
+  else style.innerHTML = "@page { size: 80mm auto; margin: 2mm; }";
+  document.head.appendChild(style);
+  document.body.classList.add("print-mode");
+  const cleanup = () => { document.body.classList.remove("print-mode"); pa.innerHTML = ""; if(style) style.remove(); window.removeEventListener("afterprint", cleanup); };
+  window.addEventListener("afterprint", cleanup);
+  setTimeout(() => window.print(), 150);
 }
-function printQR() { 
-  const src = document.getElementById("qrResult"); if (!src.children.length) return alert("Generate QR first."); 
-  const grid = document.createElement("div"); grid.className = "qr-print"; 
+function printQR() {
+  const src = document.getElementById("qrResult"); if (!src.children.length) return alert("Generate QR first.");
+  const grid = document.createElement("div"); grid.className = "qr-print";
   Array.from(src.children).forEach(n => {
     const clone = n.cloneNode(true);
     const qrContainer = clone.querySelector('[id^="qr_"]'), originalContainer = n.querySelector('[id^="qr_"]');
     if (qrContainer && originalContainer) {
       const canvas = originalContainer.querySelector('canvas'), img = originalContainer.querySelector('img');
-      if (canvas) qrContainer.innerHTML = `<img src="${canvas.toDataURL()}" style="width:130px;height:130px; display:block; margin:0 auto;">`;
-      else if (img) qrContainer.innerHTML = `<img src="${img.src}" style="width:130px;height:130px; display:block; margin:0 auto;">`;
+      if (canvas) qrContainer.innerHTML = `<img src="${canvas.toDataURL()}" style="width:130px;height:130px;display:block;margin:0 auto">`;
+      else if (img) qrContainer.innerHTML = `<img src="${img.src}" style="width:130px;height:130px;display:block;margin:0 auto">`;
     }
-    grid.appendChild(clone); 
-  }); 
-  doPrint(grid); 
+    grid.appendChild(clone);
+  });
+  doPrint(grid);
 }
 function receiptNode(o) {
   const rows = (o.items || []).map(x => `<div class="rl"><span>${escapeHTML(x.name)} x${x.qty}</span><span>₹${fmt(x.total)}</span></div>`).join("");
   const el = document.createElement("div"); el.className = "rc"; const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
-  const gstHtml = o.gstAmount > 0 ? `<div class="rl"><span>CGST (${Number(o.gstRate) / 2}%)</span><span>₹${fmt(Number(o.gstAmount) / 2)}</span></div><div class="rl"><span>SGST (${Number(o.gstRate) / 2}%)</span><span>₹${fmt(Number(o.gstAmount) / 2)}</span></div>` : "";
-  el.innerHTML = `<div style="text-align:center;font-weight:bold;font-size:14px">${escapeHTML(settings.name)}</div>${settings.gstin ? `<div style="text-align:center;font-size:11px;">GSTIN: ${escapeHTML(settings.gstin)}</div>` : ""}<hr><div>ID: ${escapeHTML(o.id)}</div><div>Name: ${escapeHTML(o.name)}</div><div>${label}: ${escapeHTML(String(o.table))}</div><div>${escapeHTML(o.date || "")}</div><hr>${rows}<hr><div class="rl"><span>Subtotal</span><span>₹${fmt(o.subtotal || o.total)}</span></div>${o.discount > 0 ? `<div class="rl"><span>Review Discount</span><span>-₹${fmt(o.discount)}</span></div>` : ""}${gstHtml}<div class="rl" style="font-weight:bold;font-size:14px; margin-top:5px;"><span>TOTAL</span><span>₹${fmt(o.total)}</span></div><div>Pay: ${escapeHTML(o.payment)} (${escapeHTML(o.status)})</div><hr><div style="text-align:center">Thank you! Visit Again</div>`;
+  const gstHtml = o.gstAmount > 0 ? `<div class="rl"><span>CGST (${Number(o.gstRate)/2}%)</span><span>₹${fmt(Number(o.gstAmount)/2)}</span></div><div class="rl"><span>SGST (${Number(o.gstRate)/2}%)</span><span>₹${fmt(Number(o.gstAmount)/2)}</span></div>` : "";
+  el.innerHTML = `<div style="text-align:center;font-weight:bold;font-size:14px">${escapeHTML(settings.name)}</div>${settings.gstin ? `<div style="text-align:center;font-size:11px">GSTIN: ${escapeHTML(settings.gstin)}</div>` : ""}<hr><div>ID: ${escapeHTML(o.id)}</div><div>Name: ${escapeHTML(o.name)}</div><div>${label}: ${escapeHTML(String(o.table))}</div><div>${escapeHTML(o.date || "")}</div><hr>${rows}<hr><div class="rl"><span>Subtotal</span><span>₹${fmt(o.subtotal || o.total)}</span></div>${o.discount > 0 ? `<div class="rl"><span>Review Discount</span><span>-₹${fmt(o.discount)}</span></div>` : ""}${gstHtml}<div class="rl" style="font-weight:bold;font-size:14px;margin-top:5px"><span>TOTAL</span><span>₹${fmt(o.total)}</span></div><div>Pay: ${escapeHTML(o.payment)} (${escapeHTML(o.status)})</div><hr><div style="text-align:center">Thank you! Visit Again</div>`;
   return el;
 }
-function printReceiptById(id) { const o = orders.find(x => x.id === id); if (!o) return alert("Order not found."); doPrint(receiptNode(o)); }
-function parseOrderDate(o) {
-  if (o.timestamp) return new Date(o.timestamp);
-  if (o.date) { const d = new Date(o.date); if (!isNaN(d.getTime())) return d; }
+function printReceiptById(id){const o=orders.find(x=>x.id===id);if(!o)return alert("Order not found.");doPrint(receiptNode(o));}
+function parseOrderDate(o){
+  if(o.timestamp)return new Date(o.timestamp);
+  if(o.date){const d=new Date(o.date);if(!isNaN(d.getTime()))return d;}
   return new Date(0);
 }
 function renderSalesData() {
@@ -1747,14 +1701,14 @@ function renderSalesData() {
   let totalRev = 0, cashRev = 0, onlineRev = 0;
   filteredOrders.forEach(o => { totalRev += Number(o.total || 0); if(o.payment === "Cash") cashRev += Number(o.total || 0); else onlineRev += Number(o.total || 0); });
   document.getElementById("salesData").innerHTML = `
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
-        <div style="background:#e8f5e9; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:12px; color:#555;">Total Orders</div><div style="font-size:20px; font-weight:bold; color:#2e7d32;">${filteredOrders.length}</div></div>
-        <div style="background:#e3f2fd; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:12px; color:#555;">Total Revenue</div><div style="font-size:20px; font-weight:bold; color:#1565c0;">₹${fmt(totalRev)}</div></div>
-        <div style="background:#fff3e0; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:12px; color:#555;">Cash Collected</div><div style="font-size:18px; font-weight:bold; color:#e65100;">₹${fmt(cashRev)}</div></div>
-        <div style="background:#fce4ec; padding:10px; border-radius:8px; text-align:center;"><div style="font-size:12px; color:#555;">Online Paid</div><div style="font-size:18px; font-weight:bold; color:#c2185b;">₹${fmt(onlineRev)}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px">
+      <div style="background:#e8f5e9;padding:10px;border-radius:8px;text-align:center"><div style="font-size:12px;color:#555">Total Orders</div><div style="font-size:20px;font-weight:bold;color:#2e7d32">${filteredOrders.length}</div></div>
+      <div style="background:#e3f2fd;padding:10px;border-radius:8px;text-align:center"><div style="font-size:12px;color:#555">Total Revenue</div><div style="font-size:20px;font-weight:bold;color:#1565c0">₹${fmt(totalRev)}</div></div>
+      <div style="background:#fff3e0;padding:10px;border-radius:8px;text-align:center"><div style="font-size:12px;color:#555">Cash Collected</div><div style="font-size:18px;font-weight:bold;color:#e65100">₹${fmt(cashRev)}</div></div>
+      <div style="background:#fce4ec;padding:10px;border-radius:8px;text-align:center"><div style="font-size:12px;color:#555">Online Paid</div><div style="font-size:18px;font-weight:bold;color:#c2185b">₹${fmt(onlineRev)}</div></div>
     </div>
-    <p style="font-size:14px; margin-bottom:5px;"><b>💵 Fully Paid Orders:</b> ₹${fmt(paid.reduce((s,o)=>s+Number(o.total),0))} (${paid.length} orders)</p>`;
-  document.getElementById("paidHistory").innerHTML = paid.length ? paid.map(o => `<div class="item" style="border-left:4px solid #4caf50;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><b>₹${fmt(o.total)}</b></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ${escapeHTML(o.date)}</div><button class="blue small" style="margin-top:6px" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button></div>`).join("") : '<p style="color:#777;font-size:14px;text-align:center;">No paid orders in this period.</p>';
+    <p style="font-size:14px;margin-bottom:5px"><b>💵 Fully Paid Orders:</b> ₹${fmt(paid.reduce((s,o)=>s+Number(o.total),0))} (${paid.length} orders)</p>`;
+  document.getElementById("paidHistory").innerHTML = paid.length ? paid.map(o => `<div class="item" style="border-left:4px solid #4caf50;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><b>₹${fmt(o.total)}</b></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ${escapeHTML(o.date)}</div><button class="blue small" style="margin-top:6px" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button></div>`).join("") : '<p style="color:#777;font-size:14px;text-align:center">No paid orders in this period.</p>';
 }
 </script>
 </body>
