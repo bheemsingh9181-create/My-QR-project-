@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,154 +8,383 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <style>
-    :root { --primary: #1976d2; --bg: #f4f7f6; --text: #333; --card-bg: #fff; }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); }
-    #loginView { display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; padding: 20px; text-align: center; }
-    .login-box { background: var(--card-bg); padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 400px; width: 100%; }
-    .login-box h2 { color: var(--primary); margin-bottom: 10px; font-size: 24px; }
-    .login-box p { font-size: 14px; color: #666; margin-bottom: 25px; }
-    .btn-google { background: #fff; color: #444; border: 1px solid #ddd; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
-    .btn-google:hover { background: #f5f5f5; }
-    #dashboardView { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; background: #263238; color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; }
-    .header h1 { font-size: 20px; margin: 0; font-weight: 600; }
-    .btn-logout { background: #d32f2f; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 25px; }
-    @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
-    .stat-card { padding: 16px 12px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
-    .stat-card h3 { font-size: 11px; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; color: #555; }
-    .stat-card .num { font-size: 26px; font-weight: bold; }
-    .c-green { background: #e8f5e9; border: 1px solid #c8e6c9; color: #2e7d32; }
-    .c-blue { background: #e3f2fd; border: 1px solid #bbdefb; color: #1565c0; }
-    .c-red { background: #ffebee; border: 1px solid #ffcdd2; color: #c62828; }
-    .c-orange { background: #fff3e0; border: 1px solid #ffe0b2; color: #e65100; }
-    .c-purple { background: #f3e5f5; border: 1px solid #e1bee7; color: #6a1b9a; }
-    .menu-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #333; }
-    .main-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 25px; }
-    @media (min-width: 600px) { .main-menu { grid-template-columns: repeat(4, 1fr); } }
-    .menu-item { background: var(--card-bg); border: 1px solid #e0e0e0; padding: 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s; font-weight: 600; font-size: 13px; color: #444; }
-    .menu-item:hover, .menu-item.active { background: #e3f2fd; border-color: #90caf9; color: #1565c0; }
-    .menu-item span { font-size: 18px; }
-    .content-section { display: none; background: var(--card-bg); padding: 18px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    .content-section.active { display: block; animation: fadeIn 0.3s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .section-header { font-size: 17px; font-weight: bold; margin-bottom: 12px; border-bottom: 2px solid #eee; padding-bottom: 8px; color: var(--primary); }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .data-table th, .data-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
-    .data-table th { background: #f9f9f9; color: #555; font-weight: 600; }
-    .req-card { border: 1px solid #eee; padding: 14px; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
-    .req-info h4 { margin: 0 0 4px 0; font-size: 15px; }
-    .req-info p { margin: 2px 0; font-size: 13px; color: #666; }
-    .plan-badge { background: #1976d2; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-    .btn-approve { background: #4caf50; color: white; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; }
-    .btn-reject { background: #f44336; color: white; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; }
-    .btn-small { padding: 5px 8px; font-size: 11px; border-radius: 4px; border: none; cursor: pointer; color: white; font-weight: bold; margin: 2px; }
-    .btn-block { background: #ff9800; }
-    .btn-activate { background: #4caf50; }
-    .btn-delete { background: #f44336; }
-    .btn-restore { background: #2196f3; }
-    .btn-edit { background: #9c27b0; }
-    .status-active { color: #4caf50; font-weight: bold; }
-    .status-expired { color: #f44336; font-weight: bold; }
-    .status-blocked { color: #ff9800; font-weight: bold; }
-    .status-deleted { color: #9e9e9e; font-weight: bold; }
-    .search-box { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
-    .filter-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .filter-tabs button { padding: 6px 12px; border-radius: 20px; border: 1px solid #ddd; background: #fff; color: #555; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .filter-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .log-item { padding: 8px; border-bottom: 1px solid #eee; font-size: 13px; }
+/* ================== THEME VARIABLES ================== */
+:root, [data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-gradient: linear-gradient(135deg,#f8fafc 0%,#e2e8f0 100%);
+  --card: #ffffff;
+  --card-2: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-soft: #dbeafe;
+  --header-bg: rgba(255,255,255,0.85);
+  --header-border: #e2e8f0;
+  --shadow: 0 4px 20px rgba(15,23,42,0.06);
+  --glow-color: #2563eb;
+  --glow-color-2: #7c3aed;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --bg-gradient: linear-gradient(135deg,#0f172a 0%,#020617 100%);
+  --card: #1e293b;
+  --card-2: #162032;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #38bdf8;
+  --primary-soft: rgba(56,189,248,0.15);
+  --header-bg: rgba(15,23,42,0.88);
+  --header-border: #1e293b;
+  --shadow: 0 8px 30px rgba(0,0,0,0.35);
+  --glow-color: #38bdf8;
+  --glow-color-2: #a78bfa;
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+}
+[data-theme="indigo"] {
+  --bg: #1e1b4b;
+  --bg-gradient: linear-gradient(135deg,#1e1b4b 0%,#312e81 100%);
+  --card: #27235c;
+  --card-2: #1e1b4b;
+  --text: #eef2ff;
+  --text-muted: #a5b4fc;
+  --border: #4338ca;
+  --primary: #a78bfa;
+  --primary-soft: rgba(167,139,250,0.18);
+  --header-bg: rgba(30,27,75,0.9);
+  --header-border: #3730a3;
+  --shadow: 0 8px 30px rgba(0,0,0,0.35);
+  --glow-color: #c4b5fd;
+  --glow-color-2: #f472b6;
+  --danger: #fb7185;
+  --success: #34d399;
+  --warning: #fbbf24;
+}
+
+* { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+body { background: var(--bg); background-image: var(--bg-gradient); color: var(--text); min-height: 100vh; transition: background 0.35s, color 0.35s; }
+
+/* ================== LOGIN VIEW ================== */
+#loginView {
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 20px; text-align: center;
+}
+.login-box {
+  background: var(--card); padding: 38px 28px; border-radius: 18px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+  max-width: 390px; width: 100%;
+}
+.login-box h2 { color: var(--primary); margin-bottom: 8px; font-size: 24px; font-weight: 800; }
+.login-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+.btn-google {
+  background: var(--card-2); color: var(--text);
+  border: 1px solid var(--border);
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  padding: 13px 16px; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; width: 100%; transition: 0.2s;
+}
+.btn-google:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+/* ================== HEADER / TOPBAR ================== */
+#dashboardView { display: none; max-width: 1240px; margin: 0 auto; padding: 14px 14px 50px; }
+
+.topbar {
+  position: sticky; top: 10px; z-index: 50;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--header-border);
+  border-radius: 16px;
+  padding: 8px 14px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.topbar-left { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); animation: livePulse 2s infinite; }
+@keyframes livePulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+
+/* CENTER GLOWING TITLE */
+.topbar-center { text-align: center; user-select: none; line-height: 1.15; }
+.glow-title {
+  font-weight: 900; letter-spacing: 0.6px; display: inline-flex; align-items: baseline; gap: 5px; flex-wrap: wrap; justify-content: center;
+}
+.glow-title .w1 { font-size: 20px; }
+.glow-title .w2 { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.glow-title .w3 { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; opacity: 0.75; }
+
+.glow-word {
+  color: var(--text);
+  animation: wordGlow 4s ease-in-out infinite;
+}
+.glow-word.d1 { animation-delay: 0s; }
+.glow-word.d2 { animation-delay: 1.1s; }
+.glow-word.d3 { animation-delay: 2.2s; }
+
+@keyframes wordGlow {
+  0%, 100% { text-shadow: 0 0 0 transparent; opacity: 0.82; }
+  30% {
+    text-shadow: 0 0 8px var(--glow-color), 0 0 18px var(--glow-color-2);
+    opacity: 1;
+  }
+  60% {
+    text-shadow: 0 0 4px var(--glow-color);
+    opacity: 0.95;
+  }
+}
+
+.topbar-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+.btn-theme, .btn-logout {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+  display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+.btn-theme { background: var(--card-2); color: var(--text); }
+.btn-theme:hover { border-color: var(--primary); }
+.btn-logout { background: rgba(220,38,38,0.12); color: var(--danger); border-color: rgba(220,38,38,0.3); }
+.btn-logout:hover { background: var(--danger); color: #fff; }
+/* ================== STATS GRID ================== */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px;
+}
+@media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+
+.stat-card {
+  padding: 14px 12px; border-radius: 14px; text-align: center;
+  background: var(--card); border: 1px solid var(--border);
+  box-shadow: var(--shadow); transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card h3 { font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--text-muted); }
+.stat-card .num { font-size: 26px; font-weight: 900; line-height: 1; }
+.c-green { border-left: 4px solid var(--success); }
+.c-green .num { color: var(--success); }
+.c-blue { border-left: 4px solid var(--primary); }
+.c-blue .num { color: var(--primary); }
+.c-red { border-left: 4px solid var(--danger); }
+.c-red .num { color: var(--danger); }
+.c-orange { border-left: 4px solid var(--warning); }
+.c-orange .num { color: var(--warning); }
+
+/* ================== MENU ================== */
+.menu-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; }
+.main-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
+@media (min-width: 640px) { .main-menu { grid-template-columns: repeat(5, 1fr); gap: 10px; } }
+
+.menu-item {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 11px 12px; border-radius: 12px;
+  display: flex; align-items: center; gap: 8px;
+  cursor: pointer; transition: 0.2s; font-weight: 700; font-size: 13px; color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.menu-item:hover { border-color: var(--primary); transform: translateY(-1px); }
+.menu-item.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.menu-item span.ic { font-size: 17px; }
+
+/* ================== CONTENT SECTIONS ================== */
+.content-section {
+  display: none; background: var(--card); padding: 16px;
+  border-radius: 14px; border: 1px solid var(--border);
+  box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.content-section.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-header {
+  font-size: 15px; font-weight: 800; margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  color: var(--primary); display: flex; align-items: center; gap: 6px;
+}
+
+/* ================== TABLES & CARDS ================== */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th, .data-table td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table th { background: var(--card-2); color: var(--text-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+.data-table tr:hover td { background: var(--card-2); }
+
+.req-card {
+  border: 1px solid var(--border); padding: 12px; border-radius: 10px;
+  margin-bottom: 10px; background: var(--card-2);
+}
+.req-info h4 { margin: 0 0 3px 0; font-size: 14px; color: var(--text); }
+.req-info p { margin: 2px 0; font-size: 12.5px; color: var(--text-muted); }
+.plan-badge { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+
+.btn-approve, .btn-reject {
+  border: none; padding: 7px 12px; border-radius: 7px; cursor: pointer;
+  font-weight: 700; font-size: 12px; color: #fff; transition: 0.2s;
+}
+.btn-approve { background: var(--success); }
+.btn-reject { background: var(--danger); }
+.btn-approve:hover, .btn-reject:hover { opacity: 0.88; }
+
+.btn-small {
+  padding: 5px 8px; font-size: 11px; border-radius: 6px;
+  border: none; cursor: pointer; color: #fff; font-weight: 700; margin: 2px;
+  transition: 0.2s;
+}
+.btn-small:hover { opacity: 0.88; }
+.btn-block { background: var(--warning); }
+.btn-activate { background: var(--success); }
+.btn-delete { background: var(--danger); }
+.btn-restore { background: var(--primary); }
+.btn-edit { background: #8b5cf6; }
+
+.status-active { color: var(--success); font-weight: 800; }
+.status-expired { color: var(--danger); font-weight: 800; }
+.status-blocked { color: var(--warning); font-weight: 800; }
+
+.search-box {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 9px; font-size: 13px; margin-bottom: 12px;
+  background: var(--card-2); color: var(--text); outline: none;
+}
+.search-box:focus { border-color: var(--primary); }
+
+.filter-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.filter-tabs button {
+  padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--card-2); color: var(--text-muted);
+  font-size: 11.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
+}
+.filter-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.log-item {
+  padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+  color: var(--text); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+
+@media (min-width: 900px) {
+  #dashboardView { padding: 20px 24px 60px; }
+  .topbar { padding: 10px 20px; }
+  .glow-title .w1 { font-size: 24px; }
+  .glow-title .w2 { font-size: 17px; }
+  .glow-title .w3 { font-size: 12px; }
+  .content-section { padding: 22px; }
+  .stat-card .num { font-size: 30px; }
+}
 </style>
 </head>
 <body>
-
+  <!-- LOGIN VIEW -->
 <div id="loginView">
-    <div class="login-box">
-        <h2>👑 Super Admin</h2>
-        <p>Only authorized access is allowed.</p>
-        <button class="btn-google" onclick="signInWithGoogle()">Sign in with Google</button>
-    </div>
+  <div class="login-box">
+    <h2>👑 Super Admin</h2>
+    <p>Only authorized access is allowed.</p>
+    <button class="btn-google" onclick="signInWithGoogle()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22px" height="22px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+      Sign in with Google
+    </button>
+  </div>
 </div>
 
+<!-- DASHBOARD VIEW -->
 <div id="dashboardView">
-    <div class="header">
-        <h1>Super Admin Control Panel</h1>
-        <button class="btn-logout" onclick="logout()">Logout</button>
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="live-dot"></span>
+      <span>ADMIN ONLINE</span>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card c-green"><h3>Total Restaurants</h3><div class="num" id="statTotal">0</div></div>
-        <div class="stat-card c-blue"><h3>Active Restaurants</h3><div class="num" id="statActive">0</div></div>
-        <div class="stat-card c-red"><h3>Expired / Blocked</h3><div class="num" id="statExpired">0</div></div>
-        <div class="stat-card c-orange"><h3>Pending Payments</h3><div class="num" id="statPending">0</div></div>
+    <div class="topbar-center">
+      <div class="glow-title">
+        <span class="glow-word w1 d1">Super</span>
+        <span class="glow-word w2 d2">Admin</span>
+        <span class="glow-word w3 d3">Control&nbsp;Panel</span>
+      </div>
     </div>
 
-    <div class="menu-title">मुख्य मेन्यू (Main Menu)</div>
-    <div class="main-menu">
-        <div class="menu-item active" onclick="switchTab('payments', this)"><span>💵</span> Payments</div>
-        <div class="menu-item" onclick="switchTab('restaurants', this)"><span>🏪</span> Restaurants</div>
-        <div class="menu-item" onclick="switchTab('trash', this)"><span>🗑️</span> Trash</div>
-        <div class="menu-item" onclick="switchTab('sales', this)"><span>📊</span> Revenue & Reports</div>
-        <div class="menu-item" onclick="switchTab('logs', this)"><span>📋</span> Activity Logs</div>
+    <div class="topbar-right">
+      <button class="btn-theme" onclick="cycleTheme()" id="themeBtn" title="Change Theme">🎨 Light</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
+  </div>
 
-    <!-- PAYMENTS SECTION -->
-    <div id="tab-payments" class="content-section active">
-        <div class="section-header">💳 Pending Payment Requests</div>
-        <div id="paymentRequestsList"><p style="text-align:center;color:#777;">Loading...</p></div>
-        <div class="section-header" style="margin-top:20px;">📜 Payment History</div>
-        <div class="filter-tabs">
-            <button class="active" onclick="setPayFilter('all', this)">All</button>
-            <button onclick="setPayFilter('approved', this)">Approved</button>
-            <button onclick="setPayFilter('rejected', this)">Rejected</button>
-            <button onclick="setPayFilter('pending', this)">Pending</button>
-        </div>
-        <div id="paymentHistoryList"></div>
-    </div>
+  <div class="stats-grid">
+    <div class="stat-card c-green"><h3>Total Restaurants</h3><div class="num" id="statTotal">0</div></div>
+    <div class="stat-card c-blue"><h3>Active Restaurants</h3><div class="num" id="statActive">0</div></div>
+    <div class="stat-card c-red"><h3>Expired / Blocked</h3><div class="num" id="statExpired">0</div></div>
+    <div class="stat-card c-orange"><h3>Pending Payments</h3><div class="num" id="statPending">0</div></div>
+  </div>
 
-    <!-- RESTAURANTS SECTION -->
-    <div id="tab-restaurants" class="content-section">
-        <div class="section-header">🏪 Registered Restaurants</div>
-        <input type="text" id="restSearch" class="search-box" placeholder="🔍 Search by Name, Email or Phone..." oninput="renderRestaurantsTable()">
-        <div style="overflow-x:auto;">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Name / Contact</th>
-                        <th>Status</th>
-                        <th>Expiry</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="restaurantsList"><tr><td colspan="4" style="text-align:center;">Loading...</td></tr></tbody>
-            </table>
-        </div>
-    </div>
-        <!-- SALES / REVENUE SECTION -->
-    <div id="tab-sales" class="content-section">
-        <div class="section-header">📊 Revenue & Subscription Reports</div>
-        <div id="salesSummary" style="margin-bottom:15px;"></div>
-        <div style="overflow-x:auto;">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Restaurant / Owner</th>
-                        <th>Plan</th>
-                        <th>Amount</th>
-                        <th>Date</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="salesHistoryList"></tbody>
-            </table>
-        </div>
-    </div>
+  <div class="menu-title">मुख्य मेन्यू (Main Menu)</div>
+  <div class="main-menu">
+    <div class="menu-item active" onclick="switchTab('payments', this)"><span class="ic">💵</span> Payments</div>
+    <div class="menu-item" onclick="switchTab('restaurants', this)"><span class="ic">🏪</span> Restaurants</div>
+    <div class="menu-item" onclick="switchTab('trash', this)"><span class="ic">🗑️</span> Trash</div>
+    <div class="menu-item" onclick="switchTab('sales', this)"><span class="ic">📊</span> Revenue</div>
+    <div class="menu-item" onclick="switchTab('logs', this)"><span class="ic">📋</span> Logs</div>
+  </div>
 
-    <!-- LOGS SECTION -->
-    <div id="tab-logs" class="content-section">
-        <div class="section-header">📋 Admin Activity Logs</div>
-        <div id="logsList"><p style="text-align:center;color:#777;">Loading...</p></div>
+  <!-- PAYMENTS -->
+  <div id="tab-payments" class="content-section active">
+    <div class="section-header">💳 Pending Payment Requests</div>
+    <div id="paymentRequestsList"><p style="text-align:center;color:var(--text-muted)">Loading...</p></div>
+    <div class="section-header" style="margin-top:20px">📜 Payment History</div>
+    <div class="filter-tabs">
+      <button class="active" onclick="setPayFilter('all', this)">All</button>
+      <button onclick="setPayFilter('approved', this)">Approved</button>
+      <button onclick="setPayFilter('rejected', this)">Rejected</button>
+      <button onclick="setPayFilter('pending', this)">Pending</button>
     </div>
+    <div id="paymentHistoryList"></div>
+  </div>
+
+  <!-- RESTAURANTS -->
+  <div id="tab-restaurants" class="content-section">
+    <div class="section-header">🏪 Registered Restaurants</div>
+    <input type="text" id="restSearch" class="search-box" placeholder="🔍 Search by Name, Email or Phone..." oninput="renderRestaurantsTable()">
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Name / Contact</th><th>Status</th><th>Expiry</th><th>Actions</th></tr></thead>
+        <tbody id="restaurantsList"><tr><td colspan="4" style="text-align:center">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRASH -->
+  <div id="tab-trash" class="content-section">
+    <div class="section-header">🗑️ Trash (Deleted Accounts)</div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Email / Phone</th><th>Deleted On</th><th>Actions</th></tr></thead>
+        <tbody id="trashList"><tr><td colspan="4" style="text-align:center">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REVENUE -->
+  <div id="tab-sales" class="content-section">
+    <div class="section-header">📊 Revenue & Subscription Reports</div>
+    <div id="salesSummary" style="margin-bottom:15px"></div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Restaurant / Owner</th><th>Plan</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="salesHistoryList"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LOGS -->
+  <div id="tab-logs" class="content-section">
+    <div class="section-header">📋 Admin Activity Logs</div>
+    <div id="logsList"><p style="text-align:center;color:var(--text-muted)">Loading...</p></div>
+  </div>
 </div>
 
 <script>
@@ -172,346 +401,378 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
-
 const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2";
 
-let allUsers = {}, allRequests = {}, allLogs = [];
-let currentPayFilter = "all";
+let allUsers = {}, allRequests = {}, allLogs = [], currentPayFilter = "all";
 
-function escapeHTML(str) {
-    return String(str || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* ================== THEME ================== */
+const THEMES = [
+  { id: "light", label: "☀️ Light" },
+  { id: "dark", label: "🌙 Dark" },
+  { id: "indigo", label: "🔮 Indigo" }
+];
+let currentThemeIdx = 0;
+function applyTheme(themeId) {
+  document.documentElement.setAttribute("data-theme", themeId);
+  const idx = THEMES.findIndex(t => t.id === themeId);
+  currentThemeIdx = idx >= 0 ? idx : 0;
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.innerText = THEMES[currentThemeIdx].label;
+  localStorage.setItem("saTheme", themeId);
 }
-function getTodayISO() {
-    const now = new Date(); const offset = now.getTimezoneOffset() * 60000;
-    return new Date(now.getTime() - offset).toISOString().split('T')[0];
+function cycleTheme() {
+  currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+  applyTheme(THEMES[currentThemeIdx].id);
 }
-function formatDate(d) {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-function logAction(action, target) {
-    db.ref('admin_logs').push({
-        action: action,
-        target: target,
-        time: new Date().toLocaleString("en-IN"),
-        timestamp: Date.now()
-    });
-}
+(function initTheme() {
+  const saved = localStorage.getItem("saTheme") || "light";
+  applyTheme(saved);
+})();
 
-function signInWithGoogle() {
-    auth.signInWithPopup(googleProvider).catch(e => alert("Login Failed: " + e.message));
-}
-function logout() {
-    if (confirm("Logout from Admin Panel?")) auth.signOut().then(() => location.reload());
-}
+/* ================== HELPERS ================== */
+function escapeHTML(str){return String(str||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getTodayISO(){const now=new Date();const offset=now.getTimezoneOffset()*60000;return new Date(now.getTime()-offset).toISOString().split('T')[0];}
+function formatDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function logAction(action,target){db.ref('admin_logs').push({action,target,time:new Date().toLocaleString("en-IN"),timestamp:Date.now()}).catch(()=>{});}
 
-auth.onAuthStateChanged(user => {
-    if (user) {
-        if (user.uid === SUPER_ADMIN_UID) {
-            document.getElementById("loginView").style.display = "none";
-            document.getElementById("dashboardView").style.display = "block";
-            loadAdminData();
-        } else {
-            alert("Access Denied! You are not the Super Admin.");
-            auth.signOut();
-        }
+/* ================== AUTH ================== */
+function signInWithGoogle(){auth.signInWithPopup(googleProvider).catch(e=>alert("Login Failed: "+e.message));}
+function logout(){if(confirm("Logout from Admin Panel?"))auth.signOut().then(()=>location.reload());}
+
+auth.onAuthStateChanged(user=>{
+  if(user){
+    if(user.uid===SUPER_ADMIN_UID){
+      document.getElementById("loginView").style.display="none";
+      document.getElementById("dashboardView").style.display="block";
+      loadAdminData();
     } else {
-        document.getElementById("loginView").style.display = "block";
-        document.getElementById("dashboardView").style.display = "none";
+      alert("Access Denied! You are not the Super Admin.");
+      auth.signOut();
     }
+  } else {
+    document.getElementById("loginView").style.display="flex";
+    document.getElementById("dashboardView").style.display="none";
+  }
 });
 
-function switchTab(tabId, el) {
-    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    if (el) el.classList.add('active');
+function switchTab(tabId,el){
+  document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));
+  document.getElementById('tab-'+tabId).classList.add('active');
+  if(el)el.classList.add('active');
 }
 
-function loadAdminData() {
-    db.ref('users').on('value', snap => {
-        allUsers = snap.val() || {};
-        updateStats();
-        renderRestaurantsTable();
-        renderTrash();
-    });
-
-    db.ref('payment_requests').on('value', snap => {
-        allRequests = snap.val() || {};
-        updateStats();
-        renderPayments();
-        renderSalesReport();
-    });
-
-    db.ref('admin_logs').limitToLast(50).on('value', snap => {
-        const val = snap.val() || {};
-        allLogs = Object.values(val).reverse();
-        document.getElementById('logsList').innerHTML = allLogs.length
-            ? allLogs.map(l => `<div class="log-item"><b>${escapeHTML(l.action)}</b> — ${escapeHTML(l.target)} <span style="color:#777;float:right;">${escapeHTML(l.time)}</span></div>`).join("")
-            : "<p style='text-align:center;color:#777;'>No activity logs yet.</p>";
-    });
-}
-
-function getOwnersList() {
-    return Object.keys(allUsers).map(uid => ({ uid, ...allUsers[uid] })).filter(u => u.role === 'owner' || u.phone);
-}
-
-function updateStats() {
-    const owners = getOwnersList();
-    const today = getTodayISO();
-    let total = 0, active = 0, expired = 0, pending = 0;
-
-    owners.forEach(u => {
-        if (u.status === 'deleted') return; // trash excluded from main stats
-        total++;
-        if (u.status === 'active' && u.expiry && u.expiry >= today) active++;
-        else expired++;
-    });
-
-    Object.values(allRequests).forEach(r => {
-        if (r.status === 'pending') pending++;
-    });
-
-    document.getElementById("statTotal").innerText = total;
-    document.getElementById("statActive").innerText = active;
-    document.getElementById("statExpired").innerText = expired;
-    document.getElementById("statPending").innerText = pending;
-}
-  /* ================== PAYMENTS ================== */
-function setPayFilter(f, el) {
-    currentPayFilter = f;
-    document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
-    if (el) el.classList.add('active');
+/* ================== LOAD DATA ================== */
+function loadAdminData(){
+  db.ref('users').on('value',snap=>{
+    allUsers=snap.val()||{};
+    updateStats();
+    renderRestaurantsTable();
+    renderTrash();
+  });
+  db.ref('payment_requests').on('value',snap=>{
+    allRequests=snap.val()||{};
+    updateStats();
     renderPayments();
+    renderSalesReport();
+  });
+  db.ref('admin_logs').limitToLast(50).on('value',snap=>{
+    const val=snap.val()||{};
+    allLogs=Object.values(val).reverse();
+    document.getElementById('logsList').innerHTML=allLogs.length
+      ? allLogs.map(l=>`<div class="log-item"><span><b>${escapeHTML(l.action)}</b> — ${escapeHTML(l.target)}</span><span style="color:var(--text-muted);font-size:11.5px">${escapeHTML(l.time)}</span></div>`).join("")
+      : "<p style='text-align:center;color:var(--text-muted)'>No activity logs yet.</p>";
+  });
 }
 
-function renderPayments() {
-    const reqList = document.getElementById("paymentRequestsList");
-    let pendingHtml = "";
-    let historyHtml = "";
-    let pendingCount = 0;
-
-    Object.keys(allRequests).forEach(uid => {
-        const req = allRequests[uid];
-        if (!req) return;
-        if (req.status === 'pending') {
-            pendingCount++;
-            pendingHtml += `
-            <div class="req-card">
-                <div class="req-info">
-                    <h4>${escapeHTML(req.name)}</h4>
-                    <p>📧 ${escapeHTML(req.email)}</p>
-                    <p style="margin-top:6px;">
-                        <b>Plan:</b> <span class="plan-badge">${escapeHTML(req.plan)}</span> &nbsp; 
-                        <b>Amount:</b> <span style="color:#4caf50;font-weight:bold;">₹${escapeHTML(req.amount)}</span> &nbsp; 
-                        <b>Date:</b> ${escapeHTML(req.date)}
-                    </p>
-                </div>
-                <div style="margin-top:10px;display:flex;gap:8px;">
-                    <button class="btn-approve" onclick="approvePayment('${escapeHTML(uid)}', '${escapeHTML(req.plan)}')">✅ Approve</button>
-                    <button class="btn-reject" onclick="rejectPayment('${escapeHTML(uid)}')">❌ Reject</button>
-                </div>
-            </div>`;
-        }
-        if (currentPayFilter === 'all' || req.status === currentPayFilter) {
-            historyHtml += `<div class="req-card"><b>${escapeHTML(req.name)}</b> — ${escapeHTML(req.plan)} — ₹${escapeHTML(req.amount)} <span style="float:right;font-weight:bold;color:${req.status==='approved'?'#4caf50':req.status==='rejected'?'#f44336':'#ff9800'}">${escapeHTML(req.status.toUpperCase())}</span><br><small style="color:#777">${escapeHTML(req.date)}</small></div>`;
-        }
-    });
-
-    reqList.innerHTML = pendingHtml || "<p style='text-align:center;color:#4caf50;font-weight:bold;'>✅ No pending payment requests.</p>";
-    document.getElementById("paymentHistoryList").innerHTML = historyHtml || "<p style='text-align:center;color:#777;'>No history found.</p>";
+function getOwnersList(){
+  return Object.keys(allUsers).map(uid=>({uid,...allUsers[uid]})).filter(u=>u && (u.role==='owner'||u.phone));
 }
 
-function approvePayment(uid, planName) {
-    if (!confirm(`Approve payment for ${planName}?`)) return;
+function updateStats(){
+  const owners=getOwnersList(),today=getTodayISO();
+  let total=0,active=0,expired=0,pending=0;
+  owners.forEach(u=>{
+    if(u.status==='deleted')return;
+    total++;
+    if(u.status==='active'&&u.expiry&&u.expiry>=today)active++;
+    else expired++;
+  });
+  Object.values(allRequests).forEach(r=>{if(r&&r.status==='pending')pending++;});
+  document.getElementById("statTotal").innerText=total;
+  document.getElementById("statActive").innerText=active;
+  document.getElementById("statExpired").innerText=expired;
+  document.getElementById("statPending").innerText=pending;
+}
+/* ================== PAYMENTS ================== */
+function setPayFilter(f,el){
+  currentPayFilter=f;
+  document.querySelectorAll('.filter-tabs button').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  renderPayments();
+}
 
-    db.ref('payment_requests/' + uid).once('value').then(reqSnap => {
-        const req = reqSnap.val();
-        if (!req || req.status !== 'pending') return alert("⚠️ यह रिक्वेस्ट पहले से Approve/Reject हो चुकी है।");
+function renderPayments(){
+  const reqList=document.getElementById("paymentRequestsList");
+  let pendingHtml="",historyHtml="",pendingCount=0;
 
-        let months = 1;
-        const p = (planName || "").toLowerCase();
-        if (p.includes("3")) months = 3;
-        else if (p.includes("6")) months = 6;
-        else if (p.includes("year") || p.includes("12")) months = 12;
+  const entries=Object.keys(allRequests).map(k=>({key:k,...allRequests[k]})).filter(r=>r && r.uid);
+  entries.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
 
-        db.ref('users/' + uid).once('value').then(snap => {
-            const user = snap.val() || {};
-            const todayStr = getTodayISO();
-            let baseDate = (user.expiry && user.expiry >= todayStr) ? new Date(user.expiry + "T00:00:00") : new Date();
-            baseDate.setMonth(baseDate.getMonth() + months);
-            const newExpiry = formatDate(baseDate);
+  entries.forEach(req=>{
+    if(req.status==='pending'){
+      pendingCount++;
+      pendingHtml+=`<div class="req-card">
+        <div class="req-info">
+          <h4>${escapeHTML(req.name)}</h4>
+          <p>📧 ${escapeHTML(req.email)}</p>
+          <p style="margin-top:6px">
+            <b>Plan:</b> <span class="plan-badge">${escapeHTML(req.plan)}</span> &nbsp;
+            <b>Amount:</b> <span style="color:var(--success);font-weight:800">₹${escapeHTML(req.amount)}</span> &nbsp;
+            <b>Date:</b> ${escapeHTML(req.date)}
+          </p>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn-approve" onclick="approvePayment('${escapeHTML(req.key)}','${escapeHTML(req.plan)}','${escapeHTML(req.uid)}')">✅ Approve</button>
+          <button class="btn-reject" onclick="rejectPayment('${escapeHTML(req.key)}')">❌ Reject</button>
+        </div>
+      </div>`;
+    }
+    if(currentPayFilter==='all'||req.status===currentPayFilter){
+      const stColor = req.status==='approved' ? 'var(--success)' : req.status==='rejected' ? 'var(--danger)' : 'var(--warning)';
+      historyHtml+=`<div class="req-card">
+        <b>${escapeHTML(req.name)}</b> — ${escapeHTML(req.plan)} — ₹${escapeHTML(req.amount)}
+        <span style="float:right;font-weight:800;color:${stColor}">${escapeHTML((req.status||'').toUpperCase())}</span>
+        <br><small style="color:var(--text-muted)">${escapeHTML(req.date)}</small>
+      </div>`;
+    }
+  });
 
-            const updates = {};
-            updates['users/' + uid + '/status'] = 'active';
-            updates['users/' + uid + '/expiry'] = newExpiry;
-            updates['payment_requests/' + uid + '/status'] = 'approved';
+  reqList.innerHTML=pendingHtml||"<p style='text-align:center;color:var(--success);font-weight:700'>✅ No pending payment requests.</p>";
+  document.getElementById("paymentHistoryList").innerHTML=historyHtml||"<p style='text-align:center;color:var(--text-muted)'>No history found.</p>";
+  document.getElementById("statPending").innerText=pendingCount;
+}
 
-            db.ref().update(updates).then(() => {
-                logAction(`Approved Payment (${planName})`, req.name || uid);
-                alert(`✅ Approved! New Expiry: ${newExpiry}`);
-            }).catch(e => alert("Error: " + e.message));
+function approvePayment(reqKey, planName, uidParam) {
+  if (!confirm(`Approve payment for ${planName}?`)) return;
+  const reqRef = db.ref('payment_requests/' + reqKey);
+  reqRef.once('value').then(reqSnap => {
+    const req = reqSnap.val();
+    if (!req || req.status !== 'pending') return alert("⚠️ यह रिक्वेस्ट पहले से Approve/Reject हो चुकी है।");
+    const uid = req.uid || uidParam;
+    let months = 1;
+    const p = (planName || "").toLowerCase();
+    if (p.includes("3")) months = 3;
+    else if (p.includes("6")) months = 6;
+    else if (p.includes("year") || p.includes("12")) months = 12;
+
+    db.ref('users/' + uid).once('value').then(snap => {
+      const user = snap.val() || {};
+      const todayStr = getTodayISO();
+      let baseDate = (user.expiry && user.expiry >= todayStr) ? new Date(user.expiry + "T00:00:00") : new Date();
+      baseDate.setMonth(baseDate.getMonth() + months);
+      const newExpiry = formatDate(baseDate);
+
+      db.runTransaction(tx => tx.get(reqRef).then(s => {
+        const cur = s.val();
+        if (!cur || cur.status !== 'pending') return Promise.reject("Already processed");
+        return { status: 'approved', approvedAt: new Date().toLocaleString("en-IN") };
+      })).then(() => {
+        const updates = {};
+        updates['users/' + uid + '/status'] = 'active';
+        updates['users/' + uid + '/expiry'] = newExpiry;
+        updates['users/' + uid + '/plan'] = planName;
+        updates['restaurants/' + uid + '/settings/isActive'] = true;
+        updates['restaurants/' + uid + '/settings/publicExpiry'] = newExpiry;
+        db.ref().update(updates).then(() => {
+          const histId = "HIST_" + Date.now();
+          db.ref('payment_history/' + histId).set({
+            uid, name: req.name || user.name || "", email: req.email || user.email || "",
+            plan: planName, amount: req.amount || 0, status: 'approved',
+            approvedAt: new Date().toLocaleString("en-IN"), expiry: newExpiry, timestamp: Date.now()
+          }).catch(()=>{});
+          logAction(`Approved Payment (${planName})`, req.name || uid);
+          alert(`✅ Approved! New Expiry: ${newExpiry}`);
         });
+      }).catch(e => { if(e !== "Already processed") alert("Error: " + e); });
     });
+  });
 }
 
-function rejectPayment(uid) {
-    if (!confirm("Reject this payment request?")) return;
-    db.ref('payment_requests/' + uid).once('value').then(snap => {
-        const req = snap.val();
-        db.ref('payment_requests/' + uid).update({ status: 'rejected' }).then(() => {
-            logAction("Rejected Payment", req ? req.name : uid);
-            alert("❌ Payment Rejected.");
-        });
+function rejectPayment(reqKey) {
+  if (!confirm("Reject this payment request?")) return;
+  db.ref('payment_requests/' + reqKey).once('value').then(snap => {
+    const req = snap.val();
+    db.ref('payment_requests/' + reqKey).update({ status: 'rejected' }).then(() => {
+      logAction("Rejected Payment", req ? req.name : reqKey);
+      alert("❌ Payment Rejected.");
     });
+  });
 }
 
 /* ================== RESTAURANTS ================== */
 function renderRestaurantsTable() {
-    const search = (document.getElementById("restSearch").value || "").toLowerCase().trim();
-    const owners = getOwnersList().filter(u => u.status !== 'deleted');
-    const today = getTodayISO();
-    let html = "";
+  const search = (document.getElementById("restSearch").value || "").toLowerCase().trim();
+  const owners = getOwnersList().filter(u => u.status !== 'deleted');
+  const today = getTodayISO();
+  let html = "";
 
-    owners.forEach(u => {
-        const text = `${u.name||''} ${u.email||''} ${u.phone||''}`.toLowerCase();
-        if (search && !text.includes(search)) return;
+  owners.forEach(u => {
+    const text = `${u.name||''} ${u.email||''} ${u.phone||''}`.toLowerCase();
+    if (search && !text.includes(search)) return;
 
-        let statusText = "Active", statusClass = "status-active";
-        if (u.status === 'blocked') { statusText = "Blocked"; statusClass = "status-blocked"; }
-        else if (u.status !== 'active' || !u.expiry || u.expiry < today) { statusText = "Expired"; statusClass = "status-expired"; }
+    let statusText = "Active", statusClass = "status-active";
+    if (u.status === 'blocked') { statusText = "Blocked"; statusClass = "status-blocked"; }
+    else if (u.status !== 'active' || !u.expiry || u.expiry < today) { statusText = "Expired"; statusClass = "status-expired"; }
 
-        const toggleBtn = u.status === 'blocked'
-            ? `<button class="btn-small btn-activate" onclick="toggleBlock('${escapeHTML(u.uid)}', 'active')">Activate</button>`
-            : `<button class="btn-small btn-block" onclick="toggleBlock('${escapeHTML(u.uid)}', 'blocked')">Block</button>`;
+    const toggleBtn = u.status === 'blocked'
+      ? `<button class="btn-small btn-activate" onclick="toggleBlock('${escapeHTML(u.uid)}','active')">Activate</button>`
+      : `<button class="btn-small btn-block" onclick="toggleBlock('${escapeHTML(u.uid)}','blocked')">Block</button>`;
 
-        html += `<tr>
-            <td><b>${escapeHTML(u.name || 'N/A')}</b><br><small style="color:#666;">${escapeHTML(u.email || '')}<br>${escapeHTML(u.phone || '')}</small></td>
-            <td class="${statusClass}">${statusText}</td>
-            <td>${escapeHTML(u.expiry || 'N/A')}</td>
-            <td>
-                ${toggleBtn}
-                <button class="btn-small btn-edit" onclick="editExpiry('${escapeHTML(u.uid)}')">Edit Expiry</button>
-                <button class="btn-small btn-delete" onclick="deleteRestaurant('${escapeHTML(u.uid)}', '${escapeHTML(u.name || '')}')">Delete</button>
-            </td>
-        </tr>`;
-    });
-
-    document.getElementById("restaurantsList").innerHTML = html || "<tr><td colspan='4' style='text-align:center;'>No restaurants found.</td></tr>";
+    html += `<tr>
+      <td><b>${escapeHTML(u.name||'N/A')}</b><br><small style="color:var(--text-muted)">${escapeHTML(u.email||'')}<br>${escapeHTML(u.phone||'')}</small></td>
+      <td class="${statusClass}">${statusText}</td>
+      <td>${escapeHTML(u.expiry||'N/A')}</td>
+      <td>
+        ${toggleBtn}
+        <button class="btn-small btn-edit" onclick="editExpiry('${escapeHTML(u.uid)}')">Edit Expiry</button>
+        <button class="btn-small btn-delete" onclick="deleteRestaurant('${escapeHTML(u.uid)}','${escapeHTML(u.name||'')}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById("restaurantsList").innerHTML = html || "<tr><td colspan='4' style='text-align:center;color:var(--text-muted)'>No restaurants found.</td></tr>";
 }
 
 function toggleBlock(uid, newStatus) {
-    if (!confirm(`${newStatus === 'blocked' ? 'BLOCK' : 'ACTIVATE'} this restaurant?`)) return;
-    db.ref('users/' + uid).update({ status: newStatus }).then(() => {
-        logAction(newStatus === 'blocked' ? "Blocked Restaurant" : "Activated Restaurant", allUsers[uid]?.name || uid);
-        alert(`✅ Restaurant ${newStatus === 'blocked' ? 'Blocked' : 'Activated'}.`);
-    });
+  if (!confirm(`${newStatus === 'blocked' ? 'BLOCK' : 'ACTIVATE'} this restaurant?`)) return;
+  const updates = {};
+  updates['users/' + uid + '/status'] = newStatus;
+  updates['restaurants/' + uid + '/settings/isActive'] = (newStatus === 'active');
+  db.ref().update(updates).then(() => {
+    logAction(newStatus === 'blocked' ? "Blocked Restaurant" : "Activated Restaurant", allUsers[uid]?.name || uid);
+    alert(`✅ Restaurant ${newStatus === 'blocked' ? 'Blocked' : 'Activated'}.`);
+  });
 }
 
 function editExpiry(uid) {
-    const u = allUsers[uid];
-    if (!u) return;
-    const newDate = prompt("Enter new expiry date (YYYY-MM-DD):", u.expiry || getTodayISO());
-    if (!newDate) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return alert("Invalid date format. Use YYYY-MM-DD");
-    const today = getTodayISO();
-    const newStatus = newDate >= today ? 'active' : 'inactive';
-    db.ref('users/' + uid).update({ expiry: newDate, status: newStatus }).then(() => {
-        logAction(`Manual Expiry Update (${newDate})`, u.name || uid);
-        alert(`✅ Expiry updated to ${newDate} (${newStatus})`);
-    });
+  const u = allUsers[uid]; if (!u) return;
+  const newDate = prompt("Enter new expiry date (YYYY-MM-DD):", u.expiry || getTodayISO());
+  if (!newDate) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return alert("Invalid date format. Use YYYY-MM-DD");
+  const today = getTodayISO();
+  const newStatus = newDate >= today ? 'active' : 'inactive';
+  const updates = {};
+  updates['users/' + uid + '/expiry'] = newDate;
+  updates['users/' + uid + '/status'] = newStatus;
+  updates['restaurants/' + uid + '/settings/publicExpiry'] = newDate;
+  updates['restaurants/' + uid + '/settings/isActive'] = (newDate >= today);
+  db.ref().update(updates).then(() => {
+    logAction(`Manual Expiry Update (${newDate})`, u.name || uid);
+    alert(`✅ Expiry updated to ${newDate} (${newStatus})`);
+  });
 }
 
 function deleteRestaurant(uid, name) {
-    const input = prompt(`⚠️ WARNING: Move "${name}" to Trash?\nType "DELETE" in capital letters to confirm:`);
-    if (input === "DELETE") {
-        db.ref('users/' + uid).update({ status: 'deleted', deletedAt: Date.now() }).then(() => {
-            logAction("Moved to Trash", name || uid);
-            alert(`🗑️ "${name}" moved to Trash.`);
-        });
-    } else if (input !== null) {
-        alert("❌ Cancelled. You must type DELETE exactly.");
-    }
-}
-
+  const input = prompt(`⚠️ WARNING: Move "${name}" to Trash?\nType "DELETE" in capital letters to confirm:`);
+  if (input === "DELETE") {
+    const updates = {};
+    updates['users/' + uid + '/status'] = 'deleted';
+    updates['users/' + uid + '/deletedAt'] = Date.now();
+    updates['restaurants/' + uid + '/settings/isActive'] = false;
+    db.ref().update(updates).then(() => {
+      logAction("Moved to Trash", name || uid);
+      alert(`🗑️ "${name}" moved to Trash.`);
+    });
+  } else if (input !== null) alert("❌ Cancelled. You must type DELETE exactly.");
+  }
   /* ================== TRASH ================== */
 function renderTrash() {
-    const deleted = getOwnersList().filter(u => u.status === 'deleted');
-    let html = "";
-    deleted.forEach(u => {
-        const delDate = u.deletedAt ? new Date(u.deletedAt).toLocaleString("en-IN") : "N/A";
-        html += `<tr>
-            <td><b>${escapeHTML(u.name || 'N/A')}</b></td>
-            <td>${escapeHTML(u.email || '')}<br>${escapeHTML(u.phone || '')}</td>
-            <td>${escapeHTML(delDate)}</td>
-            <td>
-                <button class="btn-small btn-restore" onclick="restoreRestaurant('${escapeHTML(u.uid)}')">♻️ Restore</button>
-                <button class="btn-small btn-delete" onclick="permanentDelete('${escapeHTML(u.uid)}', '${escapeHTML(u.name || '')}')">🗑️ Permanent Delete</button>
-            </td>
-        </tr>`;
-    });
-    document.getElementById("trashList").innerHTML = html || "<tr><td colspan='4' style='text-align:center;color:#4caf50;'>✅ Trash is empty.</td></tr>";
+  const deleted = getOwnersList().filter(u => u.status === 'deleted');
+  let html = "";
+  deleted.forEach(u => {
+    const delDate = u.deletedAt ? new Date(u.deletedAt).toLocaleString("en-IN") : "N/A";
+    html += `<tr>
+      <td><b>${escapeHTML(u.name||'N/A')}</b></td>
+      <td>${escapeHTML(u.email||'')}<br>${escapeHTML(u.phone||'')}</td>
+      <td>${escapeHTML(delDate)}</td>
+      <td>
+        <button class="btn-small btn-restore" onclick="restoreRestaurant('${escapeHTML(u.uid)}')">♻️ Restore</button>
+        <button class="btn-small btn-delete" onclick="permanentDelete('${escapeHTML(u.uid)}','${escapeHTML(u.name||'')}')">🗑️ Permanent</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById("trashList").innerHTML = html || "<tr><td colspan='4' style='text-align:center;color:var(--success)'>✅ Trash is empty.</td></tr>";
 }
 
 function restoreRestaurant(uid) {
-    if (!confirm("Restore this restaurant from Trash?")) return;
-    const u = allUsers[uid];
-    if (!u) return;
-    const today = getTodayISO();
-    const isExpired = !u.expiry || u.expiry < today;
-    const newStatus = isExpired ? 'inactive' : 'active';
-    db.ref('users/' + uid).update({ status: newStatus, deletedAt: null }).then(() => {
-        logAction("Restored from Trash", u.name || uid);
-        if (isExpired) alert("♻️ Restored, but subscription is EXPIRED. Please edit expiry or ask owner to renew.");
-        else alert("♻️ Restored successfully and account is Active.");
-    });
+  if (!confirm("Restore this restaurant from Trash?")) return;
+  const u = allUsers[uid]; if (!u) return;
+  const today = getTodayISO();
+  const isExpired = !u.expiry || u.expiry < today;
+  const newStatus = isExpired ? 'inactive' : 'active';
+  const updates = {};
+  updates['users/' + uid + '/status'] = newStatus;
+  updates['users/' + uid + '/deletedAt'] = null;
+  updates['restaurants/' + uid + '/settings/isActive'] = !isExpired;
+  db.ref().update(updates).then(() => {
+    logAction("Restored from Trash", u.name || uid);
+    if (isExpired) alert("♻️ Restored, but subscription is EXPIRED. Please edit expiry or ask owner to renew.");
+    else alert("♻️ Restored successfully and account is Active.");
+  });
 }
 
 function permanentDelete(uid, name) {
-    const input = prompt(`⚠️ PERMANENT DELETE: "${name}"\nAll data (menu, orders, payments) will be deleted forever.\nType "PERMANENT" in capitals to confirm:`);
-    if (input === "PERMANENT") {
-        const updates = {};
-        updates['users/' + uid] = null;
-        updates['restaurants/' + uid] = null;
-        updates['payment_requests/' + uid] = null;
+  const input = prompt(`⚠️ PERMANENT DELETE: "${name}"\nAll data will be deleted forever.\nType "PERMANENT" in capitals to confirm:`);
+  if (input === "PERMANENT") {
+    const updates = {};
+    updates['users/' + uid] = null;
+    updates['restaurants/' + uid] = null;
+    db.ref('payment_requests').orderByChild('uid').equalTo(uid).once('value').then(snap => {
+      snap.forEach(ch => { updates['payment_requests/' + ch.key] = null; });
+      db.ref('payment_history').orderByChild('uid').equalTo(uid).once('value').then(hSnap => {
+        hSnap.forEach(ch => { updates['payment_history/' + ch.key] = null; });
         db.ref().update(updates).then(() => {
-            logAction("Permanently Deleted", name || uid);
-            alert(`🗑️ "${name}" permanently deleted.`);
+          logAction("Permanently Deleted", name || uid);
+          alert(`🗑️ "${name}" permanently deleted from database.`);
         }).catch(e => alert("Error: " + e.message));
-    } else if (input !== null) {
-        alert("❌ Cancelled. You must type PERMANENT exactly.");
-    }
+      }).catch(()=> {
+        db.ref().update(updates).then(()=> alert(`🗑️ "${name}" permanently deleted.`));
+      });
+    }).catch(()=> {
+      db.ref().update(updates).then(()=> alert(`🗑️ "${name}" permanently deleted.`));
+    });
+  } else if (input !== null) alert("❌ Cancelled. You must type PERMANENT exactly.");
 }
 
-/* ================== SALES / REVENUE ================== */
+/* ================== REVENUE REPORT ================== */
 function renderSalesReport() {
-    const requests = Object.values(allRequests);
-    let totalRev = 0, pendingRev = 0, approvedCount = 0, rejectedCount = 0;
-    let rowsHtml = "";
+  const requests = Object.values(allRequests).filter(r=>r && r.uid);
+  let totalRev = 0, pendingRev = 0, approvedCount = 0, rejectedCount = 0, rowsHtml = "";
+  const sorted = Object.keys(allRequests).map(k => ({ key: k, ...allRequests[k] })).filter(r => r && r.uid).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
 
-    const sorted = Object.keys(allRequests).map(uid => ({ uid, ...allRequests[uid] })).sort((a,b) => (b.date||"").localeCompare(a.date||""));
+  sorted.forEach(r => {
+    if (r.status === 'approved') { totalRev += Number(r.amount||0); approvedCount++; }
+    if (r.status === 'pending') { pendingRev += Number(r.amount||0); }
+    if (r.status === 'rejected') { rejectedCount++; }
+    const stColor = r.status==='approved'?'var(--success)':r.status==='rejected'?'var(--danger)':'var(--warning)';
+    rowsHtml += `<tr>
+      <td><b>${escapeHTML(r.name)}</b><br><small style="color:var(--text-muted)">${escapeHTML(r.email)}</small></td>
+      <td>${escapeHTML(r.plan)}</td>
+      <td>₹${escapeHTML(r.amount)}</td>
+      <td>${escapeHTML(r.date)}</td>
+      <td style="font-weight:800;color:${stColor}">${escapeHTML((r.status||'').toUpperCase())}</td>
+    </tr>`;
+  });
 
-    sorted.forEach(r => {
-        if (r.status === 'approved') { totalRev += Number(r.amount||0); approvedCount++; }
-        if (r.status === 'pending') { pendingRev += Number(r.amount||0); }
-        if (r.status === 'rejected') { rejectedCount++; }
-        rowsHtml += `<tr>
-            <td><b>${escapeHTML(r.name)}</b><br><small style="color:#666;">${escapeHTML(r.email)}</small></td>
-            <td>${escapeHTML(r.plan)}</td>
-            <td>₹${escapeHTML(r.amount)}</td>
-            <td>${escapeHTML(r.date)}</td>
-            <td style="font-weight:bold;color:${r.status==='approved'?'#4caf50':r.status==='rejected'?'#f44336':'#ff9800'}">${escapeHTML(r.status.toUpperCase())}</td>
-        </tr>`;
-    });
+  document.getElementById("salesSummary").innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+    <div style="background:rgba(22,163,74,0.12);padding:12px;border-radius:10px;text-align:center;border:1px solid rgba(22,163,74,0.25)"><div style="font-size:11px;color:var(--text-muted);font-weight:700">TOTAL APPROVED REVENUE</div><div style="font-size:22px;font-weight:900;color:var(--success)">₹${totalRev}</div></div>
+    <div style="background:rgba(217,119,6,0.12);padding:12px;border-radius:10px;text-align:center;border:1px solid rgba(217,119,6,0.25)"><div style="font-size:11px;color:var(--text-muted);font-weight:700">PENDING REVENUE</div><div style="font-size:22px;font-weight:900;color:var(--warning)">₹${pendingRev}</div></div>
+    <div style="background:rgba(37,99,235,0.12);padding:12px;border-radius:10px;text-align:center;border:1px solid rgba(37,99,235,0.25)"><div style="font-size:11px;color:var(--text-muted);font-weight:700">APPROVED PAYMENTS</div><div style="font-size:22px;font-weight:900;color:var(--primary)">${approvedCount}</div></div>
+    <div style="background:rgba(220,38,38,0.12);padding:12px;border-radius:10px;text-align:center;border:1px solid rgba(220,38,38,0.25)"><div style="font-size:11px;color:var(--text-muted);font-weight:700">REJECTED PAYMENTS</div><div style="font-size:22px;font-weight:900;color:var(--danger)">${rejectedCount}</div></div>
+  </div>`;
 
-    document.getElementById("salesSummary").innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
-            <div style="background:#e8f5e9;padding:12px;border-radius:8px;text-align:center;"><div style="font-size:12px;color:#555;">Total Revenue (Approved)</div><div style="font-size:20px;font-weight:bold;color:#2e7d32;">₹${totalRev}</div></div>
-            <div style="background:#fff3e0;padding:12px;border-radius:8px;text-align:center;"><div style="font-size:12px;color:#555;">Pending Revenue</div><div style="font-size:20px;font-weight:bold;color:#e65100;">₹${pendingRev}</div></div>
-            <div style="background:#e3f2fd;padding:12px;border-radius:8px;text-align:center;"><div style="font-size:12px;color:#555;">Approved Payments</div><div style="font-size:20px;font-weight:bold;color:#1565c0;">${approvedCount}</div></div>
-            <div style="background:#ffebee;padding:12px;border-radius:8px;text-align:center;"><div style="font-size:12px;color:#555;">Rejected Payments</div><div style="font-size:20px;font-weight:bold;color:#c62828;">${rejectedCount}</div></div>
-        </div>`;
-    document.getElementById("salesHistoryList").innerHTML = rowsHtml || "<tr><td colspan='5' style='text-align:center;color:#777;'>No payment records.</td></tr>";
+  document.getElementById("salesHistoryList").innerHTML = rowsHtml || "<tr><td colspan='5' style='text-align:center;color:var(--text-muted)'>No payment records.</td></tr>";
 }
 </script>
 </body>
-</html>
+</html> 
