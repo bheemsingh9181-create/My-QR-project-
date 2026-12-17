@@ -655,6 +655,7 @@ const googleProvider = new firebase.auth.GoogleAuthProvider();
 const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2";
 const BASE_URL = location.origin + location.pathname;
 
+let restaurantGone = false;
 let currentRestaurantId = "", tableNo = "", isTestingAsCustomer = false, currentUserSession = null;
 let settings = {}, foods = [], orders = [], waiterCalls = [], cart = {};
 let currentCategory = "All", currentVegFilter = "all";
@@ -734,9 +735,13 @@ const DEFAULT_FOODS = [
   {id:2,name:"Cheese Burger",price:100,mrp:100,pct:0,category:"Burger",veg:"veg",available:true,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"},
   {id:3,name:"Cold Coffee",price:80,mrp:80,pct:0,category:"Drinks",veg:"veg",available:true,image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400"}
 ];
+const SAFE_ID=/^[A-Za-z0-9_-]{1,64}$/;
+function keyedList(obj){return Object.keys(obj||{}).filter(k=>SAFE_ID.test(k)&&obj[k]&&typeof obj[k]==='object').map(k=>Object.assign({},obj[k],{id:k}));}
+function parseEnIN(s){const m=String(s||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m)?/i);if(!m)return null;let h=Number(m[4]);const ap=(m[7]||"").toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;const d=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),h,Number(m[5]),Number(m[6]||0));return isNaN(d.getTime())?null:d;}
+function showLoadError(){const sp=document.getElementById("splashScreen");sp.style.display="none";document.getElementById("customerView").classList.remove("hidden");document.getElementById("foodMenu").innerHTML="<h3 style='text-align:center;color:#f44336;margin-top:50px;'>Could not load menu</h3><p style='text-align:center;'>Please check internet and reload.</p>";const sb=document.querySelector('.search-box');if(sb)sb.style.display='none';document.querySelectorAll('.tabs').forEach(t=>t.style.display='none');document.getElementById("needSection").style.display='none';}
 const round2 = n => Math.round((Number(n)||0)*100)/100;
 const fmt = n => { n=round2(n); return Number.isInteger(n)?String(n):n.toFixed(2); };
-function normFood(f){const price=Number(f.price)||0;const mrp=Number(f.mrp)>0?Number(f.mrp):price;return Object.assign({},f,{price,mrp,pct:Number(f.pct)||0});}
+function normFood(f){const price=Number(f.price)||0;const mrp=Number(f.mrp)>0?Number(f.mrp):price;return Object.assign({},f,{id:Number(f.id),price,mrp,pct:Number(f.pct)||0});}
 function escapeHTML(str){return String(str||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showToast(msg){const t=document.createElement("div");t.className="toast";t.innerText=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);}
 function getTodayISO(){const now=new Date();const offset=now.getTimezoneOffset()*60000;return new Date(now.getTime()-offset).toISOString().split('T')[0];}
@@ -795,7 +800,7 @@ function confirmCrop() {
 }
   /* AUTH */
 function signInWithGoogle(){auth.signInWithRedirect(googleProvider).catch(e=>alert("Login Failed: "+e.message));}
-auth.getRedirectResult().catch(()=>{});
+auth.getRedirectResult().catch(e=>{ if(e && e.code!=='auth/no-auth-event') alert("Login Failed: "+e.message); });
 function logoutOwner(){if(!confirm("Logout?"))return;auth.signOut().then(()=>location.reload());}
 function saveCloud(path,data){if(!currentRestaurantId)return;db.ref('restaurants/'+currentRestaurantId+'/'+path).set(data).catch(e=>alert("Error: "+e.message));}
 
@@ -931,8 +936,8 @@ function startOwnerDashboard(uid) {
       const today = new Date(getTodayISO());
       if (u.expiry) {
         const expDate = new Date(u.expiry);
-        const diffDays = Math.ceil(Math.abs(expDate - today) / (1000 * 60 * 60 * 24));
-        document.getElementById("planDaysLeft").innerText = diffDays + " Days";
+        const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+        document.getElementById("planDaysLeft").innerText = diffDays >= 0 ? (diffDays + " Days") : "Expired";
       }
       document.getElementById("planStatusText").innerText = (u.status === 'active') ? "Active" : (u.status || "Inactive");
       document.getElementById("planStatusText").style.color = (u.status === 'active') ? "#4caf50" : "#f44336";
@@ -949,8 +954,8 @@ function startOwnerDashboard(uid) {
       if (Array.isArray(data.foods)) foods = data.foods.filter(Boolean).map(normFood);
       else if (data.foods && typeof data.foods === 'object') foods = Object.values(data.foods).filter(Boolean).map(normFood);
       else foods = DEFAULT_FOODS;
-      const newOrders = data.orders ? Object.values(data.orders).filter(Boolean).reverse() : [];
-      const newWaiterCalls = data.waiterCalls ? Object.values(data.waiterCalls).filter(Boolean) : [];
+      const newOrders = keyedList(data.orders).reverse();
+      const newWaiterCalls = keyedList(data.waiterCalls);
 
       let lastAlertedOrderId = localStorage.getItem(`lastAlert_${currentRestaurantId}`) || "";
       const latestPending = newOrders.find(o => o.status === "Pending");
@@ -1054,6 +1059,7 @@ window.onload = () => {
     };
     db.ref('restaurants/' + currentRestaurantId + '/settings').once('value').then(snap => {
       if (!snap.exists()) {
+        restaurantGone = true;
         splash.style.display = "none"; document.getElementById("customerView").classList.remove("hidden");
         document.getElementById("displayName").innerText = "Restaurant";
         document.getElementById("foodMenu").innerHTML = "<h3 style='text-align:center;color:#f44336;margin-top:50px;'>Restaurant Not Found!</h3><p style='text-align:center;'>The QR code is invalid or removed.</p>";
@@ -1072,6 +1078,7 @@ window.onload = () => {
       // Check active/expired/blocked
       const checkRestaurantClosed = (s) => {
         const expired = s.publicExpiry && s.publicExpiry < getTodayISO();
+        restaurantGone = !!(s.isActive === false || expired);
         if (s.isActive === false || expired) {
           document.getElementById("foodMenu").innerHTML = "<h3 style='text-align:center;color:#f44336;margin-top:50px;'>Restaurant Temporarily Closed</h3><p style='text-align:center;'>This restaurant is currently unavailable for online ordering.</p>";
           document.querySelector('.search-box').style.display = 'none';
@@ -1091,7 +1098,7 @@ window.onload = () => {
         applyTheme(); updateHeader();
         if (!checkRestaurantClosed(settings)) renderMenu();
       });
-    });
+    }).catch(() => { showLoadError(); });
     db.ref('restaurants/' + currentRestaurantId + '/foods').once('value').then(snap => {
       const val = snap.val();
       if (Array.isArray(val)) foods = val.filter(Boolean).map(normFood);
@@ -1105,22 +1112,29 @@ window.onload = () => {
         else foods = DEFAULT_FOODS;
         renderMenu();
       });
-    });
+    }).catch(() => { foodsLoaded = true; });
     const activeId = localStorage.getItem(`activeOrder_${currentRestaurantId}`);
     if (activeId) {
-      db.ref('restaurants/' + currentRestaurantId + '/orders/' + activeId).on('value', snap => {
-        const o = snap.val();
-        if (o) {
-          if (lastOrderStatus === 'Pending' && o.status === 'Accepted') { showPopup('accept'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false); }
-          if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') { showPopup('reject'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false); }
-          lastOrderStatus = o.status; checkActiveOrder(o);
-        }
-      });
+      watchMyOrder(activeId);
     }
     initCustomerApp();
   }
 };
 
+let custOrderRef=null, custOrderCb=null;
+function watchMyOrder(id) {
+  if (custOrderRef && custOrderCb) custOrderRef.off('value', custOrderCb);
+  custOrderRef = db.ref('restaurants/' + currentRestaurantId + '/orders/' + id);
+  custOrderCb = snap => {
+    const o = snap.val();
+    if (o) {
+      if (lastOrderStatus === 'Pending' && o.status === 'Accepted') { showPopup('accept'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false); }
+      if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') { showPopup('reject'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false); }
+      lastOrderStatus = o.status; checkActiveOrder(o);
+    }
+  };
+  custOrderRef.on('value', custOrderCb);
+}
 function showPopup(type) {
   const popup = document.getElementById("statusPopup"), icon = document.getElementById("popupIcon"), text = document.getElementById("popupText");
   const dict = translations[currentLang] || translations.hi;
@@ -1144,11 +1158,12 @@ function ensureTable(){
 function renderMenu() {
   const dict = translations[currentLang] || translations.hi;
   const menuEl = document.getElementById("foodMenu"); if(!menuEl) return;
+  if (restaurantGone) return;
   if (settings.modernMenu3) menuEl.className = "menu modern-menu-3";
   else if (settings.modernMenu) menuEl.className = "menu modern-menu";
   else menuEl.className = "menu";
   const cats = ["All", ...new Set(foods.map(f => f.category || "Other"))];
-  document.getElementById("categoryTabs").innerHTML = cats.map(c => `<button class="${currentCategory === c ? 'active' : ''}" onclick="setCategory('${escapeHTML(c)}')">${escapeHTML(c)}</button>`).join("");
+  document.getElementById("categoryTabs").innerHTML = cats.map(c => `<button class="${currentCategory === c ? 'active' : ''}" data-c="${escapeHTML(c)}" onclick="setCategory(this.dataset.c)">${escapeHTML(c)}</button>`).join("");
   const searchTxt = (document.getElementById("searchInput").value || "").toLowerCase().trim();
   const sortedFoods = [...foods].sort((a,b) => (Number(a.sortOrder)||9999) - (Number(b.sortOrder)||9999));
   let html = "";
@@ -1226,6 +1241,7 @@ function placeOrder() {
   const phone = document.getElementById("customerPhone").value.trim();
   if (!name) return alert("Enter Name");
   if (!Object.keys(cart).length) return alert("Select food first");
+  if (restaurantGone) return alert("Restaurant is not available.");
   if (!ensureTable()) return;
   const id = "ORD" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*90+10);
   const items = [];
@@ -1240,14 +1256,7 @@ function placeOrder() {
   db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).set(order).then(() => {
     localStorage.setItem(`activeOrder_${currentRestaurantId}`, id);
     lastOrderStatus = "Pending";
-    db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).on('value', snap => {
-      const o = snap.val();
-      if (o) {
-        if (lastOrderStatus === 'Pending' && o.status === 'Accepted') { showPopup('accept'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false); }
-        if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') { showPopup('reject'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false); }
-        lastOrderStatus = o.status; checkActiveOrder(o);
-      }
-    });
+    watchMyOrder(id);
     if (settings.autoWhatsApp && settings.whatsapp) {
       let label = settings.businessType === 'hotel' ? 'Room' : 'Table';
       let msg = `*NEW ORDER* (${settings.name})\n👤 ${name} | ${label} ${tableNo}\n-------------------\n`;
@@ -1425,7 +1434,7 @@ function saveTableCount(){const n=Number(document.getElementById("tableQty").val
 function getTableMinutes(key){
   const act=tableActiveOrders(key);if(!act.length)return 0;
   let earliest=Date.now();
-  act.forEach(o=>{let t=o.timestamp||new Date(o.date).getTime();if(isNaN(t))t=Date.now();if(t<earliest)earliest=t;});
+  act.forEach(o=>{let t=o.timestamp||parseOrderDate(o).getTime();if(!t||isNaN(t))t=Date.now();if(t<earliest)earliest=t;});
   return Math.max(0,Math.floor((Date.now()-earliest)/60000));
 }
 function getTableTime(key){const mins=getTableMinutes(key);if(mins<1)return "Just Now";if(mins<60)return mins+" Mins";return Math.floor(mins/60)+"h "+(mins%60)+"m";}
@@ -1490,12 +1499,12 @@ function renderOwnerOrders() {
       return `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)} (${paymentText})</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending","Accepted","Preparing","Ready","Served","Paid","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><div style="display:flex;gap:6px;margin-top:6px"><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button><button class="green small" onclick="sendWhatsAppBill('${o.id}')">📲 WhatsApp Bill</button></div></div>`;
     }).join("")
     : '<p style="text-align:center;color:#777;font-size:14px">No past orders.</p>';
-  const pendingCount = pending.length; if (pendingCount > 0) { if(settings.alertMode !== 'voice') startAlarm(); } else { stopAlarm(); stopVoiceLoop(); }
+  const pendingCount = pending.length; if (pendingCount > 0) { if(settings.alertMode !== 'voice') startAlarm(); } else { stopAlarm(); if (!waiterCalls.length) stopVoiceLoop(); }
   document.getElementById("alarmText").innerHTML = pendingCount > 0 ? `🔔 <b>${pendingCount} Pending Order</b>` : "✅ No Pending Orders";
   renderTables();
 }
 function renderWaiterCalls() {
-  const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); stopVoiceLoop(); renderTables(); return; }
+  const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); if (!orders.some(o => o.status === "Pending")) stopVoiceLoop(); renderTables(); return; }
   box.classList.remove("hidden");
   document.getElementById("waiterList").innerHTML = waiterCalls.map(c => `<div class="waiter-item"><div><b style="color:#d84315">${settings.businessType === 'hotel' ? 'Room' : 'Table'}: ${escapeHTML(String(c.table))}</b><br><b>${escapeHTML(c.type)}</b> requested.<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`).join("");
   if(settings.alertMode !== 'voice') startWaiterAlarm();
@@ -1686,7 +1695,7 @@ function receiptNode(o) {
 function printReceiptById(id){const o=orders.find(x=>x.id===id);if(!o)return alert("Order not found.");doPrint(receiptNode(o));}
 function parseOrderDate(o){
   if(o.timestamp)return new Date(o.timestamp);
-  if(o.date){const d=new Date(o.date);if(!isNaN(d.getTime()))return d;}
+  if(o.date){const d=parseEnIN(o.date);if(d)return d;const d2=new Date(o.date);if(!isNaN(d2.getTime()))return d2;}
   return new Date(0);
 }
 function renderSalesData() {
@@ -1699,7 +1708,7 @@ function renderSalesData() {
   else if (filter === "custom" && customDateInput.value) { const targetDate = new Date(customDateInput.value).toDateString(); filteredOrders = orders.filter(o => parseOrderDate(o).toDateString() === targetDate && o.status !== "Cancelled"); }
   const paid = filteredOrders.filter(o => o.status === "Paid");
   let totalRev = 0, cashRev = 0, onlineRev = 0;
-  filteredOrders.forEach(o => { totalRev += Number(o.total || 0); if(o.payment === "Cash") cashRev += Number(o.total || 0); else onlineRev += Number(o.total || 0); });
+  paid.forEach(o => { totalRev += Number(o.total || 0); if(o.payment === "Cash") cashRev += Number(o.total || 0); else onlineRev += Number(o.total || 0); });
   document.getElementById("salesData").innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px">
       <div style="background:#e8f5e9;padding:10px;border-radius:8px;text-align:center"><div style="font-size:12px;color:#555">Total Orders</div><div style="font-size:20px;font-weight:bold;color:#2e7d32">${filteredOrders.length}</div></div>
