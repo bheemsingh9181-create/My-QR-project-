@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>QR Restaurant & Hotel Pro</title>
+<!-- WhatsApp / Social Banner Meta Tags -->
+<meta name="theme-color" content="#e91e63">
+<meta property="og:title" content="QR Restaurant & Hotel Pro">
+<meta property="og:description" content="Smart QR Menu, Voice Order Alerts, Table/Room Billing & Sales Reports for Restaurants & Hotels.">
+<meta property="og:image" content="https://bheemsingh9181-create.github.io/My-QR-project-/banner.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bheemsingh9181-create.github.io/My-QR-project-/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QR Restaurant & Hotel Pro">
+<meta name="twitter:description" content="Smart QR Menu, Voice Order Alerts, Table/Room Billing & Sales Reports.">
+<meta name="twitter:image" content="https://bheemsingh9181-create.github.io/My-QR-project-/banner.jpg">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -152,7 +166,8 @@ textarea{min-height:70px;resize:vertical}
 </style>
 </head>
 <body>
-    <div id="splashScreen"><h1 id="splashText"></h1><p>Scan • Order • Enjoy</p></div>
+
+  <div id="splashScreen"><h1 id="splashText"></h1><p>Scan • Order • Enjoy</p></div>
 <div id="statusPopup"><div class="popup-box"><div class="popup-icon" id="popupIcon"></div><p class="popup-text" id="popupText"></p></div></div>
 
 <!-- HUB VIEW -->
@@ -334,9 +349,8 @@ textarea{min-height:70px;resize:vertical}
       <button onclick="callWaiter('Waiter')" data-lang="waiter">🙋 Waiter</button>
     </div>
   </div>
-</div> 
-
-  <button id="floatingBackBtn" class="blue hidden" onclick="returnToOwnerView()" style="position:fixed;bottom:20px;right:20px;z-index:999;padding:12px 20px;border-radius:30px;box-shadow:0 4px 15px rgba(0,0,0,.3);font-size:14px;font-weight:bold">👨‍🍳 Back to Dashboard</button>
+</div>
+<button id="floatingBackBtn" class="blue hidden" onclick="returnToOwnerView()" style="position:fixed;bottom:20px;right:20px;z-index:999;padding:12px 20px;border-radius:30px;box-shadow:0 4px 15px rgba(0,0,0,.3);font-size:14px;font-weight:bold">👨‍🍳 Back to Dashboard</button>
 
 <!-- OWNER DASHBOARD -->
 <div id="ownerView" class="panel hidden">
@@ -384,8 +398,9 @@ textarea{min-height:70px;resize:vertical}
         <div class="table-circles-container" id="tableCircles"></div>
       </div>
     </div>
-  </div> 
-    <!-- SETTINGS TAB -->
+  </div>
+
+  <!-- SETTINGS TAB -->
   <div id="ownerTabSettings" class="owner-content hidden">
     <div class="section-box" style="background:#e3f2fd;border-left:5px solid #1976d2">
       <h3 style="color:#1976d2;margin-bottom:10px">💳 Your Plan Details</h3>
@@ -463,9 +478,25 @@ textarea{min-height:70px;resize:vertical}
       <div style="margin-top:15px">
         <label class="small-txt" data-lang="upi_id_label">Your UPI ID (Optional)</label>
         <input id="settingUpi" placeholder="e.g. name@paytm">
-        <button class="green" style="width:100%" onclick="saveRestaurantSettings()" data-lang="save_settings">💾 Save All Settings</button>
       </div>
+
+         <!-- KITCHEN DASHBOARD SETTINGS -->
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
+        <h4 style="margin:0 0 10px 0;color:#1976d2;font-size:15px">🍳 Kitchen Dashboard</h4>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
+          <input type="checkbox" id="settingKitchenEnabled" style="width:auto;margin:0" onchange="updateKitchenUI()"> <span>Enable Kitchen Dashboard (किचन डिस्प्ले चालू करें)</span>
+        </label>
+        <label class="small-txt">Set Kitchen PIN (4 to 6 digits)</label>
+        <input id="settingKitchenPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234">
+        <div id="kitchenLinkBox" class="hidden" style="margin-top:8px">
+          <button class="blue" style="width:100%" onclick="copyKitchenLink()">📋 Copy Kitchen Dashboard Link</button>
+          <p class="small-txt" style="margin-top:6px">इस लिंक को किचन वाले टैबलेट/फोन के Chrome में खोलें। PIN डालने पर ही किचन डैशबोर्ड खुलेगा।</p>
+        </div>
+      </div>
+
+      <button class="green" style="width:100%;margin-top:15px" onclick="saveRestaurantSettings()" data-lang="save_settings">💾 Save All Settings</button>
     </div>
+
     <div class="section-box">
       <h3 data-lang="review_discount">⭐ Review Discount</h3>
       <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold">
@@ -483,6 +514,7 @@ textarea{min-height:70px;resize:vertical}
         <button class="red" style="flex:1" onclick="removeBulk()" data-lang="remove">छूट हटाएँ</button>
       </div>
     </div>
+
     <div class="section-box hidden" id="editPanel" style="border:2px solid var(--theme-header)">
       <h3 data-lang="edit_food">✏️ Edit Food</h3>
       <input id="editName" placeholder="Food Name">
@@ -506,6 +538,7 @@ textarea{min-height:70px;resize:vertical}
         <button class="sec" style="flex:1" onclick="cancelEdit()">Cancel</button>
       </div>
     </div>
+
     <div class="section-box">
       <h3 data-lang="add_food">➕ Add New Food</h3>
       <input id="addFoodName" placeholder="Food Name">
@@ -526,15 +559,18 @@ textarea{min-height:70px;resize:vertical}
       <img id="foodImgPreview" class="hidden" style="max-width:80px;border-radius:8px;margin-bottom:10px">
       <button class="green" style="width:100%" onclick="addNewFood()">Add Food</button>
     </div>
+
     <div class="section-box">
       <h3 data-lang="manage_menu">📝 Manage Menu</h3>
       <div id="manageFoodList"></div>
     </div>
+
     <div class="section-box" style="background:#e3f2fd;border-left:5px solid #1976d2">
       <h3 style="color:#1976d2;margin-bottom:10px">📞 Help & Support</h3>
       <p style="font-size:14px;margin:5px 0">📧 Email: <b>bheemsingh9181@gmail.com</b></p>
       <p style="font-size:14px;margin:5px 0">📱 WhatsApp: <b>+91 6391881647</b></p>
     </div>
+
     <div class="section-box" style="padding:10px 15px;background:#fafafa;border:1px solid #ddd;cursor:pointer" onclick="openReadTerms()">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:13px;font-weight:bold;color:#555">📜 Terms & Conditions (View Only)</span>
@@ -582,8 +618,9 @@ textarea{min-height:70px;resize:vertical}
       <button class="green" style="flex:1" onclick="confirmCrop()">✅ Crop & Save</button>
     </div>
   </div>
-</div> 
-  <!-- CART / TRACKING / REVIEW / TABLE MODALS -->
+</div>
+
+<!-- CART / TRACKING / REVIEW / TABLE MODALS -->
 <div id="cartPanel" class="panel hidden">
   <div class="panel-head"><h2 data-lang="your_cart">🛒 Your Cart</h2><button onclick="closePanel('cartPanel')">✕</button></div>
   <div class="panel-body">
@@ -597,7 +634,6 @@ textarea{min-height:70px;resize:vertical}
     <div class="section-box">
       <h3 data-lang="cust_details">Customer Details</h3>
       <input id="customerName" placeholder="Your Name *" data-lang="your_name">
-      <input id="customerPhone" placeholder="WhatsApp Number (e.g. 919876543210)" type="tel">
       <textarea id="customerInstructions" placeholder="Special instructions (optional)" data-lang="instructions"></textarea>
       <label style="font-weight:bold;font-size:14px;color:#333" data-lang="pay_method">Payment Method</label>
       <select id="paymentMethod"><option value="Cash" data-lang="cash">Cash</option><option value="Online" data-lang="upi">Online</option></select>
@@ -619,6 +655,7 @@ textarea{min-height:70px;resize:vertical}
     <button style="width:100%;margin-top:20px;background:#555" onclick="closePanel('trackingModal')">Close</button>
   </div>
 </div>
+
 <div id="reviewModal" class="modal hidden">
   <div class="modal-box">
     <div style="font-size:50px;color:#ffc107;margin-bottom:15px">⭐⭐⭐⭐⭐</div>
@@ -650,14 +687,14 @@ const db = firebase.database();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
 
 const SUPER_ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2";
-const BASE_URL = location.origin + location.pathname;
+const BASE_DIR = location.href.split('?')[0].split('#')[0].replace(/index\.html$/i,'');
+const BASE_URL = BASE_DIR;
 
 let currentRestaurantId = "", tableNo = "", isTestingAsCustomer = false, currentUserSession = null;
 let settings = {}, foods = [], orders = [], waiterCalls = [], cart = {};
 let currentCategory = "All", currentVegFilter = "all";
 let uploadedFoodImgBase64 = "", editingId = null, editImgBase64 = "";
-let trackInterval = null, trackOrderRef = null, trackOrderCb = null, dbListener = null, lastOrderStatus = null, tableTimerInterval = null;
-let customerOrderRef = null, customerOrderCb = null;
+let trackInterval = null, trackOrderRef = null, trackOrderCb = null, activeOrderListenerRef = null, dbListener = null, lastOrderStatus = null, tableTimerInterval = null;
 let cropTarget = null, cropSrcImg = new Image(), cropScale = 1, cropX = 0, cropY = 0, cropDragging = false, cropStartX = 0, cropStartY = 0;
 
 const translations = {
@@ -790,10 +827,9 @@ function confirmCrop() {
   else if (cropTarget === 'edit') { editImgBase64 = dataUrl; const prev = document.getElementById("editPreview"); prev.src = dataUrl; prev.classList.remove("hidden"); }
   else if (cropTarget === 'logo') { settings.logo = dataUrl; saveCloud("settings", settings); showToast("✅ Logo updated!"); }
   cancelCrop();
-} 
-   /* AUTH */
-function signInWithGoogle(){auth.signInWithRedirect(googleProvider).catch(e=>alert("Login Failed: "+e.message));}
-auth.getRedirectResult().catch(()=>{});
+}
+/* AUTH */
+function signInWithGoogle(){auth.signInWithPopup(googleProvider).catch(e=>alert("Login Failed: "+e.message));}
 function logoutOwner(){if(!confirm("Logout?"))return;auth.signOut().then(()=>location.reload());}
 function saveCloud(path,data){if(!currentRestaurantId)return;db.ref('restaurants/'+currentRestaurantId+'/'+path).set(data).catch(e=>alert("Error: "+e.message));}
 
@@ -941,7 +977,7 @@ function startOwnerDashboard(uid) {
   dbListener = db.ref('restaurants/' + uid).on('value', snap => {
     const data = snap.val();
     if (data) {
-      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", headerColor: "#e91e63", bgColor: "#fff5f8", tableCount: 10, businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang }, data.settings || {});
+      settings = Object.assign({ name: "QR Restaurant & Hotel Pro", headerColor: "#e91e63", bgColor: "#fff5f8", tableCount: 10, businessType: "restaurant", gstRate: 0, prepTime: 15, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang, kitchenEnabled: false, kitchenPin: "" }, data.settings || {});
       if (settings.language) { currentLang = settings.language; localStorage.setItem("appLang", currentLang); }
       if (Array.isArray(data.foods)) foods = data.foods.filter(Boolean).map(normFood);
       else if (data.foods && typeof data.foods === 'object') foods = Object.values(data.foods).filter(Boolean).map(normFood);
@@ -973,7 +1009,7 @@ function startOwnerDashboard(uid) {
       }
       toggleVoiceButtonVisibility(); applyDualView();
     } else {
-      settings = { name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", upi: "", whatsapp: "", prepTime: 15, businessType: "restaurant", gstRate: 0, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang, isActive: true };
+      settings = { name: "QR Restaurant & Hotel Pro", tableCount: 10, headerColor: "#e91e63", bgColor: "#fff5f8", upi: "", whatsapp: "", prepTime: 15, businessType: "restaurant", gstRate: 0, modernMenu: false, modernMenu3: false, alertMode: 'both', welcomeAnimation: 'fade-zoom', dualView: false, language: currentLang, isActive: true, kitchenEnabled: false, kitchenPin: "" };
       foods = DEFAULT_FOODS;
       db.ref('restaurants/' + uid).set({ settings, foods, orders: {}, waiterCalls: {} });
     }
@@ -988,26 +1024,6 @@ function getWaiterTypeLabel(type){
   if (type === 'Bill') return 'बिल';
   if (type === 'Waiter') return 'वेटर';
   return type;
-}
-function getCurrentAlertText() {
-  const label = getBusinessLabel();
-  const latestPending = orders.find(o => o.status === "Pending");
-  if (latestPending) {
-    return currentLang === 'hi'
-      ? `${label} ${latestPending.table} से नया ऑर्डर आया है`
-      : `New order received from ${label.toLowerCase()} ${latestPending.table}`;
-  }
-  if (waiterCalls.length > 0) {
-    const sortedCalls = [...waiterCalls].sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
-    const latestCall = sortedCalls[0];
-    if (latestCall) {
-      const tLabel = getWaiterTypeLabel(latestCall.type);
-      return currentLang === 'hi'
-        ? `${label} ${latestCall.table} से ${tLabel} मंगाया गया है`
-        : `${label} ${latestCall.table} requested ${tLabel}`;
-    }
-  }
-  return "";
 }
 function triggerAlert(type, data) {
   if (settings.alertMode === 'alarm' || settings.alertMode === 'both') playBeep(1000, 0.15, 0.5);
@@ -1024,12 +1040,9 @@ function toggleVoiceButton() {
   const btn = document.getElementById("voiceToggleBtn");
   if (!isVoiceActive) {
     unlockAudio(); isVoiceActive = true; btn.innerHTML = "🔊"; btn.classList.remove("muted"); btn.classList.add("unmuted");
-    const alertTxt = getCurrentAlertText();
-    if (alertTxt) {
-      speakText(alertTxt, true);
-    } else {
-      speakText(currentLang === 'hi' ? "आवाज़ चालू है" : "Voice alerts on", false);
-    }
+    speakText(currentLang === 'hi' ? "आवाज़ चालू है" : "Voice alerts on", false);
+    const pending = orders.find(o => o.status === 'Pending');
+    if (pending && settings.alertMode === 'voice') triggerAlert('order', pending);
   } else {
     isVoiceActive = false; btn.innerHTML = "🔇"; btn.classList.add("muted"); btn.classList.remove("unmuted"); stopVoiceLoop();
   }
@@ -1052,34 +1065,19 @@ function applyDualView() {
 function handleMenuLayoutChange(type) {
   if (type === '2' && document.getElementById("settingModernMenu").checked) document.getElementById("settingModernMenu3").checked = false;
   if (type === '3' && document.getElementById("settingModernMenu3").checked) document.getElementById("settingModernMenu").checked = false;
-  } 
-    /* ROUTING & CUSTOMER */
-function attachCustomerOrderListener(orderId) {
-  if (customerOrderRef && customerOrderCb) {
-    customerOrderRef.off('value', customerOrderCb);
-    customerOrderRef = null;
-    customerOrderCb = null;
-  }
-  if (!orderId || !currentRestaurantId) return;
-  customerOrderRef = db.ref('restaurants/' + currentRestaurantId + '/orders/' + orderId);
-  customerOrderCb = snap => {
-    const o = snap.val();
-    if (o) {
-      if (lastOrderStatus === 'Pending' && o.status === 'Accepted') {
-        showPopup('accept');
-        if (settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false);
-      }
-      if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') {
-        showPopup('reject');
-        if (settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false);
-      }
-      lastOrderStatus = o.status;
-      checkActiveOrder(o);
-    }
-  };
-  customerOrderRef.on('value', customerOrderCb);
 }
-
+function updateKitchenUI() {
+  const en = document.getElementById("settingKitchenEnabled").checked;
+  document.getElementById("kitchenLinkBox").classList.toggle("hidden", !en);
+}
+function copyKitchenLink() {
+  if (!currentRestaurantId) return;
+  const link = `${BASE_DIR}kitchen.html?r=${encodeURIComponent(currentRestaurantId)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(()=> alert("✅ Kitchen Link Copied!\n\n" + link)).catch(()=> prompt("Copy Kitchen Link:", link));
+  } else prompt("Copy Kitchen Link:", link);
+}
+/* ROUTING & CUSTOMER */
 window.onload = () => {
   applyLanguage();
   const urlParams = new URLSearchParams(location.search);
@@ -1154,7 +1152,16 @@ window.onload = () => {
     });
     const activeId = localStorage.getItem(`activeOrder_${currentRestaurantId}`);
     if (activeId) {
-      attachCustomerOrderListener(activeId);
+      if (activeOrderListenerRef) activeOrderListenerRef.off();
+      activeOrderListenerRef = db.ref('restaurants/' + currentRestaurantId + '/orders/' + activeId);
+      activeOrderListenerRef.on('value', snap => {
+        const o = snap.val();
+        if (o) {
+          if (lastOrderStatus === 'Pending' && o.status === 'Accepted') { showPopup('accept'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false); }
+          if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') { showPopup('reject'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false); }
+          lastOrderStatus = o.status; checkActiveOrder(o);
+        }
+      });
     }
     initCustomerApp();
   }
@@ -1262,7 +1269,6 @@ function openCart() {
 }
 function placeOrder() {
   const name = document.getElementById("customerName").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
   if (!name) return alert("Enter Name");
   if (!Object.keys(cart).length) return alert("Select food first");
   if (!ensureTable()) return;
@@ -1270,7 +1276,7 @@ function placeOrder() {
   const items = [];
   foods.forEach(f => { if (cart[f.id]) items.push({ foodId: f.id, name: f.name, qty: cart[f.id].qty, price: f.price, mrp: f.mrp, total: round2(f.price * cart[f.id].qty) }); });
   const order = {
-    id, name, phone, table: tableNo, payment: document.getElementById("paymentMethod").value,
+    id, name, table: tableNo, payment: document.getElementById("paymentMethod").value,
     instruction: document.getElementById("customerInstructions").value.trim(), items,
     subtotal: calculateSubtotal(), gstRate: Number(settings.gstRate) || 0, gstAmount: calculateGst(),
     total: calculateTotal(), saved: calculateSaved(), discount: 0, status: "Pending",
@@ -1279,7 +1285,16 @@ function placeOrder() {
   db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).set(order).then(() => {
     localStorage.setItem(`activeOrder_${currentRestaurantId}`, id);
     lastOrderStatus = "Pending";
-    attachCustomerOrderListener(id);
+    if (activeOrderListenerRef) activeOrderListenerRef.off();
+    activeOrderListenerRef = db.ref('restaurants/' + currentRestaurantId + '/orders/' + id);
+    activeOrderListenerRef.on('value', snap => {
+      const o = snap.val();
+      if (o) {
+        if (lastOrderStatus === 'Pending' && o.status === 'Accepted') { showPopup('accept'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर कन्फर्म हो गया है" : "Your order is confirmed", false); }
+        if (lastOrderStatus === 'Pending' && o.status === 'Cancelled') { showPopup('reject'); if(settings.alertMode !== 'alarm') speakText(currentLang === 'hi' ? "आपका ऑर्डर रद्द कर दिया गया है" : "Your order is rejected", false); }
+        lastOrderStatus = o.status; checkActiveOrder(o);
+      }
+    });
     if (settings.autoWhatsApp && settings.whatsapp) {
       let label = settings.businessType === 'hotel' ? 'Room' : 'Table';
       let msg = `*NEW ORDER* (${settings.name})\n👤 ${name} | ${label} ${tableNo}\n-------------------\n`;
@@ -1326,7 +1341,7 @@ function checkActiveOrder(order) {
       localStorage.setItem(`reviewShown_${order.id}`, "yes");
       document.getElementById("googleReviewLink").href = settings.googleReviewUrl;
       document.getElementById("reviewModal").classList.remove("hidden");
-    } 
+    }
     return;
   }
   banner.classList.remove("hidden");
@@ -1372,20 +1387,14 @@ function updateTrackingUI(order) {
   } else { pBar.style.width = "100%"; pBar.style.background = "#4caf50"; tText.innerText = "Done!"; sText.innerText = `✅ ${order.status}`; sText.style.color = "#4caf50"; }
 }
 
-/* OWNER APP & AUDIO */
-let audioCtx = null, alarmTimer = null, waiterAlarmTimer = null, voiceLoopTimer = null, voiceRepeatTimeout = null, voiceLoopEnabled = false, activeVoiceText = "";
+  /* OWNER APP & AUDIO */
+let audioCtx = null, alarmTimer = null, waiterAlarmTimer = null, voiceLoopTimer = null;
 function unlockAudio() {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume();
-  } catch (e) {}
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
   const h = document.getElementById("soundHint"); if (h) h.classList.add("hidden");
   if (settings.alertMode === 'voice' && !isVoiceActive) {
     isVoiceActive = true; const btn = document.getElementById("voiceToggleBtn");
     if (btn) { btn.innerHTML = "🔊"; btn.classList.remove("muted"); btn.classList.add("unmuted"); }
-    const alertTxt = getCurrentAlertText();
-    if (alertTxt) speakText(alertTxt, true);
   }
 }
 ["click","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
@@ -1394,77 +1403,41 @@ function startAlarm(){if(alarmTimer)return;const ring=()=>{playBeep(950,.3,.5);s
 function stopAlarm(){if(alarmTimer)clearInterval(alarmTimer);alarmTimer=null;document.getElementById("alarmBox").classList.remove("active");}
 function startWaiterAlarm(){if(waiterAlarmTimer)return;const ring=()=>{playBeep(600,.15,.5);setTimeout(()=>playBeep(800,.15,.5),200);};ring();waiterAlarmTimer=setInterval(ring,3000);}
 function stopWaiterAlarm(){if(waiterAlarmTimer)clearInterval(waiterAlarmTimer);waiterAlarmTimer=null;}
-function stopVoiceLoop() {
-  voiceLoopEnabled = false;
-  activeVoiceText = "";
-  if (voiceLoopTimer) { clearInterval(voiceLoopTimer); voiceLoopTimer = null; }
-  if (voiceRepeatTimeout) { clearTimeout(voiceRepeatTimeout); voiceRepeatTimeout = null; }
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-  }
-}
+let voiceLoopText = "";
 function speakText(text, loop = false) {
-  if (!('speechSynthesis' in window) || !text) return;
-  if (voiceLoopTimer) { clearInterval(voiceLoopTimer); voiceLoopTimer = null; }
-  if (voiceRepeatTimeout) { clearTimeout(voiceRepeatTimeout); voiceRepeatTimeout = null; }
-
-  voiceLoopEnabled = !!loop;
-  activeVoiceText = loop ? text : "";
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  if (voiceLoopTimer) { clearTimeout(voiceLoopTimer); voiceLoopTimer = null; }
+  voiceLoopText = loop ? text : "";
   const langCode = currentLang === 'hi' ? 'hi-IN' : 'en-US';
-  let speakGeneration = ++speakText._gen;
-
-  const scheduleNextLoop = (delayMs = 4500) => {
-    if (!voiceLoopEnabled || speakGeneration !== speakText._gen || !activeVoiceText) return;
-    if (voiceRepeatTimeout) clearTimeout(voiceRepeatTimeout);
-    voiceRepeatTimeout = setTimeout(() => {
-      if (voiceLoopEnabled && speakGeneration === speakText._gen && activeVoiceText) {
-        doSpeak(activeVoiceText, true);
-      }
-    }, delayMs);
-  };
-
-  const doSpeak = (msgText, isRepeat) => {
-    if (speakGeneration !== speakText._gen) return;
-    try {
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      // Only cancel when starting a fresh alert, not during loop repeats where cancel() can hang mobile TTS
-      if (!isRepeat && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-        window.speechSynthesis.cancel();
-      }
-      const utt = new SpeechSynthesisUtterance(msgText);
-      utt.lang = langCode;
-      utt.rate = 1;
-      const vList = window.speechSynthesis.getVoices();
-      const match = vList.find(v => v.lang === langCode || v.lang.startsWith(currentLang)) || vList.find(v => v.lang === 'en-IN' || v.lang === 'en-US');
-      if (match) utt.voice = match;
-
-      let finished = false;
-      const onFinish = () => {
-        if (finished) return;
-        finished = true;
-        if (voiceLoopEnabled && speakGeneration === speakText._gen) {
-          scheduleNextLoop(2500);
+  const doSpeak = () => {
+    const utt = new SpeechSynthesisUtterance(text); utt.lang = langCode; utt.rate = 1;
+    const vList = window.speechSynthesis.getVoices();
+    const match = vList.find(v => v.lang === langCode || v.lang.startsWith(currentLang)) || vList.find(v => v.lang === 'en-IN' || v.lang === 'en-US');
+    if (match) utt.voice = match;
+    if (loop) {
+      utt.onend = () => {
+        if (voiceLoopText && isVoiceActive) {
+          voiceLoopTimer = setTimeout(() => { if (voiceLoopText && isVoiceActive) doSpeak(); }, 1800);
         }
       };
-      utt.onend = onFinish;
-      utt.onerror = () => scheduleNextLoop(4000);
-
-      window.speechSynthesis.speak(utt);
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-
-      // Fallback timer in case mobile WebView skips firing onend
-      if (voiceLoopEnabled) {
-        scheduleNextLoop(6500);
-      }
-    } catch (e) {
-      if (voiceLoopEnabled) scheduleNextLoop(4500);
     }
+    window.speechSynthesis.speak(utt);
   };
-
-  try { window.speechSynthesis.cancel(); } catch (e) {}
-  setTimeout(() => doSpeak(text, false), 150);
+  setTimeout(doSpeak, 150);
+  if (loop) {
+    voiceLoopTimer = setTimeout(() => {
+      if (voiceLoopText && isVoiceActive && !window.speechSynthesis.speaking) doSpeak();
+    }, 6000);
+  }
 }
-speakText._gen = 0;
+function stopVoiceLoop(){
+  if(voiceLoopTimer){clearTimeout(voiceLoopTimer);voiceLoopTimer=null;}
+  voiceLoopText="";
+  window.speechSynthesis.cancel();
+  if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null;}
+  if(waiterAlarmTimer){clearInterval(waiterAlarmTimer);waiterAlarmTimer=null;}
+}
 let wakeLock = null;
 async function requestWakeLock(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function initOwnerApp(){
@@ -1556,8 +1529,8 @@ function renderTableModal() {
   if (!act.length) html += '<p style="color:#4caf50;font-weight:bold;font-size:16px">✅ खाली है</p>';
   act.forEach(o => {
     const isPending = o.status === "Pending";
-    let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
-    html += `<div class="item" style="border-left:5px solid ${isPending ? "#f44336" : "#ff9800"}"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:${isPending ? "#f44336" : "#ff9800"}">${escapeHTML(o.status)}</span></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${escapeHTML(o.date || "")}</div><div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div><div style="margin-top:8px"><b>Total: ₹${fmt(o.total)}</b> (${paymentText})</div>${reviewBtnHtml(o)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${isPending ? `<button class="green" style="flex:1" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1" onclick="rejectOrder('${o.id}')">❌ REJECT</button>` : `<select style="flex:1;margin:0;padding:8px" onchange="changeOrderStatus('${o.id}',this.value)">${["Accepted","Preparing","Ready","Served"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Paid')">💵 Paid</button>`}<button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill</button><button class="green small" onclick="sendWhatsAppBill('${o.id}')">📲 WhatsApp Bill</button></div></div>`;
+    let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight: bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight: bold;">Payment: CASH</span>';
+    html += `<div class="item" style="border-left:5px solid ${isPending ? "#f44336" : "#ff9800"}"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:${isPending ? "#f44336" : "#ff9800"}">${escapeHTML(o.status)}</span></div><div style="color:#555;margin-top:4px">👤 ${escapeHTML(o.name)} • ${escapeHTML(o.date || "")}</div><div style="margin-top:8px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div><div style="margin-top:8px"><b>Total: ₹${fmt(o.total)}</b> (${paymentText})</div>${reviewBtnHtml(o)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${isPending ? `<button class="green" style="flex:1" onclick="acceptOrder('${o.id}')">✅ ACCEPT</button><button class="red" style="flex:1" onclick="rejectOrder('${o.id}')">❌ REJECT</button>` : `<select style="flex:1;margin:0;padding:8px" onchange="changeOrderStatus('${o.id}',this.value)">${["Accepted","Preparing","Ready","Served"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button class="green" style="flex:1" onclick="changeOrderStatus('${o.id}','Paid')">💵 Paid</button>`}<button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill</button></div></div>`;
   });
   calls.forEach(c => { html += `<div class="waiter-item"><div><b>🔔 ${escapeHTML(c.type)}</b> requested<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`; });
   document.getElementById("tableModalBody").innerHTML = html;
@@ -1580,28 +1553,21 @@ function renderOwnerOrders() {
   document.getElementById("ownerPastOrders").innerHTML = past.length
     ? past.slice(0, 30).map(o => {
       let paymentText = o.payment === 'Online' ? '<span style="color:red; font-weight:bold;">Payment: ONLINE</span>' : '<span style="color:green; font-weight:bold;">Payment: CASH</span>';
-      return `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)} (${paymentText})</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending","Accepted","Preparing","Ready","Served","Paid","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><div style="display:flex;gap:6px;margin-top:6px"><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button><button class="green small" onclick="sendWhatsAppBill('${o.id}')">📲 WhatsApp Bill</button></div></div>`;
+      return `<div class="item" style="border-left:4px solid #90a4ae;font-size:14px"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(o.id)}</b><span class="badge" style="background:#78909c">${escapeHTML(o.status)}</span></div><div style="margin-top:6px;color:#555">👤 ${escapeHTML(o.name)} • ${settings.businessType === 'hotel' ? 'Room' : 'Table'} ${escapeHTML(String(o.table))} • ₹${fmt(o.total)} (${paymentText})</div><div style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;font-size:13px">${itemsText(o)}</div>${reviewBtnHtml(o)}<select onchange="changeOrderStatus('${o.id}',this.value)" style="margin-top:8px;padding:6px;width:100%">${["Pending","Accepted","Preparing","Ready","Served","Paid","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><div style="display:flex;gap:6px;margin-top:6px"><button class="blue small" onclick="printReceiptById('${o.id}')">🖨️ Bill Print</button></div></div>`;
     }).join("")
     : '<p style="text-align:center;color:#777;font-size:14px">No past orders.</p>';
-  const pendingCount = pending.length;
-  if (pendingCount > 0) {
-    if (settings.alertMode !== 'voice') startAlarm();
-    else if (isVoiceActive && !voiceLoopEnabled && activeVoiceText) speakText(activeVoiceText, true);
-  } else {
-    stopAlarm();
-    if (!waiterCalls.length) stopVoiceLoop();
-  }
+  const pendingCount = pending.length; if (pendingCount > 0) { if(settings.alertMode !== 'voice') startAlarm(); } else { stopAlarm(); stopVoiceLoop(); }
   document.getElementById("alarmText").innerHTML = pendingCount > 0 ? `🔔 <b>${pendingCount} Pending Order</b>` : "✅ No Pending Orders";
   renderTables();
 }
 function renderWaiterCalls() {
-  const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); if (!orders.some(o => o.status === "Pending")) stopVoiceLoop(); renderTables(); return; }
+  const box = document.getElementById("waiterBox"); if (!waiterCalls.length) { box.classList.add("hidden"); stopWaiterAlarm(); stopVoiceLoop(); renderTables(); return; }
   box.classList.remove("hidden");
   document.getElementById("waiterList").innerHTML = waiterCalls.map(c => `<div class="waiter-item"><div><b style="color:#d84315">${settings.businessType === 'hotel' ? 'Room' : 'Table'}: ${escapeHTML(String(c.table))}</b><br><b>${escapeHTML(c.type)}</b> requested.<br><small style="color:#777">${escapeHTML(c.time)}</small></div><button class="green small" onclick="clearWaiterCall('${c.id}')">✅ Done</button></div>`).join("");
   if(settings.alertMode !== 'voice') startWaiterAlarm();
   renderTables();
-}
-function clearWaiterCall(id){db.ref('restaurants/'+currentRestaurantId+'/waiterCalls/'+id).remove();stopVoiceLoop();}
+  }
+  function clearWaiterCall(id){db.ref('restaurants/'+currentRestaurantId+'/waiterCalls/'+id).remove();stopVoiceLoop();}
 function acceptOrder(id){db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({status:"Accepted",acceptedAt:Date.now()});stopVoiceLoop();}
 function rejectOrder(id){if(!confirm("Cancel order?"))return;db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({status:"Cancelled"});stopVoiceLoop();}
 function changeOrderStatus(id,status){const updates={status};if(status==="Accepted")updates.acceptedAt=Date.now();db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update(updates);if(status==="Paid"){showToast("✅ Paid — Added to Sales");stopVoiceLoop();}}
@@ -1612,24 +1578,8 @@ function approveReview(id){
   db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({subtotal:base,discount:d,gstAmount:newGstAmount,total:newTotal,reviewApproved:true,reviewPct:pct});
   showToast("✅ Review discount applied");
 }
-function sendWhatsAppBill(orderId) {
-  const o = orders.find(x => x.id === orderId);
-  if (!o) return alert("Order not found");
-  let phone = (o.phone || "").replace(/\D/g, "");
-  if (!phone) phone = (prompt("ग्राहक का WhatsApp नंबर डालें (देश कोड सहित):") || "").replace(/\D/g, "");
-  if (!phone || phone.length < 10) return alert("Valid WhatsApp number required");
-  if (phone.length === 10) phone = "91" + phone;
-  const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
-  let msg = `*${settings.name}*\n🧾 Order ID: ${o.id}\n🪑 ${label}: ${o.table}\n👤 Name: ${o.name}\n-------------------\n`;
-  (o.items || []).forEach(it => { msg += `• ${it.name} x ${it.qty} = ₹${fmt(it.total)}\n`; });
-  msg += `-------------------\nSubtotal: ₹${fmt(o.subtotal || o.total)}\n`;
-  if (o.gstAmount > 0) msg += `GST (${o.gstRate}%): ₹${fmt(o.gstAmount)}\n`;
-  if (o.discount > 0) msg += `Discount: -₹${fmt(o.discount)}\n`;
-  msg += `*TOTAL: ₹${fmt(o.total)}*\nPayment: ${o.payment} (${o.status})\nThank you! Visit Again 🙏`;
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-}
 
-  function renderSettingsForm() {
+function renderSettingsForm() {
   document.getElementById("settingName").value = settings.name || "";
   document.getElementById("settingBusinessType").value = settings.businessType || "restaurant";
   document.getElementById("tableQty").value = settings.tableCount || 10;
@@ -1649,6 +1599,9 @@ function sendWhatsAppBill(orderId) {
   document.getElementById("settingDualView").checked = !!settings.dualView;
   document.getElementById("settingAlertMode").value = settings.alertMode || "both";
   document.getElementById("settingWelcomeAnim").value = settings.welcomeAnimation || "fade-zoom";
+  document.getElementById("settingKitchenEnabled").checked = !!settings.kitchenEnabled;
+  document.getElementById("settingKitchenPin").value = settings.kitchenPin || "";
+  updateKitchenUI();
   const cats = [...new Set(foods.map(f => f.category || "Other"))];
   const sel = document.getElementById("bulkScope"); const prev = sel.value;
   sel.innerHTML = '<option value="__all">Full Menu</option>' + cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
@@ -1675,9 +1628,14 @@ function saveRestaurantSettings() {
   settings.alertMode = document.getElementById("settingAlertMode").value;
   settings.welcomeAnimation = document.getElementById("settingWelcomeAnim").value;
   settings.language = currentLang;
+  const kEn = document.getElementById("settingKitchenEnabled").checked;
+  const kPin = document.getElementById("settingKitchenPin").value.trim();
+  if (kEn && !/^\d{4,6}$/.test(kPin)) return alert("Please set a 4-6 digit PIN for Kitchen Dashboard.");
+  settings.kitchenEnabled = kEn;
+  settings.kitchenPin = kPin;
   saveCloud("settings", settings);
   applyTheme(); document.getElementById("ownerRestName").innerText = settings.name;
-  toggleVoiceButtonVisibility(); applyDualView();
+  toggleVoiceButtonVisibility(); applyDualView(); updateKitchenUI();
   alert("✅ Settings Saved!");
 }
 function saveReviewSettings() {
@@ -1788,8 +1746,8 @@ function parseOrderDate(o){
   if(o.timestamp)return new Date(o.timestamp);
   if(o.date){const d=new Date(o.date);if(!isNaN(d.getTime()))return d;}
   return new Date(0);
-}
-function renderSalesData() {
+  }
+  function renderSalesData() {
   const filter = document.getElementById("salesFilter").value, customDateInput = document.getElementById("salesCustomDate");
   customDateInput.classList.toggle("hidden", filter !== "custom");
   let filteredOrders = [], today = new Date();
