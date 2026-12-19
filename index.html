@@ -167,7 +167,7 @@ textarea{min-height:70px;resize:vertical}
 </head>
 <body>
 
-  <div id="splashScreen"><h1 id="splashText"></h1><p>Scan • Order • Enjoy</p></div>
+<div id="splashScreen"><h1 id="splashText"></h1><p>Scan • Order • Enjoy</p></div>
 <div id="statusPopup"><div class="popup-box"><div class="popup-icon" id="popupIcon"></div><p class="popup-text" id="popupText"></p></div></div>
 
 <!-- HUB VIEW -->
@@ -204,7 +204,6 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </div>
 </div>
-
 <!-- TERMS VIEW -->
 <div id="termsView" class="panel hidden">
   <div style="padding:20px;display:flex;flex-direction:column;height:100%">
@@ -300,7 +299,6 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </div>
 </div>
-
 <!-- BLOCKED VIEW -->
 <div id="blockedView" class="panel hidden" style="text-align:center;padding-top:50px">
   <h1 style="color:#f44336;font-size:60px;margin-bottom:10px">🚫</h1>
@@ -349,8 +347,9 @@ textarea{min-height:70px;resize:vertical}
       <button onclick="callWaiter('Waiter')" data-lang="waiter">🙋 Waiter</button>
     </div>
   </div>
-</div> 
-  <button id="floatingBackBtn" class="blue hidden" onclick="returnToOwnerView()" style="position:fixed;bottom:20px;right:20px;z-index:999;padding:12px 20px;border-radius:30px;box-shadow:0 4px 15px rgba(0,0,0,.3);font-size:14px;font-weight:bold">👨‍🍳 Back to Dashboard</button>
+</div>
+
+<button id="floatingBackBtn" class="blue hidden" onclick="returnToOwnerView()" style="position:fixed;bottom:20px;right:20px;z-index:999;padding:12px 20px;border-radius:30px;box-shadow:0 4px 15px rgba(0,0,0,.3);font-size:14px;font-weight:bold">👨‍🍳 Back to Dashboard</button>
 
 <!-- OWNER DASHBOARD -->
 <div id="ownerView" class="panel hidden">
@@ -434,7 +433,7 @@ textarea{min-height:70px;resize:vertical}
         </label>
       </div>
 
-      <!-- ALERT MODE: VOICE + ALARM etc. -->
+          <!-- ALERT MODE: VOICE + ALARM etc. -->
       <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <label class="small-txt">🔔 Alert Mode (अलर्ट का तरीका)</label>
         <select id="settingAlertMode">
@@ -476,7 +475,8 @@ textarea{min-height:70px;resize:vertical}
         <label class="small-txt" data-lang="upi_id_label">Your UPI ID (Optional)</label>
         <input id="settingUpi" placeholder="e.g. name@paytm">
       </div>
-    <!-- KITCHEN DASHBOARD SETTINGS -->
+
+      <!-- KITCHEN DASHBOARD SETTINGS -->
       <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
         <h4 style="margin:0 0 10px 0;color:#1976d2;font-size:15px">🍳 Kitchen Dashboard</h4>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;margin-bottom:10px">
@@ -574,7 +574,6 @@ textarea{min-height:70px;resize:vertical}
       </div>
     </div>
   </div>
-
   <!-- QR TAB -->
   <div id="ownerTabQr" class="owner-content hidden">
     <div class="section-box">
@@ -618,7 +617,9 @@ textarea{min-height:70px;resize:vertical}
       <button class="green" style="flex:1" onclick="confirmCrop()">✅ Crop & Save</button>
     </div>
   </div>
-  <!-- CART / TRACKING / REVIEW / TABLE MODALS -->
+</div>
+
+<!-- CART / TRACKING / REVIEW / TABLE MODALS -->
 <div id="cartPanel" class="panel hidden">
   <div class="panel-head"><h2 data-lang="your_cart">🛒 Your Cart</h2><button onclick="closePanel('cartPanel')">✕</button></div>
   <div class="panel-body">
@@ -742,7 +743,7 @@ const translations = {
   }
 };
 
-  let currentLang = localStorage.getItem("appLang") || "hi";
+let currentLang = localStorage.getItem("appLang") || "hi";
 function applyLanguage() {
   const dict = translations[currentLang] || translations.hi;
   document.querySelectorAll('[data-lang]').forEach(el => {
@@ -830,9 +831,8 @@ function confirmCrop() {
   else if (cropTarget === 'edit') { editImgBase64 = dataUrl; const prev = document.getElementById("editPreview"); prev.src = dataUrl; prev.classList.remove("hidden"); }
   else if (cropTarget === 'logo') { settings.logo = dataUrl; saveCloud("settings", settings); showToast("✅ Logo updated!"); }
   cancelCrop();
-}
-
-/* AUTH */
+  }
+  /* AUTH */
 function signInWithGoogle(){auth.signInWithPopup(googleProvider).catch(e=>alert("Login Failed: "+e.message));}
 function logoutOwner(){if(!confirm("Logout?"))return;auth.signOut().then(()=>location.reload());}
 function saveCloud(path,data){if(!currentRestaurantId)return;db.ref('restaurants/'+currentRestaurantId+'/'+path).set(data).catch(e=>alert("Error: "+e.message));}
@@ -909,8 +909,9 @@ function selectPlan(name, amount) {
   const upiId = "bheemsingh9181@indianbank";
   document.getElementById("ownerUpiIdText").innerText = upiId;
   new QRCode(qrDiv, { text: `upi://pay?pa=${encodeURIComponent(upiId)}&pn=MySaaS&am=${Number(amount).toFixed(2)}&cu=INR`, width: 150, height: 150 });
-  }
-  function submitPaymentRequest() {
+}
+
+function submitPaymentRequest() {
   if (isSubmittingPay) return;
   if (!selectedPlan) return alert("Please select a plan.");
   if (!currentUserSession) return;
@@ -946,7 +947,7 @@ function selectPlan(name, amount) {
   });
 }
 
-function openRenewPlan(){document.getElementById("ownerView").classList.add("hidden");document.getElementById("subscriptionView").classList.remove("hidden");}
+  function openRenewPlan(){document.getElementById("ownerView").classList.add("hidden");document.getElementById("subscriptionView").classList.remove("hidden");}
 function closeSubscriptionView(){
   if (currentRestaurantId && currentUserSession) {
     document.getElementById("subscriptionView").classList.add("hidden");
@@ -1068,6 +1069,7 @@ function triggerAlert(type, data) {
     startAlarm('beep');
   }
 }
+
 function applyTheme(){document.documentElement.style.setProperty('--theme-header', settings.headerColor || "#e91e63");document.documentElement.style.setProperty('--theme-bg', settings.bgColor || "#fff5f8");}
 function updateBusinessLabels(){const isHotel=settings.businessType==='hotel';document.querySelectorAll('.lbl-business').forEach(el=>{el.innerText=isHotel?'🚪 Rooms':'🪑 Tables';});}
 function saveBusinessType(){settings.businessType=document.getElementById("settingBusinessType").value;saveCloud("settings",settings);updateBusinessLabels();renderTables();showToast("✅ Business type changed!");}
@@ -1099,7 +1101,7 @@ function copyKitchenLink() {
   } else prompt("Copy Kitchen Link:", link);
 }
 
-/* ROUTING & CUSTOMER */
+  /* ROUTING & CUSTOMER */
 window.onload = () => {
   applyLanguage();
   const urlParams = new URLSearchParams(location.search);
@@ -1257,7 +1259,7 @@ function renderMenu() {
         <div>${actionHtml}</div>
       </div>
     </div>`;
-      });
+  });
   menuEl.innerHTML = html || '<p style="text-align:center;padding:20px;color:#777">No food found.</p>';
   updateCartUI();
 }
@@ -1378,8 +1380,8 @@ function closePanel(id) {
     if (trackInterval) { clearInterval(trackInterval); trackInterval = null; }
     if (trackOrderRef && trackOrderCb) { trackOrderRef.off('value', trackOrderCb); trackOrderRef = null; trackOrderCb = null; }
   }
-  }
-  function getActiveOrderLocal(){const activeId=localStorage.getItem(`activeOrder_${currentRestaurantId}`);return activeId?orders.find(o=>o.id===activeId):null;}
+}
+function getActiveOrderLocal(){const activeId=localStorage.getItem(`activeOrder_${currentRestaurantId}`);return activeId?orders.find(o=>o.id===activeId):null;}
 function checkActiveOrder(order) {
   const activeId = localStorage.getItem(`activeOrder_${currentRestaurantId}`);
   const banner = document.getElementById("trackBanner");
@@ -1436,8 +1438,8 @@ function updateTrackingUI(order) {
       else { pBar.style.width = Math.min(99, (((prepMins * 60000) - remMs) / (prepMins * 60000)) * 100) + "%"; pBar.style.background = "var(--theme-header)"; const secs = Math.floor(remMs / 1000); tText.innerText = `${Math.floor(secs / 60)}:${secs % 60 < 10 ? '0' : ''}${secs % 60}`; }
     } else { pBar.style.width = "35%"; tText.innerText = `${prepMins}:00`; }
   } else { pBar.style.width = "100%"; pBar.style.background = "#4caf50"; tText.innerText = "Done!"; sText.innerText = `✅ ${order.status}`; sText.style.color = "#4caf50"; }
-  }
-  /* AUDIO & SPEECH SYSTEM */
+}
+/* AUDIO & SPEECH SYSTEM */
 let audioCtx = null, alarmTimer = null, soundActive = false;
 function unlockAudio() {
   try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
@@ -1594,8 +1596,8 @@ function updateTableTimers(){
     if(timerDiv)timerDiv.innerText=getTableTime(key);
     else if(tableState(key)!=="free"){const newDiv=document.createElement("div");newDiv.className="timer";newDiv.innerText=getTableTime(key);el.appendChild(newDiv);}
   });
-  }
-  function openTable(k){openTableKey=k;document.getElementById("tableModal").classList.remove("hidden");renderTableModal();}
+}
+function openTable(k){openTableKey=k;document.getElementById("tableModal").classList.remove("hidden");renderTableModal();}
 function closeTable(){openTableKey=null;document.getElementById("tableModal").classList.add("hidden");}
 function renderTableModal() {
   const k = openTableKey, act = tableActiveOrders(k), calls = waiterCalls.filter(c => String(c.table).trim() === k);
@@ -1617,7 +1619,7 @@ function reviewBtnHtml(o){
   if(o.reviewClaimed)return `<div style="margin-top:8px;background:#fff8e1;padding:8px;border-radius:6px;font-size:13px">⭐ Customer claimed review<br><button class="green small" style="margin-top:6px" onclick="approveReview('${o.id}')">✅ Approve ${fmt(settings.reviewPct)}% Off</button></div>`;
   return "";
 }
-function renderOwnerOrders() {
+  function renderOwnerOrders() {
   const pending = orders.filter(o => o.status === "Pending"), past = orders.filter(o => o.status !== "Pending" && o.status !== "Paid" && o.status !== "Cancelled");
   document.getElementById("ownerPendingOrders").innerHTML = pending.length
     ? pending.map(o => {
@@ -1691,8 +1693,8 @@ function approveReview(id){
   const base=o.subtotal!=null?Number(o.subtotal):Number(o.total);const d=round2(base*pct/100);const newTaxableValue=round2(base-d);const gstRate=Number(o.gstRate)||0;const newGstAmount=round2((newTaxableValue*gstRate)/100);const newTotal=round2(newTaxableValue+newGstAmount);
   db.ref('restaurants/'+currentRestaurantId+'/orders/'+id).update({subtotal:base,discount:d,gstAmount:newGstAmount,total:newTotal,reviewApproved:true,reviewPct:pct});
   showToast("✅ Review discount applied");
-}
-function renderSettingsForm() {
+  }
+  function renderSettingsForm() {
   document.getElementById("settingName").value = settings.name || "";
   document.getElementById("settingBusinessType").value = settings.businessType || "restaurant";
   document.getElementById("tableQty").value = settings.tableCount || 10;
@@ -1822,8 +1824,8 @@ function generateQR() {
     div.innerHTML = `<b style="font-size:16px">${label} ${i}</b><div id="qr_${i}" style="display:flex;justify-content:center;margin:10px 0"></div><div style="font-size:11px;word-break:break-all;color:#555;background:#f5f5f5;padding:8px;border-radius:5px;user-select:all;border:1px dashed #ccc">${escapeHTML(link)}</div>`;
     container.appendChild(div); new QRCode(document.getElementById("qr_" + i), { text: link, width: 130, height: 130 });
   }
-}
-function doPrint(node) {
+  }
+  function doPrint(node) {
   const pa = document.getElementById("printArea"); pa.innerHTML = ""; pa.appendChild(node);
   const oldStyle = document.getElementById("dynamicPrintPage"); if (oldStyle) oldStyle.remove();
   const style = document.createElement("style"); style.id = "dynamicPrintPage";
@@ -1889,4 +1891,4 @@ function renderSalesData() {
 }
 </script>
 </body>
-</html>
+</html> 
