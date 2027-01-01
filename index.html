@@ -215,6 +215,8 @@ textarea{min-height:70px;resize:vertical}
 @keyframes rpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .rate-btn{display:block;width:100%;text-align:center;background:#fbc02d;color:#333;border-radius:8px;padding:11px;font-weight:bold;font-size:14px;text-decoration:none}
 .rate-btn.pulse{animation:rpulse 1s infinite;box-shadow:0 0 0 3px rgba(251,192,45,.4)}
+.geo-chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.geo-chip.ok{background:#e8f5e9;color:#2e7d32}.geo-chip.no{background:#eceff1;color:#607d8b}
 #backupNotice{background:#e3f2fd;border-left:4px solid #1976d2;padding:10px 14px;border-radius:8px;margin-bottom:10px;font-size:14px}
 </style>
 </head>
@@ -583,6 +585,16 @@ textarea{min-height:70px;resize:vertical}
         <label class="small-txt">QR स्कैन के बाद कितने घंटे तक ऑर्डर हो सके (0 = कोई सीमा नहीं)</label>
         <input id="settingQrHours" type="number" min="0" max="48" step="0.5" placeholder="4">
       </div>
+      <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px">
+        <h3 style="margin-bottom:8px">📍 लोकेशन जाँच</h3>
+        <label class="chk"><input type="checkbox" id="settingGeoOn"> <span>लोकेशन जाँच चालू</span></label>
+        <button class="small blue" onclick="saveMyLocation()" style="margin-bottom:6px">📍 मेरी जगह सेव करें</button>
+        <div id="geoSavedTxt" class="small-txt" style="margin-bottom:10px"></div>
+        <label class="small-txt">ग्राहक कितनी दूरी तक से ऑर्डर कर सके (मीटर)</label>
+        <input id="settingGeoRange" type="number" min="20" max="5000" placeholder="150">
+        <label class="chk"><input type="checkbox" id="settingGeoBlock"> <span>अनुमति न देने पर ऑर्डर रोकें</span></label>
+        <p class="small-txt" style="margin:-4px 0 4px">जगह सेव करते समय रेस्टोरेंट के अंदर खड़े हों। अनुमति न देने वाले का ऑर्डर जाएगा, पर उस पर "जगह नहीं बताई" का निशान दिखेगा।</p>
+      </div>
       <button class="green" style="width:100%;margin-top:15px" onclick="saveRestaurantSettings()" data-lang="save_settings">💾 Save All Settings</button>
     </div>
 
@@ -789,6 +801,9 @@ textarea{min-height:70px;resize:vertical}
     <button class="blue" onclick="copyWifiPass()" style="width:100%;padding:12px">📋 पासवर्ड कॉपी करें</button>
   </div>
 </div>
+<div id="geoFarModal" class="modal hidden" style="z-index:1100">
+  <div class="modal-box"><div style="font-size:42px">📍</div><h3 id="geoFarTitle" style="margin:8px 0"></h3><p id="geoFarText" style="color:#555;font-size:14px;margin-bottom:16px"></p><button style="width:100%;padding:12px" onclick="closeModal('geoFarModal')">ठीक है</button></div>
+</div>
 <div id="qrExpiredModal" class="modal hidden" style="z-index:1100">
   <div class="modal-box"><div style="font-size:46px">⏰</div><h3 style="margin:8px 0">QR की समय-सीमा पूरी हो गई</h3><p style="color:#555;font-size:14px;margin-bottom:16px">कृपया अपनी टेबल का QR कोड दोबारा स्कैन करें, फिर ऑर्डर करें।</p><button style="width:100%;padding:12px" onclick="closeModal('qrExpiredModal')">ठीक है</button></div>
 </div>
@@ -812,7 +827,7 @@ const googleProvider = new firebase.auth.GoogleAuthProvider();
 
 // ⚠️ नया UID यहाँ डालना है: Google से साइन-इन करने पर स्क्रीन के नीचे आपका UID दिखेगा, उसे यहाँ पेस्ट करें।
 const UID_PLACEHOLDER = "PASTE_NEW_UID_HERE";
-const SUPER_ADMIN_UID = "PASTE_NEW_UID_HERE";
+const SUPER_ADMIN_UID = "rfvutcHBSUYAO0TNPhXbITJbV7y1";
 const BASE_DIR = location.href.split('?')[0].split('#')[0].replace(/index\.html$/i,'');
 const BASE_URL = BASE_DIR;
 
@@ -919,6 +934,29 @@ function cleanCall(c){c.table=_san(c.table,20);c.type=['Water','Bill','Waiter'].
 const THEMES={classic:["#e91e63","#ffffff"],pink:["#e91e63","#fff5f8"],blackgold:["#1c1c1c","#fff8e1"],orange:["#ff6f00","#fff3e0"],ocean:["#0277bd","#e1f5fe"],forest:["#2e7d32","#e8f5e9"],purple:["#6a1b9a","#f3e5f5"],ruby:["#c62828","#ffebee"],teal:["#00897b","#e0f2f1"],coral:["#ff5252","#fff3f0"],navy:["#1a237e","#e8eaf6"],choco:["#5d4037","#efebe9"],amber:["#f57f17","#fffde7"],rose:["#b76e79","#fdf1f2"],slate:["#37474f","#eceff1"],lime:["#689f38","#f1f8e9"]};
 function applyThemePreset(){const v=document.getElementById("settingThemePreset").value;if(v!=='custom'&&THEMES[v]){document.getElementById("settingHeaderColor").value=THEMES[v][0];document.getElementById("settingBgColor").value=THEMES[v][1];document.documentElement.style.setProperty('--theme-header',THEMES[v][0]);document.documentElement.style.setProperty('--theme-bg',THEMES[v][1]);}}
 function escapeHTML(str){return String(str||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function hasGeoSaved() { return settings.geoLat !== undefined && settings.geoLat !== null && settings.geoLat !== '' && isFinite(Number(settings.geoLat)) && isFinite(Number(settings.geoLng)); }
+function distM(a, b, c, d) {
+  const R = 6371000, t = x => x * Math.PI / 180, dLa = t(c - a), dLo = t(d - b);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function saveMyLocation() {
+  if (!navigator.geolocation) return alert("इस फ़ोन/ब्राउज़र में लोकेशन उपलब्ध नहीं है।");
+  showToast("📍 जगह ढूँढ रहे हैं…");
+  navigator.geolocation.getCurrentPosition(p => {
+    settings.geoLat = Number(p.coords.latitude.toFixed(6)); settings.geoLng = Number(p.coords.longitude.toFixed(6));
+    settings.geoAcc = Math.round(p.coords.accuracy || 0);
+    saveCloud("settings", settings);
+    const gt = document.getElementById("geoSavedTxt");
+    if (gt) gt.textContent = "✅ जगह सेव हो गई (सटीकता लगभग " + settings.geoAcc + " मी)";
+    showToast("✅ रेस्टोरेंट की जगह सेव हो गई");
+  }, e => alert("जगह नहीं मिली। फ़ोन में Location चालू करके और अनुमति देकर दोबारा कोशिश कीजिए।"), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+function geoChip(o) {
+  if (o && o.geo === 'ok' && isFinite(Number(o.dist))) return `<span class="geo-chip ok">📍 ${Math.round(Number(o.dist))} मी</span>`;
+  if (o && o.geo === 'none') return '<span class="geo-chip no">📍 जगह नहीं बताई</span>';
+  return '';
+}
 function safeUrl(u){u=String(u||'').trim();return /^https?:\/\/[^\s<>"'`]+$/i.test(u)?u:'';}
 function socialUrl(v,base){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\//i.test(v))return safeUrl(v);return /^[A-Za-z0-9._-]{2,60}$/.test(v)?base+v:'';}
 function compressCanvas(c,q){let d='';try{d=c.toDataURL('image/webp',q);}catch(e){}if(d.indexOf('data:image/webp')!==0)d=c.toDataURL('image/jpeg',q);return d;}
@@ -1366,7 +1404,7 @@ function openTableModal(tableNoInput) {
     active.forEach(o => {
       const statusColor = o.status === 'Pending' ? '#ff9800' : (o.status === 'Accepted' ? '#2196f3' : (o.status === 'Preparing' ? '#ff9800' : (o.status === 'Ready' ? '#4caf50' : '#9e9e9e')));
       html += `<div class="item" style="border-left-color:${statusColor};text-align:left">
-        <div class="row"><span><b>${escapeHTML(o.name || 'Guest')}</b> <span class="small-txt">#${escapeHTML(idTag(o))}</span></span><span class="badge" style="background:${statusColor}">${o.status}</span></div>
+        <div class="row"><span><b>${escapeHTML(o.name || 'Guest')}</b> <span class="small-txt">#${escapeHTML(idTag(o))}</span>${geoChip(o)}</span><span class="badge" style="background:${statusColor}">${o.status}</span></div>
         <div class="small-txt" style="margin:4px 0">${o.date} • ${o.payment}</div>
         <div style="margin:6px 0">${(o.items||[]).map(it => `<div style="display:flex;justify-content:space-between;font-size:13px"><span>${escapeHTML(it.name)} × ${it.qty}</span><span>₹${fmt(it.total)}</span></div>`).join('')}</div>
         ${o.instruction ? `<div class="small-txt" style="background:#fff3e0;padding:5px;border-radius:4px;margin:5px 0">📝 ${escapeHTML(o.instruction)}</div>` : ''}
@@ -1518,7 +1556,7 @@ function renderOwnerOrders() {
       pendingDiv.innerHTML = pending.map(o => {
         const statusColor = o.status === 'Pending' ? '#ff9800' : (o.status === 'Accepted' ? '#2196f3' : (o.status === 'Preparing' ? '#ff9800' : (o.status === 'Ready' ? '#4caf50' : '#9e9e9e')));
         return `<div class="item">
-          <div class="row"><div><b>${escapeHTML(o.name || 'Guest')}</b> <span class="badge" style="background:#e91e63">${label} ${o.table}</span> <span class="small-txt">#${escapeHTML(idTag(o))}</span></div><span class="badge" style="background:${statusColor}">${o.status}</span></div>
+          <div class="row"><div><b>${escapeHTML(o.name || 'Guest')}</b> <span class="badge" style="background:#e91e63">${label} ${o.table}</span> <span class="small-txt">#${escapeHTML(idTag(o))}</span>${geoChip(o)}</div><span class="badge" style="background:${statusColor}">${o.status}</span></div>
           <div class="small-txt" style="margin:4px 0">${o.date} • ${o.payment}</div>
           <div style="margin:6px 0">${(o.items||[]).map(it => `<div style="display:flex;justify-content:space-between;font-size:13px"><span>${escapeHTML(it.name)} × ${it.qty}</span><span>₹${fmt(it.total)}</span></div>`).join('')}</div>
           ${o.instruction ? `<div class="small-txt" style="background:#fff3e0;padding:5px;border-radius:4px;margin:5px 0">📝 ${escapeHTML(o.instruction)}</div>` : ''}
@@ -1603,6 +1641,10 @@ function renderSettingsForm() {
   setCheck("settingShowWa", settings.showWa);
   setCheck("settingShowDesc", settings.showDesc); setCheck("settingFavOn", settings.favOn); setCheck("settingTimeOn", settings.timeMenuOn);
   setCheck("settingWifiOn", settings.wifiOn); setVal("settingWifiName", settings.wifiName || ""); setVal("settingWifiPass", settings.wifiPass || "");
+  setCheck("settingGeoOn", settings.geoOn !== false);
+  setVal("settingGeoRange", settings.geoRange || 150);
+  setCheck("settingGeoBlock", settings.geoBlock);
+  { const gt = document.getElementById("geoSavedTxt"); if (gt) gt.textContent = hasGeoSaved() ? ("✅ जगह सेव है (" + Number(settings.geoLat).toFixed(4) + ", " + Number(settings.geoLng).toFixed(4) + ")") : "अभी जगह सेव नहीं है — बिना इसके जाँच काम नहीं करेगी"; }
   setVal("settingQrHours", (settings.qrHours === undefined || settings.qrHours === null || settings.qrHours === '') ? 4 : settings.qrHours);
   { const bp = document.getElementById("bannerPreview"), br = document.getElementById("bannerRemoveBtn");
     const has = settings.bannerImg && String(settings.bannerImg).indexOf('data:image/') === 0;
@@ -1831,6 +1873,8 @@ function saveRestaurantSettings() {
     settings.instagram = gv("settingInstagram").value.trim().slice(0, 200); settings.facebook = gv("settingFacebook").value.trim().slice(0, 200);
     settings.showWa = gc("settingShowWa"); settings.showDesc = gc("settingShowDesc"); settings.favOn = gc("settingFavOn"); settings.timeMenuOn = gc("settingTimeOn");
     settings.wifiOn = gc("settingWifiOn"); settings.wifiName = gv("settingWifiName").value.trim().slice(0, 40); settings.wifiPass = gv("settingWifiPass").value.trim().slice(0, 64);
+    settings.geoOn = gc("settingGeoOn"); settings.geoBlock = gc("settingGeoBlock");
+    { const gr = Math.round(Number(gv("settingGeoRange").value)); settings.geoRange = (gr >= 20 && gr <= 5000) ? gr : 150; }
     const qh = gv("settingQrHours").value;
     settings.qrHours = qh === '' ? 4 : Math.min(48, Math.max(0, Number(qh) || 0)); }
   settings.alertMode = document.getElementById("settingAlertMode").value;
@@ -2037,7 +2081,7 @@ function openSalesList(k) { openListModal(SALES_TITLES[k] || 'Orders', lastSales
 function orderRowHTML(o) {
   const label = settings.businessType === 'hotel' ? 'Room' : 'Table';
   const c = o.status === 'Paid' ? '#4caf50' : (o.status === 'Cancelled' ? '#f44336' : '#ff9800');
-  return `<div class="ord-row" data-id="${escapeHTML(o.id)}" style="border-left-color:${c}"><div class="l1"><b>${escapeHTML(o.name || 'Guest')} • ${label} ${escapeHTML(String(o.table))}</b><b style="color:${c}">₹${fmt(o.total)}</b></div><div class="small-txt">#${escapeHTML(idTag(o))} • ${escapeHTML(o.date || '')} • ${escapeHTML(o.payment || '')} • ${escapeHTML(o.status)}</div></div>`;
+  return `<div class="ord-row" data-id="${escapeHTML(o.id)}" style="border-left-color:${c}"><div class="l1"><b>${escapeHTML(o.name || 'Guest')} • ${label} ${escapeHTML(String(o.table))}</b><b style="color:${c}">₹${fmt(o.total)}</b></div><div class="small-txt">#${escapeHTML(idTag(o))} • ${escapeHTML(o.date || '')} • ${escapeHTML(o.payment || '')} • ${escapeHTML(o.status)}${geoChip(o)}</div></div>`;
 }
 function openListModal(title, list) {
   const ps = sumTotal(list.filter(o => o.status === 'Paid'));
@@ -2055,7 +2099,7 @@ function openBill(id) {
   const items = (o.items || []).map(it => `<div class="bill-line"><span>${escapeHTML(it.name)} × ${Number(it.qty) || 0}</span><span>₹${fmt(it.total)}</span></div>`).join('');
   document.getElementById('billBody').innerHTML = `
     <div style="text-align:center;margin-bottom:8px"><b style="font-size:16px">${escapeHTML(settings.name || '')}</b></div>
-    <div class="small-txt" style="line-height:1.7">Order ID: <b style="color:#333;word-break:break-all">${escapeHTML(o.id)}</b><br>${label}: <b style="color:#333">${escapeHTML(String(o.table))}</b> • ${escapeHTML(o.name || 'Guest')}<br>${escapeHTML(o.date || '')}<br>Payment: <b style="color:#333">${escapeHTML(o.payment || '')}</b> • Status: <b style="color:#333">${escapeHTML(o.status)}</b></div>
+    <div class="small-txt" style="line-height:1.7">Order ID: <b style="color:#333;word-break:break-all">${escapeHTML(o.id)}</b><br>${label}: <b style="color:#333">${escapeHTML(String(o.table))}</b> • ${escapeHTML(o.name || 'Guest')}<br>${escapeHTML(o.date || '')}<br>Payment: <b style="color:#333">${escapeHTML(o.payment || '')}</b> • Status: <b style="color:#333">${escapeHTML(o.status)}</b>${o.geo === 'ok' ? '<br>📍 दूरी: <b style="color:#333">' + Math.round(Number(o.dist) || 0) + ' मी</b>' : (o.geo === 'none' ? '<br>📍 ग्राहक ने जगह नहीं बताई' : '')}</div>
     <hr style="border:0;border-top:1px dashed #999;margin:8px 0">
     ${items}
     <div class="bill-tot">
@@ -2287,7 +2331,7 @@ function showPopup(type) {
   else { icon.className = "popup-icon reject"; icon.innerText = "❌"; text.innerText = dict.reject_msg; text.style.color = "#f44336"; }
   popup.classList.add("show"); setTimeout(() => popup.classList.remove("show"), 3500);
 }
-function initCustomerApp(){updateHeader();renderMenu();updateCallButtons();}
+function initCustomerApp(){updateHeader();renderMenu();updateCallButtons();try{askGeoOnOpen();}catch(e){console.error(e);}}
 function updateHeader(){
   document.getElementById("displayName").innerText = settings.name || "QR Restaurant & Hotel Pro"; document.getElementById("displayName").style.color = settings.nameColor || "";
   const logoImg = document.getElementById("displayLogo");
@@ -2430,6 +2474,51 @@ function openCart() {
   document.getElementById("cartPanel").classList.remove("hidden");
 }
 
+let geoStarted = false, geoLast = null;
+function geoActive() { return !isOwnerPreview && settings.geoOn !== false && hasGeoSaved(); }
+function geoFetch(okCb, failCb) {
+  if (!navigator.geolocation) return failCb();
+  navigator.geolocation.getCurrentPosition(p => { geoLast = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 0, ts: Date.now() }; okCb(); }, () => failCb(), { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 });
+}
+function askGeoOnOpen() {
+  if (geoStarted || !geoActive() || !navigator.geolocation) return;
+  geoStarted = true;
+  const key = 'geoAsked_' + currentRestaurantId;
+  const ask = () => { try { localStorage.setItem(key, '1'); } catch (e) {} geoFetch(() => {}, () => {}); };
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then(s => {
+      if (s.state === 'granted') geoFetch(() => {}, () => {});
+      else if (s.state === 'prompt' && !localStorage.getItem(key)) ask();
+    }).catch(() => { if (!localStorage.getItem(key)) ask(); });
+  } else if (!localStorage.getItem(key)) ask();
+}
+function geoDecide(has) {
+  const none = { status: 'none', block: settings.geoBlock === true };
+  if (!has || !geoLast) return none;
+  const d = distM(Number(settings.geoLat), Number(settings.geoLng), geoLast.lat, geoLast.lng);
+  const range = Number(settings.geoRange) > 0 ? Number(settings.geoRange) : 150;
+  const far = d > range + Math.min(geoLast.acc || 0, 100);
+  return { status: 'ok', dist: Math.round(d), range, block: far };
+}
+function getGeoForOrder() {
+  if (!geoActive()) return Promise.resolve({ status: 'off', block: false });
+  return new Promise(resolve => {
+    const fresh = () => geoFetch(() => resolve(geoDecide(true)), () => resolve(geoDecide(!!geoLast && Date.now() - geoLast.ts < 600000)));
+    if (!navigator.geolocation) return resolve(geoDecide(false));
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') fresh(); else resolve(geoDecide(!!geoLast && Date.now() - geoLast.ts < 600000)); }).catch(() => resolve(geoDecide(!!geoLast && Date.now() - geoLast.ts < 600000)));
+    } else resolve(geoDecide(!!geoLast && Date.now() - geoLast.ts < 600000));
+  });
+}
+function showGeoFar(geo) {
+  const far = geo.status === 'ok';
+  document.getElementById('geoFarTitle').textContent = far ? 'आप रेस्टोरेंट से दूर हैं' : 'लोकेशन की अनुमति चाहिए';
+  document.getElementById('geoFarText').textContent = far
+    ? 'ऑर्डर के लिए रेस्टोरेंट के पास आइए (अभी लगभग ' + geo.dist + ' मीटर दूर, सीमा ' + geo.range + ' मीटर)।'
+    : 'ऑर्डर के लिए फ़ोन/ब्राउज़र की सेटिंग में इस साइट को लोकेशन की अनुमति दीजिए, फिर पेज दोबारा खोलिए।';
+  closePanel('cartPanel');
+  document.getElementById('geoFarModal').classList.remove('hidden');
+}
 function placeOrder() {
   if (isPlacingOrder) return;
   if (restaurantMissing || restaurantClosed) return alert("Restaurant is not available.");
@@ -2445,6 +2534,16 @@ function placeOrder() {
   const btn = document.getElementById("placeOrderBtn");
   if (btn) { btn.disabled = true; btn.innerText = "Placing Order..."; }
 
+  getGeoForOrder().then(geo => {
+    if (geo.block) {
+      isPlacingOrder = false;
+      if (btn) { btn.disabled = false; btn.innerText = (translations[currentLang] || translations.hi).place_order || "Place Order Now"; }
+      return showGeoFar(geo);
+    }
+    sendOrderNow(geo, name, btn);
+  }).catch(() => sendOrderNow({ status: 'off' }, name, btn));
+}
+function sendOrderNow(geo, name, btn) {
   const id = "ORD" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*90+10);
   const items = [];
   foods.forEach(f => { if (cart[f.id]) items.push({ foodId: f.id, name: f.name, qty: cart[f.id].qty, price: f.price, mrp: f.mrp, total: round2(f.price * cart[f.id].qty) }); });
@@ -2455,6 +2554,7 @@ function placeOrder() {
     total: calculateTotal(), saved: calculateSaved(), discount: 0, status: "Pending",
     date: new Date().toLocaleString("en-IN"), timestamp: Date.now(), acceptedAt: null, reviewClaimed: false, reviewApproved: false
   };
+  if (geo.status === 'ok') { order.geo = 'ok'; order.dist = geo.dist; } else if (geo.status === 'none') order.geo = 'none';
 
   db.ref('restaurants/' + currentRestaurantId + '/orders/' + id).set(order).then(() => {
     localStorage.setItem(`activeOrder_${currentRestaurantId}`, id);
