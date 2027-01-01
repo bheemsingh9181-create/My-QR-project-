@@ -19,15 +19,17 @@ nav button{flex:1 0 auto;border:0;background:none;padding:12px 14px;font-size:14
 nav button.on{color:#1a237e;border-color:#1a237e}
 main{padding:12px;max-width:900px;margin:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
-.stat{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.stat b{display:block;font-size:22px;color:#1a237e}.stat span{font-size:12px;color:#666}
+.stat{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;user-select:none}
+.stat b{display:block;font-size:22px;color:#1a237e}.stat span{font-size:12px;color:#666}.stat i{display:block;font-size:10px;color:#9aa;font-style:normal;margin-top:2px}
 .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.card h3{margin:0 0 4px;font-size:16px}.sub{font-size:12px;color:#666;line-height:1.5}
+.card h3{margin:0 0 4px;font-size:16px}.sub{font-size:12px;color:#666;line-height:1.5;word-break:break-word}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff}
 .b-active{background:#2e7d32}.b-expiring{background:#f57c00}.b-expired{background:#c62828}.b-blocked{background:#424242}.b-inactive{background:#1976d2}.b-deleted{background:#6d4c41}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 button.s{border:0;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;background:#e8eaf6;color:#1a237e}
+button.s:disabled{opacity:.5}
+a.s{display:inline-block;text-decoration:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;background:#2e7d32;color:#fff}
 button.g{background:#2e7d32;color:#fff}button.r{background:#c62828;color:#fff}button.o{background:#f57c00;color:#fff}button.p{background:#1a237e;color:#fff}
 input,select,textarea{width:100%;padding:10px;border:1px solid #cfd4dc;border-radius:8px;font-size:14px;margin:4px 0;background:#fff}
 input[type=checkbox]{width:auto;margin-right:6px}
@@ -36,12 +38,22 @@ h2{font-size:16px;margin:16px 0 8px;color:#1a237e}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;max-width:90%}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 #modal>div{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto}
+#listModal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;display:flex;align-items:center;justify-content:center;padding:12px}
+#listBox{background:#eef1f6;border-radius:14px;max-width:640px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#listHead{background:#1a237e;color:#fff;padding:13px 52px 13px 14px;font-weight:700;font-size:15px}
+#listBody{padding:10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#listClose{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:#f44336;color:#fff;font-size:16px;padding:0;display:flex;align-items:center;justify-content:center}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
+.bar-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.bar{width:100%;max-width:40px;border-radius:6px 6px 0 0;background:#1a237e}
+.bar-val{font-size:10px;color:#555;margin-bottom:2px;white-space:nowrap}.bar-lbl{font-size:10px;color:#777;margin-top:3px;white-space:nowrap}
+.note{background:#fff8e1;border-left:3px solid #f9a825;padding:4px 8px;border-radius:6px;margin-top:6px;font-size:12px;color:#5d4037;word-break:break-word}
 #loginView{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1a237e;color:#fff;text-align:center;padding:20px}
-#loginView button{border:0;border-radius:10px;padding:14px 22px;font-size:16px;font-weight:700;background:#fff;color:#1a237e}
+#loginBtn{border:0;border-radius:10px;padding:13px 22px;font-size:16px;font-weight:700;background:#fff;color:#444;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
-<div id="loginView"><h1>🔐 Super Admin</h1><p>सिर्फ़ मालिक के लिए</p><button id="loginBtn">Google से लॉगिन</button></div>
+<div id="loginView"><h1>🔐 Super Admin</h1><p>सिर्फ़ मालिक के लिए</p><button id="loginBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg><span>Google से साइन इन करें</span></button></div>
 <div id="app" class="hidden">
 <header><h1>🛡️ Super Admin</h1><button class="s" data-a="logout">Logout</button></header>
 <nav id="nav"><button data-a="tab" data-m="dash" class="on">📊 Dashboard</button><button data-a="tab" data-m="rest">🏪 Restaurants</button><button data-a="tab" data-m="pay">💳 Payments <span id="payCnt"></span></button><button data-a="tab" data-m="set">⚙️ Settings</button><button data-a="tab" data-m="log">🧾 Logs</button></nav>
@@ -53,24 +65,26 @@ h2{font-size:16px;margin:16px 0 8px;color:#1a237e}
 <section id="t_log" class="hidden"></section>
 </main>
 </div>
+<div id="listModal" class="hidden"><div id="listBox"><button id="listClose" data-a="closeList" aria-label="Close">✕</button><div id="listHead"></div><div id="listBody"></div></div></div>
 <div id="modal" class="hidden"><div id="modalBody"></div></div>
 <div id="toast" class="hidden"></div>
 <script>
-const ADMIN_UID = "r9eIwRuOy2UEOrAa1cbStws8oAy2";
+const ADMIN_UID = "rfvutcHBSUYAO0TNPhXbITJbV7y1";
 firebase.initializeApp({
-  apiKey: "AIzaSyAM8M2xiITBm7YqRj5e_je6MwgLdOVphjs",
-  authDomain: "my-qr-project-a6987.firebaseapp.com",
-  databaseURL: "https://my-qr-project-a6987-default-rtdb.firebaseio.com",
-  projectId: "my-qr-project-a6987",
-  storageBucket: "my-qr-project-a6987.firebasestorage.app",
-  messagingSenderId: "1091950599760",
-  appId: "1:1091950599760:web:b083d8dcb9e9687941fb55"
+  apiKey: "AIzaSyAlwrCXHPXzTPmVBYjVAacZ85OC-1CnaS4",
+  authDomain: "menuqr-pro-1e95b.firebaseapp.com",
+  databaseURL: "https://menuqr-pro-1e95b-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "menuqr-pro-1e95b",
+  storageBucket: "menuqr-pro-1e95b.firebasestorage.app",
+  messagingSenderId: "684053074310",
+  appId: "1:684053074310:web:8ef769dc08c22a2a381c07"
 });
 const auth = firebase.auth(), db = firebase.database();
+try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PLANS = { m1: { name: '1 Month', months: 1, price: 499 }, m3: { name: '3 Months', months: 3, price: 999 }, m6: { name: '6 Months', months: 6, price: 1499 }, y1: { name: '1 Year', months: 12, price: 2499 } };
-let users = {}, reqs = {}, hist = {}, platform = {}, logs = [], tab = 'dash', started = false, setRendered = false;
+let seeded = false, users = {}, reqs = {}, hist = {}, platform = {}, logs = [], notes = {}, tab = 'dash', started = false, setRendered = false, listKey = null, confirmFn = null, lastPending = null;
 const busy = {}, refs = [];
 
 /* ---------- date helpers ---------- */
@@ -114,39 +128,79 @@ function waLink(u, kind) {
   return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg);
 }
 function showModal(html) { $('modalBody').innerHTML = html + '<div class="btns"><button class="s p" data-a="closeModal">Close</button></div>'; $('modal').classList.remove('hidden'); }
+function showConfirm(html, okText, fn) {
+  confirmFn = fn;
+  $('modalBody').innerHTML = html + `<div class="btns" style="margin-top:14px"><button class="s g" style="padding:10px 14px;font-size:13px" data-a="confirmOk">${esc(okText)}</button><button class="s" style="padding:10px 14px;font-size:13px" data-a="closeModal">रद्द करो</button></div>`;
+  $('modal').classList.remove('hidden');
+}
+const csvCell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+function downloadCsv(name, rows) {
+  const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const monthsOf = r => { const def = PLANS[r.planId]; return def ? def.months : (/year/i.test(r.plan) ? 12 : (parseInt(r.plan, 10) || 1)); };
+
+/* ---------- sound for new payment request ---------- */
+let actx = null;
+function unlockAudio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+document.addEventListener('click', unlockAudio, { passive: true });
+function beep() {
+  if (!actx) return;
+  try { [0, 0.25, 0.5].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.15); }); } catch (e) {}
+}
 
 /* ---------- renderers ---------- */
-function userCard(u, extra) {
+function userCard(u) {
   const st = stateOf(u), dl = daysLeft(u.expiry);
   const terms = u.termsAccepted ? '✅ Terms v' + esc(u.termsVersion || '-') + ' • ' + esc(u.termsAcceptedAt || '') : '❌ Terms नहीं माने';
-  const blocked = u.status === 'blocked', trash = u.status === 'deleted';
+  const blocked = u.status === 'blocked', trash = u.status === 'deleted', id = esc(u.uid);
   let b = '';
-  if (trash) b = `<button class="s g" data-a="restore" data-u="${esc(u.uid)}">♻️ Restore</button><button class="s r" data-a="purge" data-u="${esc(u.uid)}">❌ Delete Forever</button>`;
-  else b = `<button class="s g" data-a="ext" data-u="${esc(u.uid)}" data-m="1">+1M</button><button class="s g" data-a="ext" data-u="${esc(u.uid)}" data-m="3">+3M</button><button class="s g" data-a="ext" data-u="${esc(u.uid)}" data-m="6">+6M</button><button class="s g" data-a="ext" data-u="${esc(u.uid)}" data-m="12">+1Y</button>
-    <button class="s o" data-a="trial" data-u="${esc(u.uid)}">🎁 Trial</button><button class="s" data-a="editdate" data-u="${esc(u.uid)}">📅 Date</button>
-    <button class="s ${blocked ? 'g' : 'r'}" data-a="block" data-u="${esc(u.uid)}">${blocked ? '✅ Unblock' : '🚫 Block'}</button>
-    <button class="s" data-a="wa" data-u="${esc(u.uid)}" data-m="${u.expiry ? 'renew' : 'new'}">📲 WhatsApp</button><button class="s" data-a="activity" data-u="${esc(u.uid)}">📈 Activity</button><button class="s" data-a="trash" data-u="${esc(u.uid)}">🗑️ Trash</button>`;
+  if (trash) b = `<button class="s g" data-a="restore" data-u="${id}">♻️ Restore</button><button class="s r" data-a="purge" data-u="${id}">❌ Delete Forever</button>`;
+  else b = `<button class="s g" data-a="ext" data-u="${id}" data-m="1">+1M</button><button class="s g" data-a="ext" data-u="${id}" data-m="3">+3M</button><button class="s g" data-a="ext" data-u="${id}" data-m="6">+6M</button><button class="s g" data-a="ext" data-u="${id}" data-m="12">+1Y</button>
+    ${u.trialUsed ? '<button class="s" disabled>🎁 Trial मिल चुका</button>' : `<button class="s o" data-a="trial" data-u="${id}">🎁 Trial</button>`}<button class="s" data-a="editdate" data-u="${id}">📅 Date</button>
+    <button class="s ${blocked ? 'g' : 'r'}" data-a="block" data-u="${id}">${blocked ? '✅ Unblock' : '🚫 Block'}</button>
+    <button class="s" data-a="wa" data-u="${id}" data-m="${u.expiry ? 'renew' : 'new'}">📲 WhatsApp</button><button class="s" data-a="activity" data-u="${id}">📈 Activity</button><button class="s" data-a="menu" data-u="${id}">🍽️ Menu</button><button class="s" data-a="note" data-u="${id}">📝 Note</button><button class="s" data-a="trash" data-u="${id}">🗑️ Trash</button>`;
+  const nt = notes[u.uid] ? `<div class="note">📝 ${esc(notes[u.uid])}</div>` : '';
   return `<div class="card"><div class="row"><h3>${esc(u.name || '(no name)')}</h3><span class="badge b-${st}">${LBL[st]}</span></div>
-  <div class="sub">📞 ${esc(u.phone || '-')} • ✉️ ${esc(u.email || '-')}<br>📦 ${esc(u.plan || '-')} • ⏳ ${esc(u.expiry || '-')}${dl != null ? ' (' + (dl < 0 ? Math.abs(dl) + ' दिन पहले खत्म' : dl + ' दिन बचे') + ')' : ''}<br>${terms}${extra || ''}</div><div class="btns">${b}</div></div>`;
+  <div class="sub">📞 ${esc(u.phone || '-')} • ✉️ ${esc(u.email || '-')}<br>📦 ${esc(u.plan || '-')} • ⏳ ${esc(u.expiry || '-')}${dl != null ? ' (' + (dl < 0 ? Math.abs(dl) + ' दिन पहले खत्म' : dl + ' दिन बचे') + ')' : ''}<br>${terms}</div>${nt}<div class="btns">${b}</div></div>`;
 }
 function monthKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
 function revenue() {
   const m = {}; let total = 0;
-  Object.values(hist).forEach(h => { const a = Number(h.amount) || 0; total += a; const k = monthKey(h.ts || 0); m[k] = (m[k] || 0) + a; });
+  Object.values(hist).forEach(h => { if (!h || h.uid === ADMIN_UID) return; const a = Number(h.amount) || 0; total += a; const k = monthKey(h.ts || 0); m[k] = (m[k] || 0) + a; });
   return { total, m, thisMonth: m[monthKey(Date.now())] || 0 };
 }
-const pending = () => Object.keys(reqs).filter(k => reqs[k] && reqs[k].status === 'pending').sort((a, b) => (reqs[b].timestamp || 0) - (reqs[a].timestamp || 0));
+const pending = () => Object.keys(reqs).filter(k => reqs[k] && reqs[k].status === 'pending' && reqs[k].uid !== ADMIN_UID).sort((a, b) => (reqs[b].timestamp || 0) - (reqs[a].timestamp || 0));
+const short = n => n >= 100000 ? (n / 100000).toFixed(1).replace(/\.0$/, '') + 'L' : (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
+function revChart(rv) {
+  const items = []; const now = new Date();
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const k = d.getFullYear() + '-' + p2(d.getMonth() + 1); items.push({ l: p2(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2), v: rv.m[k] || 0 }); }
+  const max = Math.max(1, ...items.map(i => i.v));
+  return '<div class="bars">' + items.map(i => `<div class="bar-col"><div class="bar-val">${i.v ? '₹' + short(i.v) : ''}</div><div class="bar" style="height:${Math.max(3, Math.round(i.v / max * 100))}px"></div><div class="bar-lbl">${esc(i.l)}</div></div>`).join('') + '</div>';
+}
+const STAT = {
+  all: { t: 'कुल Restaurants', f: u => stateOf(u) !== 'deleted' },
+  active: { t: 'Active', f: u => ['active', 'expiring'].includes(stateOf(u)) },
+  expiring: { t: '7 दिन में खत्म', f: u => stateOf(u) === 'expiring' },
+  expired: { t: 'Expired', f: u => stateOf(u) === 'expired' },
+  blocked: { t: 'Blocked', f: u => stateOf(u) === 'blocked' },
+  inactive: { t: 'नए (Inactive)', f: u => stateOf(u) === 'inactive' },
+  deleted: { t: 'Trash', f: u => stateOf(u) === 'deleted' }
+};
 function renderDash() {
-  const L = list(), c = { active: 0, expiring: 0, expired: 0, blocked: 0, inactive: 0, deleted: 0 };
-  L.forEach(u => c[stateOf(u)]++);
+  const L = list(), c = {};
+  Object.keys(STAT).forEach(k => c[k] = L.filter(STAT[k].f).length);
   const rv = revenue(), pc = pending().length;
   $('payCnt').textContent = pc ? '(' + pc + ')' : '';
-  const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  const stat = (n, l, a, m) => `<div class="stat" data-a="${a}" ${m ? `data-m="${m}"` : ''}><b>${n}</b><span>${l}</span><i>देखें ›</i></div>`;
   const news = L.filter(u => stateOf(u) === 'inactive').sort((a, b) => (b.registeredAt || 0) - (a.registeredAt || 0));
   const soon = L.filter(u => ['expiring', 'expired'].includes(stateOf(u))).sort((a, b) => (a.expiry || '').localeCompare(b.expiry || ''));
-  $('t_dash').innerHTML = `<div class="grid">${stat(L.length - c.deleted, 'कुल Restaurants')}${stat(c.active + c.expiring, 'Active')}${stat(c.expiring, '7 दिन में खत्म')}${stat(c.expired, 'Expired')}${stat(c.blocked, 'Blocked')}${stat(c.inactive, 'नए (Inactive)')}${stat(pc, 'Pending Payments')}${stat('₹' + rv.thisMonth, 'इस महीने की कमाई')}${stat('₹' + rv.total, 'कुल कमाई')}</div>
-  <h2>🆕 नए साइनअप (चालू करने बाकी)</h2>${news.map(u => userCard(u)).join('') || '<div class="card sub">कोई नहीं</div>'}
-  <h2>⏰ खत्म होने वाले / खत्म हो चुके</h2>${soon.map(u => userCard(u)).join('') || '<div class="card sub">कोई नहीं</div>'}`;
+  $('t_dash').innerHTML = `<div class="grid">${stat(c.all, 'कुल Restaurants', 'statlist', 'all')}${stat(c.active, 'Active', 'statlist', 'active')}${stat(c.expiring, '7 दिन में खत्म', 'statlist', 'expiring')}${stat(c.expired, 'Expired', 'statlist', 'expired')}${stat(c.blocked, 'Blocked', 'statlist', 'blocked')}${stat(c.inactive, 'नए (Inactive)', 'statlist', 'inactive')}${stat(pc, 'Pending Payments', 'tab', 'pay')}${stat('₹' + rv.thisMonth, 'इस महीने की कमाई', 'tab', 'pay')}${stat('₹' + rv.total, 'कुल कमाई', 'tab', 'pay')}</div>
+  <div class="card"><h3>📈 पिछले 6 महीने की कमाई</h3>${revChart(rv)}</div>
+  <div class="btns" style="margin:0 0 12px"><button class="s p" data-a="actrep">📊 Activity रिपोर्ट</button><button class="s g" data-a="bulkwa">📲 खत्म होने वालों को WhatsApp</button><button class="s" data-a="revcsv">⬇️ कमाई रिपोर्ट (CSV)</button></div>
+  <h2>🆕 नए साइनअप (चालू करने बाकी)</h2>${news.map(userCard).join('') || '<div class="card sub">कोई नहीं</div>'}
+  <h2>⏰ खत्म होने वाले / खत्म हो चुके</h2>${soon.map(userCard).join('') || '<div class="card sub">कोई नहीं</div>'}`;
 }
 function renderRest() {
   const q = $('q').value.trim().toLowerCase(), f = $('f').value;
@@ -155,15 +209,24 @@ function renderRest() {
     if (f === 'all' ? st === 'deleted' : (f === 'active' ? !['active', 'expiring'].includes(st) : st !== f)) return false;
     return !q || [u.name, u.phone, u.email].some(x => String(x || '').toLowerCase().includes(q));
   }).sort((a, b) => (a.expiry || '9').localeCompare(b.expiry || '9'));
-  $('restList').innerHTML = L.map(u => userCard(u)).join('') || '<div class="card sub">कुछ नहीं मिला</div>';
+  $('restList').innerHTML = L.map(userCard).join('') || '<div class="card sub">कुछ नहीं मिला</div>';
+}
+function renderListModal() {
+  const s = STAT[listKey]; if (!s) return;
+  const L = list().filter(s.f).sort((a, b) => (a.expiry || '9').localeCompare(b.expiry || '9'));
+  const keep = $('listBody').scrollTop;
+  $('listHead').textContent = s.t + ' (' + L.length + ')';
+  $('listBody').innerHTML = L.map(userCard).join('') || '<div class="card sub">कोई नहीं</div>';
+  $('listBody').scrollTop = keep;
 }
 function renderPay() {
   const P = pending(), rv = revenue();
   const months = Object.keys(rv.m).sort().reverse().slice(0, 6).map(k => `<div class="row sub"><span>${esc(k)}</span><b>₹${rv.m[k]}</b></div>`).join('');
-  const H = Object.keys(hist).sort().reverse().slice(0, 50).map(k => { const h = hist[k]; return `<div class="card"><div class="row"><b>${esc(h.name || '-')}</b><b style="color:#2e7d32">₹${esc(h.amount)}</b></div><div class="sub">${esc(h.plan)} • नई expiry ${esc(h.expiry || '-')}<br>${esc(h.approvedAt || '')}</div></div>`; }).join('');
+  const H = Object.keys(hist).sort().reverse().filter(k => hist[k] && hist[k].uid !== ADMIN_UID).slice(0, 50).map(k => { const h = hist[k]; return `<div class="card"><div class="row"><b>${esc(h.name || '-')}</b><b style="color:#2e7d32">₹${esc(h.amount)}</b></div><div class="sub">${esc(h.plan)} • नई expiry ${esc(h.expiry || '-')}<br>${esc(h.approvedAt || '')}</div></div>`; }).join('');
   $('t_pay').innerHTML = `<h2>⏳ Pending Requests (${P.length})</h2>` + (P.map(k => {
-    const r = reqs[k], u = users[r.uid] || {};
-    return `<div class="card"><div class="row"><h3>${esc(r.plan)}</h3><b style="color:#1a237e">₹${esc(r.amount)}</b></div><div class="sub">👤 ${esc(r.name)} • ✉️ ${esc(r.email)}<br>रजिस्टर्ड: ${esc(u.name || '-')} • 📞 ${esc(u.phone || '-')} • पुरानी expiry ${esc(u.expiry || '-')}<br>${esc(r.date)}</div>
+    const r = reqs[k], u = users[r.uid] || {}, mo = monthsOf(r);
+    const nexp = u.uid !== undefined || r.uid ? ymd(addMonths(baseDate(u), mo)) : '-';
+    return `<div class="card"><div class="row"><h3>${esc(PLANS[r.planId] ? PLANS[r.planId].name : r.plan)}</h3><b style="color:#1a237e">₹${esc(r.amount)}</b></div><div class="sub">चुना हुआ प्लान: <b>${mo} महीने • ₹${esc(r.amount)}</b><br>👤 ${esc(r.name)} • ✉️ ${esc(r.email)}<br>रजिस्टर्ड: ${esc(u.name || '-')} • 📞 ${esc(u.phone || '-')}<br>पुरानी expiry ${esc(u.expiry || '-')} → Approve पर <b>${esc(nexp)}</b><br>${esc(r.date)}</div>
     <div class="btns"><button class="s g" data-a="approve" data-k="${esc(k)}">✅ Approve</button><button class="s r" data-a="reject" data-k="${esc(k)}">❌ Reject</button></div></div>`;
   }).join('') || '<div class="card sub">कोई पेंडिंग रिक्वेस्ट नहीं</div>') +
     `<h2>💰 कमाई</h2><div class="card"><div class="row"><b>कुल</b><b>₹${rv.total}</b></div>${months}</div><h2>🧾 Payment History</h2>${H || '<div class="card sub">अभी कुछ नहीं</div>'}`;
@@ -176,17 +239,39 @@ function renderSet() {
   <div class="card"><h3>📢 सबको सूचना (Owner Dashboard पर)</h3><textarea id="notice" rows="2" maxlength="300">${esc(platform.notice || '')}</textarea><label><input type="checkbox" id="noticeOn" ${platform.noticeOn ? 'checked' : ''}>सूचना दिखाओ</label></div>
   <div class="card"><h3>🛠️ Maintenance</h3><input id="maintMsg" maxlength="200" placeholder="संदेश" value="${esc(platform.maintenanceMsg || '')}"><label><input type="checkbox" id="maint" ${platform.maintenance ? 'checked' : ''}>Maintenance चालू (सब का ऑर्डर बंद)</label></div>
   <button class="s p" style="width:100%;padding:13px" data-a="saveSet">💾 Settings Save</button>
-  <h2>🧰 Tools</h2><div class="card"><div class="sub">पुराने रेस्टोरेंट्स को नए Rules के साथ चलाने के लिए एक बार Sync करें।</div><div class="btns"><button class="s o" data-a="sync">🔄 Sync Access (सब यूज़र)</button><button class="s" data-a="backup">💾 Backup Download</button></div></div>`;
+  <h2>🧰 Tools</h2><div class="card"><div class="sub">नए रेस्टोरेंट्स और पुराने यूज़र को Rules के साथ चलाने के लिए एक बार Sync करें।</div><div class="btns"><button class="s o" data-a="sync">🔄 Sync Access (सब यूज़र)</button><button class="s" data-a="backup">💾 Backup Download</button></div></div>`;
 }
 function renderLog() { $('t_log').innerHTML = logs.slice().reverse().map(l => `<div class="card sub"><b>${esc(l.action)}</b> — ${esc(l.target)}<br>${esc(l.time)}</div>`).join('') || '<div class="card sub">कुछ नहीं</div>'; }
-function renderAll() { renderDash(); renderRest(); renderPay(); renderLog(); if (!setRendered) { renderSet(); setRendered = true; } }
+function renderAll() {
+  const pc = pending().length;
+  if (lastPending !== null && pc > lastPending) { beep(); toast('🔔 नई पेमेंट रिक्वेस्ट आई है'); }
+  lastPending = pc;
+  renderDash(); renderRest(); renderPay(); renderLog();
+  if (!setRendered) { renderSet(); setRendered = true; }
+  if (listKey && !$('listModal').classList.contains('hidden')) renderListModal();
+}
 
 /* ---------- actions ---------- */
 const need = uid => { const u = users[uid]; if (!u || uid === ADMIN_UID) { toast('यूज़र नहीं मिला', true); return null; } return u; };
+function doApprove(key) {
+  if (busy[key]) return; busy[key] = true;
+  db.ref('payment_requests/' + key).once('value').then(sn => {
+    const r = sn.val(); if (!r || r.status !== 'pending') throw new Error('यह रिक्वेस्ट पहले ही हो चुकी है');
+    const u = users[r.uid]; if (!u || r.uid === ADMIN_UID) throw new Error('यूज़र नहीं मिला'); if (u.status === 'deleted') throw new Error('अकाउंट Trash में है');
+    const exp = ymd(addMonths(baseDate(u), monthsOf(r))), now = new Date().toLocaleString('en-IN');
+    const up = {}; accessUpd(up, r.uid, u.status === 'blocked' ? 'blocked' : 'active', exp); up['users/' + r.uid + '/plan'] = String(r.plan).slice(0, 30);
+    up['payment_requests/' + key + '/status'] = 'approved'; up['payment_requests/' + key + '/approvedAt'] = now;
+    up['payment_history/H' + Date.now() + Math.floor(Math.random() * 1000)] = { uid: r.uid, name: u.name || r.name || '', email: u.email || r.email || '', plan: r.plan, planId: r.planId || '', amount: Number(r.amount) || 0, expiry: exp, reqKey: key, ts: Date.now(), approvedAt: now };
+    return db.ref().update(up).then(() => { log('Approved ' + r.plan, u.name || r.uid); toast('✅ Approved → ' + exp + (u.status === 'blocked' ? ' (अभी Blocked)' : '')); });
+  }).catch(e => toast(e.message, true)).then(() => { delete busy[key]; });
+}
 const A = {
   logout() { auth.signOut(); },
-  closeModal() { $('modal').classList.add('hidden'); },
-  tab(_, m) { tab = m; ['dash', 'rest', 'pay', 'set', 'log'].forEach(t => $('t_' + t).classList.toggle('hidden', t !== m)); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); if (m === 'set') renderSet(); },
+  closeModal() { confirmFn = null; $('modal').classList.add('hidden'); },
+  closeList() { listKey = null; $('listModal').classList.add('hidden'); },
+  confirmOk(el) { const f = confirmFn; confirmFn = null; $('modal').classList.add('hidden'); if (f) f(); },
+  tab(_, m) { A.closeList(); tab = m; ['dash', 'rest', 'pay', 'set', 'log'].forEach(t => $('t_' + t).classList.toggle('hidden', t !== m)); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); if (m === 'set') renderSet(); window.scrollTo(0, 0); },
+  statlist(_, k) { if (!STAT[k]) return; listKey = k; $('listBody').scrollTop = 0; renderListModal(); $('listModal').classList.remove('hidden'); },
   ext(uid, m) {
     const u = need(uid); if (!u || u.status === 'deleted') return; const mo = Number(m);
     const exp = ymd(addMonths(baseDate(u), mo));
@@ -196,9 +281,10 @@ const A = {
   },
   trial(uid) {
     const u = need(uid); if (!u || u.status === 'deleted') return;
+    if (u.trialUsed) return toast('इस रेस्टोरेंट को Trial पहले मिल चुका है', true);
     const days = parseInt(prompt('Free Trial के दिन:', String(Number(platform.trialDays) || 7)), 10); if (!(days > 0 && days <= 365)) return;
     const exp = ymd(addDays(baseDate(u), days));
-    const up = {}; accessUpd(up, uid, u.status === 'blocked' ? 'blocked' : 'active', exp); up['users/' + uid + '/plan'] = 'Free Trial';
+    const up = {}; accessUpd(up, uid, u.status === 'blocked' ? 'blocked' : 'active', exp); up['users/' + uid + '/plan'] = 'Free Trial'; up['users/' + uid + '/trialUsed'] = true;
     commit(up, '🎁 Trial → ' + exp, 'Free Trial ' + days + 'd', u.name || uid);
   },
   editdate(uid) {
@@ -229,10 +315,24 @@ const A = {
   purge(uid) {
     const u = need(uid); if (!u || u.status !== 'deleted') return toast('पहले Trash में भेजें', true);
     if ((prompt(`⚠️ "${u.name || uid}" का सारा डेटा (मेन्यू, ऑर्डर) हमेशा के लिए मिट जाएगा।\nDELETE FOREVER लिखें:`) || '') !== 'DELETE FOREVER') return;
-    const up = {}; up['users/' + uid] = null; up['restaurants/' + uid] = null; up['access/' + uid] = null;
+    const up = {}; up['users/' + uid] = null; up['restaurants/' + uid] = null; up['access/' + uid] = null; up['admin_notes/' + uid] = null;
     commit(up, '❌ हमेशा के लिए हटाया', 'Deleted forever', u.name || uid);
   },
   wa(uid, kind) { const u = need(uid); if (u) window.open(waLink(u, kind), '_blank', 'noopener'); },
+  note(uid) {
+    const u = need(uid); if (!u) return;
+    const t = prompt('इस रेस्टोरेंट के बारे में आपका निजी नोट (ख़ाली छोड़ें तो हट जाएगा):', notes[uid] || ''); if (t === null) return;
+    const v = t.trim().slice(0, 300);
+    db.ref('admin_notes/' + uid).set(v || null).then(() => toast(v ? '📝 नोट सेव' : 'नोट हट गया')).catch(e => toast('Error: ' + e.message, true));
+  },
+  menu(uid) {
+    const u = need(uid); if (!u) return;
+    Promise.all([db.ref('restaurants/' + uid + '/foods').once('value'), db.ref('restaurants/' + uid + '/settings').once('value')]).then(([fs, ss]) => {
+      const foods = Object.values(fs.val() || {}), s = ss.val() || {};
+      const rows = foods.map(f => `<div class="row sub" style="border-bottom:1px solid #eee;padding:4px 0"><span>${esc(f.name)} <i style="color:#999">(${esc(f.category || '-')})</i>${f.available === false ? ' <b style="color:#c62828">• स्टॉक खत्म</b>' : ''}</span><b>₹${esc(f.price)}</b></div>`).join('');
+      showModal(`<h3>${esc(s.name || u.name || uid)}</h3><div class="sub">टेबल/रूम: <b>${esc(s.tableCount || '-')}</b> • GST: <b>${esc(s.gstRate || 0)}%</b> • कुल आइटम: <b>${foods.length}</b></div><div style="margin-top:8px">${rows || '<div class="sub">मेन्यू ख़ाली है</div>'}</div>`);
+    }).catch(e => toast('Error: ' + e.message, true));
+  },
   activity(uid) {
     const u = need(uid); if (!u) return;
     db.ref('restaurants/' + uid + '/orders').orderByChild('timestamp').limitToLast(200).once('value').then(sn => {
@@ -241,19 +341,37 @@ const A = {
       showModal(`<h3>${esc(u.name || uid)}</h3><div class="sub">पिछले ${o.length}${o.length >= 200 ? '+' : ''} ऑर्डर:<br>✅ Paid: <b>${paid}</b> • ₹<b>${rev}</b><br>❌ Cancelled: <b>${canc}</b><br>🕒 आख़िरी ऑर्डर: <b>${last ? esc(new Date(last).toLocaleString('en-IN')) : 'कभी नहीं'}</b></div>`);
     }).catch(e => toast('Error: ' + e.message, true));
   },
+  actrep() {
+    const L = list().filter(u => u.status !== 'deleted');
+    if (!L.length) return toast('कोई रेस्टोरेंट नहीं');
+    toast('रिपोर्ट बन रही है…');
+    Promise.all(L.map(u => db.ref('restaurants/' + u.uid + '/orders').orderByChild('timestamp').limitToLast(100).once('value').then(sn => {
+      const o = Object.values(sn.val() || {}); let last = 0; o.forEach(x => { if ((x.timestamp || 0) > last) last = x.timestamp; });
+      return { u, n: o.length, last };
+    }).catch(() => ({ u, n: 0, last: 0 })))).then(R => {
+      const act = R.filter(r => r.n > 0).sort((a, b) => b.n - a.n || b.last - a.last).slice(0, 10);
+      const never = R.filter(r => r.n === 0);
+      const line = r => `<div class="row sub" style="border-bottom:1px solid #eee;padding:5px 0"><span><b>${esc(r.u.name || '-')}</b><br>${r.last ? 'आख़िरी: ' + esc(new Date(r.last).toLocaleDateString('en-IN')) : ''}</span><b>${r.n}${r.n >= 100 ? '+' : ''} ऑर्डर</b></div>`;
+      showModal(`<h3>📊 Activity रिपोर्ट</h3><div class="sub"><b>सबसे ज़्यादा सक्रिय (पिछले 100 में से):</b></div>${act.map(line).join('') || '<div class="sub">कोई नहीं</div>'}<div class="sub" style="margin-top:10px"><b>कभी ऑर्डर नहीं आया (${never.length}):</b></div>${never.map(r => `<div class="sub" style="padding:3px 0">• ${esc(r.u.name || '-')} • 📞 ${esc(r.u.phone || '-')}</div>`).join('') || '<div class="sub">सबके पास ऑर्डर आए हैं</div>'}`);
+    });
+  },
+  bulkwa() {
+    const L = list().filter(u => stateOf(u) === 'expiring').sort((a, b) => (a.expiry || '').localeCompare(b.expiry || ''));
+    if (!L.length) return toast('7 दिन में खत्म होने वाला कोई नहीं');
+    showModal(`<h3>📲 याद दिलाएँ (${L.length})</h3><div class="sub">हर नाम के आगे बटन दबाइए, WhatsApp में संदेश तैयार मिलेगा, बस Send दबाना है।</div>${L.map(u => `<div class="row" style="border-bottom:1px solid #eee;padding:6px 0"><span class="sub"><b>${esc(u.name || '-')}</b><br>${esc(u.expiry || '')} • ${daysLeft(u.expiry)} दिन बचे</span><a class="s" href="${esc(waLink(u, 'renew'))}" target="_blank" rel="noopener noreferrer">भेजें</a></div>`).join('')}`);
+  },
+  revcsv() {
+    const rows = [['Date', 'Name', 'Email', 'Plan', 'Amount', 'New Expiry']];
+    Object.keys(hist).sort().forEach(k => { const h = hist[k]; if (!h || h.uid === ADMIN_UID) return; rows.push([h.approvedAt || '', h.name, h.email, h.plan, h.amount, h.expiry]); });
+    if (rows.length === 1) return toast('अभी कोई कमाई नहीं');
+    downloadCsv('revenue-report-' + today() + '.csv', rows); toast('⬇️ रिपोर्ट डाउनलोड हो रही है');
+  },
   approve(key) {
-    if (busy[key]) return; busy[key] = true;
-    db.ref('payment_requests/' + key).once('value').then(sn => {
-      const r = sn.val(); if (!r || r.status !== 'pending') throw new Error('यह रिक्वेस्ट पहले ही हो चुकी है');
-      const u = users[r.uid]; if (!u || r.uid === ADMIN_UID) throw new Error('यूज़र नहीं मिला'); if (u.status === 'deleted') throw new Error('अकाउंट Trash में है');
-      const def = PLANS[r.planId]; const months = def ? def.months : (/year/i.test(r.plan) ? 12 : (parseInt(r.plan, 10) || 1));
-      if (!confirm(`Approve ${r.plan} (₹${r.amount}) — ${u.name || r.uid}?`)) throw new Error('cancelled');
-      const exp = ymd(addMonths(baseDate(u), months)), now = new Date().toLocaleString('en-IN');
-      const up = {}; accessUpd(up, r.uid, u.status === 'blocked' ? 'blocked' : 'active', exp); up['users/' + r.uid + '/plan'] = String(r.plan).slice(0, 30);
-      up['payment_requests/' + key + '/status'] = 'approved'; up['payment_requests/' + key + '/approvedAt'] = now;
-      up['payment_history/H' + Date.now() + Math.floor(Math.random() * 1000)] = { uid: r.uid, name: u.name || r.name || '', email: u.email || r.email || '', plan: r.plan, planId: r.planId || '', amount: Number(r.amount) || 0, expiry: exp, reqKey: key, ts: Date.now(), approvedAt: now };
-      return db.ref().update(up).then(() => { log('Approved ' + r.plan, u.name || r.uid); toast('✅ Approved → ' + exp + (u.status === 'blocked' ? ' (अभी Blocked)' : '')); });
-    }).catch(e => { if (e.message !== 'cancelled') toast(e.message, true); }).then(() => { delete busy[key]; });
+    if (busy[key]) return;
+    const r = reqs[key]; if (!r || r.status !== 'pending') return toast('यह रिक्वेस्ट पहले ही हो चुकी है', true);
+    const u = users[r.uid]; if (!u || r.uid === ADMIN_UID) return toast('यूज़र नहीं मिला', true); if (u.status === 'deleted') return toast('अकाउंट Trash में है', true);
+    const mo = monthsOf(r), exp = ymd(addMonths(baseDate(u), mo));
+    showConfirm(`<h3>✅ Approve करें?</h3><div class="sub" style="font-size:14px;line-height:1.8"><b>${esc(u.name || r.name || '-')}</b> • 📞 ${esc(u.phone || '-')}<br>प्लान: <b>${mo} महीने</b> (${esc(r.plan)})<br>रकम: <b>₹${esc(r.amount)}</b><br>पुरानी expiry: ${esc(u.expiry || '-')}<br>नई expiry: <b style="color:#2e7d32">${esc(exp)}</b>${u.status === 'blocked' ? '<br><b style="color:#c62828">⚠️ यह अकाउंट अभी Blocked है</b>' : ''}</div>`, 'ठीक है, Approve करो', () => doApprove(key));
   },
   reject(key) {
     if (busy[key]) return; busy[key] = true;
@@ -277,7 +395,7 @@ const A = {
     commit(up, '🔄 Sync हुआ: ' + n + ' यूज़र', 'Synced access', n + ' users');
   },
   backup() {
-    Promise.all(['users', 'payment_requests', 'payment_history', 'platform'].map(p => db.ref(p).once('value').then(s => [p, s.val()]))).then(r => {
+    Promise.all(['users', 'payment_requests', 'payment_history', 'platform', 'admin_notes'].map(p => db.ref(p).once('value').then(s => [p, s.val()]))).then(r => {
       const blob = new Blob([JSON.stringify(Object.fromEntries(r))], { type: 'application/json' }), a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = 'admin-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('💾 Backup बन गया');
     }).catch(e => toast('Error: ' + e.message, true));
@@ -290,14 +408,18 @@ $('loginBtn').addEventListener('click', () => auth.signInWithPopup(new firebase.
 /* ---------- start / stop ---------- */
 function listen(ref, cb) { const fn = ref.on('value', s => { cb(s.val()); renderAll(); }, e => toast('Read error: ' + e.message, true)); refs.push([ref, fn]); }
 function start() {
-  if (started) return; started = true;
+  if (started) return; started = true; lastPending = null;
   listen(db.ref('users'), v => users = v || {});
   listen(db.ref('payment_requests'), v => reqs = v || {});
   listen(db.ref('payment_history').limitToLast(1000), v => hist = v || {});
-  listen(db.ref('platform'), v => { platform = v || {}; });
+  listen(db.ref('platform'), v => {
+    platform = v || {};
+    if (!platform.plans && !seeded) { seeded = true; const d = {}; Object.keys(PLANS).forEach(id => d[id] = { price: PLANS[id].price, enabled: true }); db.ref('platform/plans').set(d).catch(() => {}); }
+  });
+  listen(db.ref('admin_notes'), v => { notes = v || {}; });
   listen(db.ref('superadmin_logs').limitToLast(40), v => logs = Object.values(v || {}));
 }
-function stop() { refs.forEach(([r, f]) => r.off('value', f)); refs.length = 0; started = false; users = {}; reqs = {}; hist = {}; platform = {}; logs = []; setRendered = false; }
+function stop() { refs.forEach(([r, f]) => r.off('value', f)); refs.length = 0; started = false; users = {}; reqs = {}; hist = {}; platform = {}; notes = {}; logs = []; setRendered = false; listKey = null; $('listModal').classList.add('hidden'); }
 auth.onAuthStateChanged(u => {
   if (!u) { stop(); $('app').classList.add('hidden'); $('loginView').classList.remove('hidden'); return; }
   if (u.uid !== ADMIN_UID) { alert('❌ Access Denied'); auth.signOut(); return; }
